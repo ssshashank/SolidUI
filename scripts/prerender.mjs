@@ -18,7 +18,7 @@ const SKILLS_DIR = path.join(ROOT, "skills");
 const GUIDES_DIR = path.join(ROOT, "content", "guides");
 
 function collectRoutes() {
-  const routes = ["/", "/motion", "/performance", "/mcp", "/skills", "/guides", "/graphs", "/realtime"];
+  const routes = ["/", "/overview", "/motion", "/performance", "/mcp", "/skills", "/guides", "/graphs", "/realtime"];
 
   const catalogRaw = fs.readFileSync(CATALOG_PATH, "utf8");
   for (const match of catalogRaw.matchAll(/\n\s+slug:\s*"([^"]+)"/g)) {

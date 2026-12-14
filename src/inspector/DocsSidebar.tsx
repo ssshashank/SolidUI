@@ -100,7 +100,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
     }).filter((group) => group.items.length > 0);
   });
 
-  const isOverviewActive = () => location.pathname === "/";
+  const isOverviewActive = () => location.pathname === "/overview";
   const isMotionActive = () => location.pathname === "/motion";
   const isPerformanceActive = () => location.pathname === "/performance";
   const isMcpActive = () => location.pathname === "/mcp";
@@ -108,6 +108,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isGraphsActive = () => location.pathname === "/graphs";
   const isRealtimeActive = () => location.pathname === "/realtime";
   const isSkillsActive = () => location.pathname.startsWith("/skills");
+  const isLandingActive = () => location.pathname === "/";
   const isItemActive = (slug: string) => location.pathname === `/components/${slug}`;
 
   const sidebarContent = (isMobile = false) => (
@@ -225,6 +226,29 @@ export function DocsSidebar(props: DocsSidebarProps) {
         <a
           ref={motionNavItem()}
           href="/"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isLandingActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M3 9h18" />
+            </svg>
+            <span>Home</span>
+          </span>
+          <span class="rounded-full border border-border-subtle bg-bg-surface-2 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-text-tertiary">
+            UI
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/overview"
           onClick={() => setMobileOpen(false)}
           class={[
             "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",

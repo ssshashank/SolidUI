@@ -138,33 +138,33 @@ export function RealtimeLab() {
               <a
                 ref={motionHoverLift()}
                 href={`/realtime/${item.slug}`}
-                class="group flex flex-col justify-between rounded-xl border border-border bg-bg-surface p-5 no-underline transition-colors hover:border-border-strong hover:no-underline"
+                class="group flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-border bg-bg-surface p-5 no-underline transition-colors hover:border-border-strong hover:no-underline"
               >
-                <div>
-                  <div class="mb-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 min-w-0">
                     <span
                       class={[
-                        "rounded-full border px-2.5 py-0.5 text-[10px] font-medium",
+                        "shrink-0 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-medium",
                         categoryBadgeClass(item.category),
                       ]}
                     >
                       {item.category}
                     </span>
-                    <span class="font-mono text-[10px] text-text-tertiary">
+                    <span class="min-w-0 truncate font-mono text-[10px] text-text-tertiary">
                       {item.primitive}
                     </span>
                   </div>
-                  <h2 class="text-base font-semibold text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                  <h2 class="truncate text-base font-semibold text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
                     {item.name}
                   </h2>
-                  <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                  <p class="mt-1.5 line-clamp-2 break-words text-xs leading-relaxed text-text-secondary">
                     {item.summary}
                   </p>
                 </div>
 
-                <div class="mt-4 flex items-center justify-between border-t border-border-subtle pt-3 text-[11px] font-medium text-text-tertiary group-hover:text-text-primary">
-                  <span class="font-mono">{item.slug}</span>
-                  <span>Open Preview &amp; Docs →</span>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border-subtle pt-3 text-[11px] font-medium text-text-tertiary group-hover:text-text-primary">
+                  <span class="min-w-0 truncate font-mono">{item.slug}</span>
+                  <span class="shrink-0 whitespace-nowrap">Open Preview &amp; Docs →</span>
                 </div>
               </a>
             )}

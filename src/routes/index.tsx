@@ -73,11 +73,11 @@ export default function Home() {
   });
 
   return (
-    <div class="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+    <div class="mx-auto w-full max-w-[1440px] overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
       <Title>Overview — solidUI</Title>
 
       <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
+        <div class="min-w-0 flex-1">
           <div class="mb-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-text-tertiary">
             <span>{COMPONENT_CATALOG.length} components</span>
             <span>·</span>
@@ -119,28 +119,28 @@ export default function Home() {
               {ECOSYSTEM_MODULES.length}
             </span>
           </div>
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <For each={ECOSYSTEM_MODULES}>
               {(mod) => (
                 <a
                   ref={motionHoverLift()}
                   href={mod.href}
-                  class="group flex flex-col justify-between rounded-md border border-border bg-bg-surface p-3.5 no-underline transition-[border-color,background-color] duration-[150ms] ease-[var(--ease-out)] hover:border-border-strong hover:bg-bg-surface-2/60 hover:no-underline"
+                  class="group flex min-w-0 flex-col justify-between overflow-hidden rounded-md border border-border bg-bg-surface p-3.5 no-underline transition-[border-color,background-color] duration-[150ms] ease-[var(--ease-out)] hover:border-border-strong hover:bg-bg-surface-2/60 hover:no-underline"
                 >
-                  <div>
-                    <div class="flex items-center justify-between gap-2">
-                      <h3 class="text-sm font-medium text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                  <div class="min-w-0">
+                    <div class="flex min-w-0 items-center justify-between gap-2">
+                      <h3 class="min-w-0 truncate text-sm font-medium text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
                         {mod.title}
                       </h3>
-                      <span class="shrink-0 rounded-full border border-border-subtle bg-bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-text-tertiary">
+                      <span class="shrink-0 whitespace-nowrap rounded-full border border-border-subtle bg-bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-text-tertiary">
                         {mod.badge}
                       </span>
                     </div>
-                    <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                    <p class="mt-1.5 line-clamp-2 break-words text-xs leading-relaxed text-text-secondary">
                       {mod.desc}
                     </p>
                   </div>
-                  <span class="mt-2.5 font-mono text-[10px] text-text-tertiary group-hover:text-text-primary">
+                  <span class="mt-2.5 truncate font-mono text-[10px] text-text-tertiary group-hover:text-text-primary">
                     {mod.href} →
                   </span>
                 </a>
@@ -183,18 +183,18 @@ export default function Home() {
                       <a
                         ref={motionHoverLift()}
                         href={`/components/${item.slug}`}
-                        class="group flex flex-col justify-between rounded-md border border-border bg-bg-surface p-3.5 no-underline transition-[border-color,background-color] duration-[150ms] ease-[var(--ease-out)] hover:border-border-strong hover:bg-bg-surface-2/60 hover:no-underline"
+                        class="group flex min-w-0 flex-col justify-between overflow-hidden rounded-md border border-border bg-bg-surface p-3.5 no-underline transition-[border-color,background-color] duration-[150ms] ease-[var(--ease-out)] hover:border-border-strong hover:bg-bg-surface-2/60 hover:no-underline"
                       >
-                        <div>
-                          <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm font-medium text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                        <div class="min-w-0">
+                          <div class="flex min-w-0 items-center justify-between gap-2">
+                            <h3 class="min-w-0 truncate text-sm font-medium text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
                               {item.name}
                             </h3>
-                            <span class="font-mono text-[10px] text-text-tertiary">
+                            <span class="shrink-0 font-mono text-[10px] text-text-tertiary">
                               {item.exports.length}
                             </span>
                           </div>
-                          <p class="mt-1 text-xs leading-relaxed text-text-secondary">
+                          <p class="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-text-secondary">
                             {item.summary}
                           </p>
                         </div>

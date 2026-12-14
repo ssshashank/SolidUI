@@ -59,7 +59,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
   );
 
   const [panels, setPanels] = createSignal<ResizablePanelMeta[]>([]);
-  const [handles, setHandles] = createSignal<string[]>([]);
+  const handleIds: string[] = [];
   const [sizes, setSizes] = createSignal<number[]>([]);
   const [activeHandleIndex, setActiveHandleIndex] = createSignal<number | null>(null);
 
@@ -255,21 +255,15 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
   };
 
   const registerHandle = (id: string): number => {
-    let index = -1;
-    setHandles((prev) => {
-      const existing = prev.indexOf(id);
-      if (existing !== -1) {
-        index = existing;
-        return prev;
-      }
-      index = prev.length;
-      return [...prev, id];
-    });
-    return index;
+    const existing = handleIds.indexOf(id);
+    if (existing !== -1) return existing;
+    handleIds.push(id);
+    return handleIds.length - 1;
   };
 
   const unregisterHandle = (id: string) => {
-    setHandles((prev) => prev.filter((h) => h !== id));
+    const idx = handleIds.indexOf(id);
+    if (idx !== -1) handleIds.splice(idx, 1);
   };
 
   const getPanelSize = (id: string, fallback?: number): number => {

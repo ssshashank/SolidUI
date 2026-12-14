@@ -41,7 +41,7 @@ type PillsLabelProps = PolymorphicComponent<PillsLabelBaseProps, "span">;
 
 const PillsLabel = (props: PillsLabelProps) => {
   const rest = omit(props, "title", "style");
-  const [bg] = createBGColorGenerator(props.title || "");
+  const [bg] = createBGColorGenerator(() => props.title || "");
 
   return (
     <span

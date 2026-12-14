@@ -67,7 +67,7 @@ export interface MotionCounterProps {
  * Smoothly interpolated numeric counter using Motion value tweens.
  */
 export function MotionCounter(props: MotionCounterProps) {
-  const [display, setDisplay] = createSignal(props.value);
+  const [display, setDisplay] = createSignal(() => props.value);
   let activeAnim: ReturnType<typeof animate> | undefined;
 
   createEffect(

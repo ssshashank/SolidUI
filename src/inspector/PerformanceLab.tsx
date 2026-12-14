@@ -537,10 +537,10 @@ export function PerformanceLab() {
         <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div class="mb-2 flex flex-wrap items-center gap-2">
-              <span class="rounded-full border border-success-subtle-border bg-success-subtle-bg px-2.5 py-0.5 text-[11px] font-medium text-success-subtle-text">
+              <span class="shrink-0 whitespace-nowrap rounded-full border border-success-subtle-border bg-success-subtle-bg px-2.5 py-0.5 text-[11px] font-medium text-success-subtle-text">
                 Lighthouse &amp; Core Web Vitals
               </span>
-              <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-2.5 py-0.5 font-mono text-[11px] text-info-subtle-text">
+              <span class="shrink-0 whitespace-nowrap rounded-full border border-info-subtle-border bg-info-subtle-bg px-2.5 py-0.5 font-mono text-[11px] text-info-subtle-text">
                 Live PerformanceObserver + Component Bench
               </span>
             </div>
@@ -832,17 +832,17 @@ export function PerformanceLab() {
 
         {/* Bottom Grid: Resource Timing & Agent Audit Skill */}
         <div class="grid gap-5 lg:grid-cols-2">
-          <section class="rounded-xl border border-border bg-bg-surface p-5">
-            <div class="mb-3 flex items-center justify-between border-b border-border-subtle pb-2.5">
-              <div>
+          <section class="min-w-0 rounded-xl border border-border bg-bg-surface p-5">
+            <div class="mb-3 flex min-w-0 items-center justify-between gap-3 border-b border-border-subtle pb-2.5">
+              <div class="min-w-0 flex-1">
                 <h2 class="text-sm font-semibold text-text-primary">
                   Slowest Loaded Assets (Resource Timing)
                 </h2>
-                <p class="text-[11px] text-text-tertiary">
+                <p class="truncate text-[11px] text-text-tertiary">
                   Top entries from `performance.getEntriesByType("resource")`
                 </p>
               </div>
-              <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-2 py-0.5 font-mono text-[10px] text-info-subtle-text">
+              <span class="shrink-0 whitespace-nowrap rounded-full border border-info-subtle-border bg-info-subtle-bg px-2.5 py-0.5 font-mono text-[10px] text-info-subtle-text">
                 {resources().length} items
               </span>
             </div>
@@ -877,10 +877,10 @@ export function PerformanceLab() {
                               {res.initiatorType}
                             </span>
                           </td>
-                          <td class="px-2 py-2 text-right font-mono text-[11px] tabular-nums text-text-secondary">
+                          <td class="whitespace-nowrap px-2 py-2 text-right font-mono text-[11px] tabular-nums text-text-secondary">
                             {res.transferKb > 0 ? `${res.transferKb} KB` : "cached"}
                           </td>
-                          <td class="py-2 pl-2 text-right font-mono text-[11px] tabular-nums text-text-primary">
+                          <td class="whitespace-nowrap py-2 pl-2 text-right font-mono text-[11px] tabular-nums text-text-primary">
                             {res.durationMs}ms
                           </td>
                         </tr>
@@ -892,7 +892,7 @@ export function PerformanceLab() {
             </Show>
           </section>
 
-          <div class="flex flex-col gap-5">
+          <div class="flex min-w-0 flex-col gap-5">
             <section class="h-auto rounded-xl border border-border bg-bg-surface p-5">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-2.5">
               <div>

@@ -166,12 +166,15 @@ export function IconsPreview() {
           <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
             <For each={visibleLucide()}>
               {(name) => {
-                const snippet = `<LucideIcon name="${name}" size={${size()}} />`;
+                const getSnippet = () => `<LucideIcon name="${name}" size={${size()}} />`;
                 return (
                   <button
                     type="button"
                     ref={motionPress()}
-                    onClick={() => copy(snippet, name, `Copied ${snippet}`)}
+                    onClick={() => {
+                      const snippet = getSnippet();
+                      copy(snippet, name, `Copied ${snippet}`);
+                    }}
                     class={[
                       "flex flex-col items-center justify-center gap-2 rounded-lg border p-3 text-center cursor-pointer transition-[background-color,color,border-color] duration-[140ms] ease-[var(--ease-out)]",
                       isCopied(name)

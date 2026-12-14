@@ -67,7 +67,9 @@ export function Copyable(props: CopyableProps) {
 
   return (
     <div
-      onClick={props.copyOnRowClick ? handleCopy : undefined}
+      onClick={(e) => {
+        if (props.copyOnRowClick) handleCopy(e);
+      }}
       class={_CN(
         "group flex items-center gap-2 min-w-0",
         props.copyOnRowClick && "cursor-pointer",

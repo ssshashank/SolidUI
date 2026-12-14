@@ -484,9 +484,12 @@ export function DocsSidebar(props: DocsSidebarProps) {
             type="button"
             ref={motionPress()}
             onClick={() => setMobileOpen((v) => !v)}
-            class="rounded-md border border-border bg-bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-text-primary transition-[background-color] duration-[160ms] ease-[var(--ease-out)] cursor-pointer"
+            aria-label={mobileOpen() ? "Close sidebar" : "Open sidebar"}
+            title={mobileOpen() ? "Close sidebar" : "Open sidebar"}
+            class="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-surface-2 px-2.5 py-1.5 text-xs font-medium text-text-primary transition-[background-color] duration-[160ms] ease-[var(--ease-out)] cursor-pointer"
           >
-            {mobileOpen() ? "Close" : "Components"}
+            <PanelCollapseIcon />
+            <span>{mobileOpen() ? "Close" : "Sidebar"}</span>
           </button>
         </div>
       </div>

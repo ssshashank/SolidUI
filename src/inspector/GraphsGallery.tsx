@@ -1200,7 +1200,7 @@ function SparklineStrip(props: { seed: number; filter: GraphCategory }) {
   <path d={buildSmoothPath(mapped)} fill="none" stroke={card.color} stroke-width="2" stroke-linecap="round" />
 </svg>`}
     >
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <For each={cards()}>
           {(card) => {
             const max = Math.max(...card.pts);
@@ -1212,13 +1212,13 @@ function SparklineStrip(props: { seed: number; filter: GraphCategory }) {
             }));
             const path = buildSmoothPath(mapped);
             return (
-              <div class="flex items-center justify-between gap-3 rounded-lg border border-border-subtle bg-bg-surface-2/40 p-3.5">
-                <div>
-                  <div class="text-[11px] font-medium text-text-tertiary">{card.label}</div>
+              <div class="flex min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-border-subtle bg-bg-surface-2/40 p-3.5">
+                <div class="min-w-0">
+                  <div class="truncate text-[11px] font-medium text-text-tertiary">{card.label}</div>
                   <div class="mt-0.5 font-mono text-lg font-bold text-text-primary tabular-nums">{card.value}</div>
                   <div class="mt-0.5 font-mono text-[10px] text-emerald-500">{card.delta}</div>
                 </div>
-                <svg width="110" height="34" viewBox="0 0 110 34" class="shrink-0 overflow-visible">
+                <svg viewBox="0 0 110 34" class="h-8 w-20 shrink-0 sm:w-24">
                   <path d={path} fill="none" stroke={card.color} stroke-width="2" stroke-linecap="round" />
                 </svg>
               </div>
@@ -1473,8 +1473,8 @@ export function GraphsGallery() {
       <Title>Graphs &amp; Charts — solidUI</Title>
 
       <div class="mx-auto w-full max-w-[1160px] px-4 py-8 sm:px-6 lg:px-8">
-        <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+        <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-start sm:justify-between">
+          <div class="min-w-0 flex-1">
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-500">
                 Data Visualization
@@ -1495,7 +1495,7 @@ export function GraphsGallery() {
             type="button"
             ref={motionPress()}
             onClick={() => setSeed((s) => s + 1)}
-            class="inline-flex items-center gap-1.5 self-start rounded-md border border-emerald-500/40 bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-500 cursor-pointer sm:self-auto"
+            class="inline-flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap rounded-md border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300 cursor-pointer transition-colors"
           >
             Randomize Dataset
           </button>

@@ -362,7 +362,7 @@ export interface AIArtifactProps {
  * Standalone artifact panel for generated code, documents, or live component previews.
  */
 export function AIArtifact(props: AIArtifactProps) {
-  const [tab, setTab] = createSignal<"preview" | "code">(props.preview ? "preview" : "code");
+  const [tab, setTab] = createSignal<"preview" | "code">(() => (props.preview ? "preview" : "code"));
   const [copied, setCopied] = createSignal(false);
 
   const handleCopy = () => {

@@ -1,31 +1,40 @@
-import { Title } from '@solidjs/meta';
-import { Loading } from 'solid-js';
-import { paths, Router } from './router';
-import './App.css';
+import { Title } from "@solidjs/meta";
+import { createSignal, Loading } from "solid-js";
+import { SolidLoader } from "./components/_common/loader";
+import { DocsSidebar } from "./inspector/DocsSidebar";
+import { DocsTopbar } from "./inspector/DocsTopbar";
+import { AppSoonerHost } from "./inspector/sooner";
+import { useTheme } from "./reactive/createTheme";
+import { Router } from "./router";
+import "./App.css";
 
 export default function App() {
+  useTheme();
+  const [sidebarCollapsed, setSidebarCollapsed] = createSignal(false);
+
   return (
     <Router>
       {(props) => (
         <>
-          <Title>Solid App</Title>
-          <nav class="bg-slate-800 p-4">
-            <a
-              class="mx-0.5 inline-block rounded-lg px-3 py-1.5 font-semibold text-sky-300 no-underline transition-colors hover:bg-white/10 hover:text-sky-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
-              href={paths()}
-            >
-              Home
-            </a>
-            <a
-              class="mx-0.5 inline-block rounded-lg px-3 py-1.5 font-semibold text-sky-300 no-underline transition-colors hover:bg-white/10 hover:text-sky-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
-              href={paths.users()}
-            >
-              Users
-            </a>
-          </nav>
-          <Loading fallback={<main class="px-4 py-12">Loading…</main>}>
-            {props.children}
-          </Loading>
+          <Title>solidUI — Component Inspector</Title>
+          <div class="flex min-h-screen flex-col bg-bg-base text-text-primary md:flex-row">
+            <DocsSidebar
+              collapsed={sidebarCollapsed()}
+              onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
+            />
+            <div class="flex min-w-0 flex-1 flex-col">
+              <DocsTopbar
+                sidebarCollapsed={sidebarCollapsed()}
+                onExpandSidebar={() => setSidebarCollapsed(false)}
+              />
+              <main class="min-w-0 flex-1">
+                <Loading fallback={<SolidLoader fullHeight label="Loading component..." />}>
+                  {props.children}
+                </Loading>
+              </main>
+            </div>
+          </div>
+          <AppSoonerHost />
         </>
       )}
     </Router>

@@ -41,9 +41,45 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
+      path: "/components/:slug";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/components/[slug]"), Extract<"default", keyof typeof import("./src/routes/components/[slug]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/components/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/components/index"), Extract<"default", keyof typeof import("./src/routes/components/index")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/motion";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/motion"), Extract<"default", keyof typeof import("./src/routes/motion")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/performance";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/performance"), Extract<"default", keyof typeof import("./src/routes/performance")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/skills/:slug";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/[slug]"), Extract<"default", keyof typeof import("./src/routes/skills/[slug]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/skills/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/index"), Extract<"default", keyof typeof import("./src/routes/skills/index")>>>;
       $$route?: undefined;
     },
     {
@@ -109,6 +145,54 @@ declare module "virtual:file-routes" {
           children?: undefined;
         }
       ];
+    },
+    {
+      path: "/motion";
+      id: "/motion";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/motion"), Extract<"default", keyof typeof import("./src/routes/motion")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/skills/";
+      id: "/skills/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/index"), Extract<"default", keyof typeof import("./src/routes/skills/index")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/components/";
+      id: "/components/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/components/index"), Extract<"default", keyof typeof import("./src/routes/components/index")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/performance";
+      id: "/performance";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/performance"), Extract<"default", keyof typeof import("./src/routes/performance")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/skills/:slug";
+      id: "/skills/:slug";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/[slug]"), Extract<"default", keyof typeof import("./src/routes/skills/[slug]")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/components/:slug";
+      id: "/components/:slug";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/components/[slug]"), Extract<"default", keyof typeof import("./src/routes/components/[slug]")>>>;
+      $$route?: undefined;
+      children?: undefined;
     }
   ];
 }

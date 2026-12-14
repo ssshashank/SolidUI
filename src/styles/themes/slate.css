@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Theme Preset: Slate
+   - Dark: Architectural Charcoal & Cobalt Blue
+   - Light: Cool Stone Paper & Crisp Steel Ink
+   ========================================================================== */
+:root[data-preset="slate"][data-theme="dark"] {
+  --theme-swatch-primary: #4c8dff;
+  --theme-swatch-surface: #15181e;
+
+  --color-bg-base: #0e1015;
+  --color-bg-surface: #15181e;
+  --color-bg-surface-2: #1c2028;
+  --color-bg-surface-3: #242934;
+  --color-bg-overlay: rgba(14, 16, 21, 0.78);
+
+  --color-border-subtle: #20252f;
+  --color-border: #2c3340;
+  --color-border-strong: #3e4758;
+
+  --color-text-primary: #eef1f6;
+  --color-text-secondary: #a4adbe;
+  --color-text-tertiary: #757f92;
+  --color-text-disabled: #4d5566;
+  --color-text-inverse: #0e1015;
+  --color-text-link: var(--color-primary-300);
+
+  --color-primary-300: #8cb7ff;
+  --color-primary-400: #66a0ff;
+  --color-primary-500: #4c8dff;
+  --color-primary-600: #3674e8;
+  --color-primary-700: #285bc4;
+  --color-primary: var(--color-primary-500);
+  --color-primary-hover: var(--color-primary-600);
+  --color-primary-active: var(--color-primary-700);
+  --color-primary-subtle-bg: rgba(76, 141, 255, 0.13);
+  --color-primary-subtle-border: rgba(76, 141, 255, 0.34);
+
+  --sidebar-bg: #111318;
+  --sidebar-item-bg-hover: rgba(238, 241, 246, 0.05);
+  --color-sidebar-bg: var(--sidebar-bg);
+
+  --color-code-bg: #12151b;
+  --color-code-text: #e3e8f0;
+
+  --syntax-comment: #6e788a;
+  --syntax-punctuation: #9ca6b8;
+  --syntax-tag: #f07b82;
+  --syntax-number: #f2a966;
+  --syntax-string: #8dcf98;
+  --syntax-attr-name: #7fb3ff;
+  --syntax-attr-value: #8dcf98;
+  --syntax-operator: #97b5df;
+  --syntax-function: #7ab0ff;
+  --syntax-keyword: #c69cff;
+  --syntax-regex: #e5c07b;
+}
+
+:root[data-preset="slate"][data-theme="light"] {
+  --theme-swatch-primary: #2d66d6;
+  --theme-swatch-surface: #ffffff;
+
+  --color-bg-base: #f4f6f9;
+  --color-bg-surface: #ffffff;
+  --color-bg-surface-2: #eaedf3;
+  --color-bg-surface-3: #dfe4ec;
+  --color-bg-overlay: rgba(244, 246, 249, 0.86);
+
+  --color-border-subtle: #e3e7ef;
+  --color-border: #d1d7e2;
+  --color-border-strong: #b4bdcd;
+
+  --color-text-primary: #141923;
+  --color-text-secondary: #4c5566;
+  --color-text-tertiary: #737d90;
+  --color-text-disabled: #9ea6b5;
+  --color-text-inverse: #ffffff;
+  --color-text-link: var(--color-primary-700);
+
+  --color-primary-300: #6ea1ff;
+  --color-primary-400: #4c8dff;
+  --color-primary-500: #2d66d6;
+  --color-primary-600: #2454b8;
+  --color-primary-700: #1c4499;
+  --color-primary: var(--color-primary-500);
+  --color-primary-hover: var(--color-primary-600);
+  --color-primary-active: var(--color-primary-700);
+  --color-primary-subtle-bg: rgba(45, 102, 214, 0.1);
+  --color-primary-subtle-border: rgba(45, 102, 214, 0.28);
+
+  --sidebar-bg: #eef1f6;
+  --sidebar-item-bg-hover: rgba(20, 25, 35, 0.05);
+  --color-sidebar-bg: var(--sidebar-bg);
+
+  --color-code-bg: #f8f9fc;
+  --color-code-text: #1c222e;
+
+  --syntax-comment: #768094;
+  --syntax-punctuation: #576275;
+  --syntax-tag: #c93b47;
+  --syntax-number: #b85c14;
+  --syntax-string: #257a44;
+  --syntax-attr-name: #2454b8;
+  --syntax-attr-value: #257a44;
+  --syntax-operator: #455b7a;
+  --syntax-function: #2d66d6;
+  --syntax-keyword: #7a42c4;
+  --syntax-regex: #9c6a12;
+}

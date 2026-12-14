@@ -1,0 +1,129 @@
+import { useLocation } from "@solidjs/router";
+import { createMemo, Show } from "solid-js";
+import { ChevronRightIcon } from "../components/_icons/chevronRight";
+import { FileIcon } from "../components/_icons/file";
+import { HomeIcon } from "../components/_icons/home";
+import { motionPress } from "../utils/motion";
+import { COMPONENT_CATALOG, getComponentBySlug } from "./catalog";
+import { ThemeControls } from "./ThemeControls";
+
+export interface DocsTopbarProps {
+  sidebarCollapsed: boolean;
+  onExpandSidebar: () => void;
+}
+
+function PanelExpandIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+    </svg>
+  );
+}
+
+export function DocsTopbar(props: DocsTopbarProps) {
+  const location = useLocation();
+
+  const activeComponent = createMemo(() => {
+    const match = location.pathname.match(/^\/components\/([^/]+)/);
+    return match ? getComponentBySlug(match[1]) : undefined;
+  });
+
+  const formattedDate = createMemo(() =>
+    new Intl.DateTimeFormat("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(new Date())
+  );
+
+  return (
+    <header class="hidden md:sticky md:top-0 md:z-20 md:flex h-[52px] items-center justify-between gap-4 border-b border-border-subtle bg-bg-base/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+      {/* Left: Optional Sidebar Expand + Breadcrumb */}
+      <div class="flex min-w-0 items-center gap-2.5 text-xs">
+        <Show when={props.sidebarCollapsed}>
+          <button
+            type="button"
+            ref={motionPress()}
+            onClick={() => props.onExpandSidebar()}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            class="mr-1 inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-bg-surface text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary cursor-pointer"
+          >
+            <PanelExpandIcon />
+          </button>
+        </Show>
+
+        <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-1.5">
+          <a
+            href="/"
+            aria-label="Overview"
+            class="inline-flex items-center text-text-tertiary transition-colors hover:text-text-primary no-underline hover:no-underline"
+          >
+            <HomeIcon size={13} />
+          </a>
+
+          <ChevronRightIcon size={12} class="shrink-0 text-text-disabled" />
+
+          <Show
+            when={activeComponent()}
+            fallback={
+              <span class="truncate font-medium text-text-primary">Overview</span>
+            }
+          >
+            {(doc) => (
+              <>
+                <span class="hidden truncate text-text-tertiary sm:inline">
+                  {doc().category}
+                </span>
+                <ChevronRightIcon
+                  size={12}
+                  class="hidden shrink-0 text-text-disabled sm:inline"
+                />
+                <span class="truncate font-medium text-text-primary">
+                  {doc().name}
+                </span>
+              </>
+            )}
+          </Show>
+        </nav>
+      </div>
+
+      {/* Right: Metadata Pill + Theme Toggle */}
+      <div class="flex shrink-0 items-center gap-2">
+        <Show
+          when={activeComponent()}
+          fallback={
+            <span class="inline-flex items-center gap-1.5 px-2 py-1 text-xs text-text-secondary">
+              <span>{formattedDate()}</span>
+              <span class="text-text-disabled">·</span>
+              <span class="font-mono text-[11px] text-text-tertiary">
+                {COMPONENT_CATALOG.length} items
+              </span>
+            </span>
+          }
+        >
+          {(doc) => (
+            <span class="inline-flex max-w-[320px] items-center gap-1.5 px-2 py-1 font-mono text-[11px] text-text-secondary">
+              <FileIcon size={12} class="shrink-0 text-text-tertiary" />
+              <span class="truncate">{doc().sourcePath}</span>
+            </span>
+          )}
+        </Show>
+
+        <ThemeControls />
+      </div>
+    </header>
+  );
+}

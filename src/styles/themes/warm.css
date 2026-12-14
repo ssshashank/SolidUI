@@ -1,0 +1,15 @@
+/* ==========================================================================
+   Theme Preset: Warm (Default)
+   - Dark: Warm Espresso & Honey Amber (defined as base @theme tokens in theme.css)
+   - Light: Warm Parchment & Terracotta Ink (:root[data-theme="light"] in theme.css)
+   This file explicitly scopes [data-preset="warm"] parity aliases when needed.
+   ========================================================================== */
+:root[data-preset="warm"][data-theme="dark"] {
+  --theme-swatch-primary: #d97e24;
+  --theme-swatch-surface: #191613;
+}
+
+:root[data-preset="warm"][data-theme="light"] {
+  --theme-swatch-primary: #c26518;
+  --theme-swatch-surface: #fcfaf5;
+}

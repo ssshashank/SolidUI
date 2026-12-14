@@ -1,0 +1,2198 @@
+export type InspectorCategory =
+  | "Layout & Surfaces"
+  | "Inputs & Controls"
+  | "Overlays & Floating"
+  | "Navigation & Disclosure"
+  | "Data & Feedback"
+  | "Icons & Utilities";
+
+export interface PropDoc {
+  name: string;
+  type: string;
+  defaultVal?: string;
+  description: string;
+}
+
+export interface ComponentDocEntry {
+  slug: string;
+  name: string;
+  category: InspectorCategory;
+  summary: string;
+  sourcePath: string;
+  importStatement: string;
+  exports: string[];
+  details: string[];
+  props: PropDoc[];
+  usageCode: string;
+}
+
+export const INSPECTOR_CATEGORIES: InspectorCategory[] = [
+  "Inputs & Controls",
+  "Layout & Surfaces",
+  "Overlays & Floating",
+  "Navigation & Disclosure",
+  "Data & Feedback",
+  "Icons & Utilities",
+];
+
+export const COMPONENT_CATALOG: ComponentDocEntry[] = [
+  // ===========================================================================
+  // Inputs & Controls
+  // ===========================================================================
+  {
+    slug: "button",
+    name: "Button",
+    category: "Inputs & Controls",
+    summary: "Polymorphic action button with variants, sizes, and inline loading spinner state.",
+    sourcePath: "src/components/_common/button/index.tsx",
+    importStatement: 'import { Button, ButtonText } from "../components/_common/button";',
+    exports: ["Button", "ButtonText", "ButtonVariant", "ButtonSize", "ButtonProps"],
+    details: [
+      "Supports `variant`: `default`, `primary`, `secondary`, `success`, `warning`, `info`, `danger`, `ghost`, and `unstyled`.",
+      "Supports `size`: `sm`, `md`, `icon`, and `none`.",
+      "Automatically disables interaction and renders `<Spinner size={13} />` when `loading` is true.",
+      "Polymorphic via `as` (defaults to `button`).",
+    ],
+    props: [
+      {
+        name: "variant",
+        type: '"default" | "primary" | "secondary" | "success" | "warning" | "info" | "danger" | "ghost" | "unstyled"',
+        defaultVal: '"default"',
+        description: "Theme-aware button style preset.",
+      },
+      { name: "size", type: '"sm" | "md" | "icon" | "none"', defaultVal: '"md"', description: "Padding, font size, and gap spacing." },
+      { name: "loading", type: "boolean", defaultVal: "false", description: "Shows a spinner and disables clicks." },
+      { name: "disabled", type: "boolean", defaultVal: "false", description: "Disables the button." },
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<any>", defaultVal: '"button"', description: "Override rendered element or component." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { Button } from "../components/_common/button";
+
+export function ButtonExample() {
+  const [busy, setBusy] = createSignal(false);
+
+  return (
+    <div class="flex flex-wrap items-center gap-2">
+      <Button variant="primary" size="sm">Primary</Button>
+      <Button variant="secondary" size="sm">Secondary</Button>
+      <Button variant="success" size="sm">Success</Button>
+      <Button variant="warning" size="sm">Warning</Button>
+      <Button variant="info" size="sm">Info</Button>
+      <Button variant="danger" size="sm">Delete</Button>
+      <Button variant="ghost" size="sm">Ghost</Button>
+      <Button
+        variant="primary"
+        size="sm"
+        loading={busy()}
+        onClick={() => setBusy((v) => !v)}
+      >
+        Toggle Loading
+      </Button>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "checkbox",
+    name: "Checkbox",
+    category: "Inputs & Controls",
+    summary: "Composable card-style checkbox group supporting single or multi-select with keyboard access.",
+    sourcePath: "src/components/_common/checkbox/index.tsx",
+    importStatement:
+      'import { Checkbox, CheckboxGroup, CheckboxItem, CheckboxLabel, CheckboxIndicator, CheckboxError } from "../components/_common/checkbox";',
+    exports: [
+      "Checkbox",
+      "CheckboxGroup",
+      "CheckboxItem",
+      "CheckboxLabel",
+      "CheckboxIndicator",
+      "CheckboxError",
+      "useCheckbox",
+    ],
+    details: [
+      "Supports both uncontrolled internal state and controlled mode via `value` accessor + `onValueChange`.",
+      "Each `CheckboxItem` has `role=\"checkbox\"`, `aria-checked`, and Enter/Space keyboard toggling.",
+      "Use `isMultiple` to allow checking multiple options simultaneously.",
+    ],
+    props: [
+      { name: "isMultiple", type: "boolean", defaultVal: "false", description: "Allows selecting more than one item." },
+      { name: "selectedColor", type: "string", defaultVal: '"#000000"', description: "Border, text, and indicator highlight hex color." },
+      { name: "value", type: "Accessor<OptionKeyValue[]>", description: "Controlled selection accessor." },
+      { name: "onValueChange", type: "(values: OptionKeyValue[]) => void", description: "Callback fired when selection changes." },
+      { name: "item (Item)", type: "{ key: string; value: string }", description: "Option record passed to CheckboxItem." },
+    ],
+    usageCode: `import { For } from "solid-js";
+import { Checkbox, CheckboxGroup, CheckboxItem, CheckboxLabel, CheckboxIndicator } from "../components/_common/checkbox";
+
+const options = [
+  { key: "read", value: "Read access" },
+  { key: "write", value: "Write access" },
+];
+
+export function CheckboxExample() {
+  return (
+    <Checkbox isMultiple selectedColor="#c26518" onValueChange={console.log}>
+      <CheckboxGroup>
+        <For each={options}>
+          {(item) => (
+            <CheckboxItem item={item}>
+              <CheckboxLabel>{item.value}</CheckboxLabel>
+              <CheckboxIndicator />
+            </CheckboxItem>
+          )}
+        </For>
+      </CheckboxGroup>
+    </Checkbox>
+  );
+}`,
+  },
+  {
+    slug: "select",
+    name: "Select",
+    category: "Inputs & Controls",
+    summary: "Portal-positioned single or multi-select combobox with keyboard navigation and outside-click dismiss.",
+    sourcePath: "src/components/_common/select/index.tsx",
+    importStatement:
+      'import { Select, SelectTrigger, SelectContent, SelectItem, SelectPlaceholder, SelectError } from "../components/_common/select";',
+    exports: [
+      "Select",
+      "SelectTrigger",
+      "SelectContent",
+      "SelectItem",
+      "SelectPlaceholder",
+      "SelectError",
+      "useSelect",
+    ],
+    details: [
+      "Uses `createFloatingPopper` and `<Portal>` so dropdown options never clip inside overflow containers.",
+      "Supports `isMultiple` mode with removable tag chips inside `SelectPlaceholder`.",
+      "Supports `ArrowDown`, `ArrowUp`, `Enter`, and `Escape` keyboard navigation.",
+    ],
+    props: [
+      { name: "isMultiple", type: "boolean", defaultVal: "false", description: "Enables multi-select chip rendering." },
+      { name: "value", type: "string | string[]", description: "Current selected value(s)." },
+      { name: "options", type: "SelectItemRecord[]", description: "Pre-registers choices before opening." },
+      { name: "selectedColor", type: "string", defaultVal: '"bg-primary-600"', description: "Tailwind class for selected option highlight." },
+      { name: "onValueChange", type: "(item: SelectItemRecord) => void", description: "Fired when an item is toggled." },
+    ],
+    usageCode: `import { For } from "solid-js";
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectPlaceholder } from "../components/_common/select";
+
+const items = [
+  { key: "solid", value: "Solid 2.0" },
+  { key: "vite", value: "Vite 8" },
+  { key: "tailwind", value: "Tailwind v4" },
+];
+
+export function SelectExample() {
+  return (
+    <Select options={items} value="Solid 2.0">
+      <SelectTrigger style="border border-border bg-bg-surface-2 text-text-primary px-3 py-2">
+        <SelectPlaceholder>Choose stack...</SelectPlaceholder>
+      </SelectTrigger>
+      <SelectContent style="p-2 min-w-[200px]">
+        <For each={items}>
+          {(item) => <SelectItem item={item}>{item.value}</SelectItem>}
+        </For>
+      </SelectContent>
+    </Select>
+  );
+}`,
+  },
+  {
+    slug: "switch",
+    name: "Switch",
+    category: "Inputs & Controls",
+    summary: "Accessible toggle switch supporting controlled and uncontrolled states plus disabled mode.",
+    sourcePath: "src/components/_common/switch/index.tsx",
+    importStatement: 'import Switch from "../components/_common/switch";',
+    exports: ["default (Switch)", "useSwitch (context)"],
+    details: [
+      "Works both uncontrolled (`defaultChecked`) and controlled (`checked` + `onCheckedChange`).",
+      "Renders a screen-reader accessible checkbox input (`sr-only peer`) with animated thumb.",
+      "Exposes `SwitchContext` if custom switch children are passed.",
+    ],
+    props: [
+      { name: "checked", type: "boolean", description: "Controlled checked state." },
+      { name: "defaultChecked", type: "boolean", defaultVal: "false", description: "Initial state when uncontrolled." },
+      { name: "isDisabled", type: "boolean", defaultVal: "false", description: "Prevents toggling when true." },
+      { name: "onCheckedChange", type: "(checked: boolean) => void", description: "Called with the next boolean value." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import Switch from "../components/_common/switch";
+
+export function SwitchExample() {
+  const [enabled, setEnabled] = createSignal(true);
+
+  return (
+    <div class="flex items-center gap-3">
+      <Switch checked={enabled()} onCheckedChange={setEnabled} />
+      <span class="text-sm">{enabled() ? "Enabled" : "Disabled"}</span>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "label",
+    name: "Label",
+    category: "Inputs & Controls",
+    summary: "Polymorphic form label wrapper accepting standard HTML label props and custom styling.",
+    sourcePath: "src/components/_common/label/index.tsx",
+    importStatement: 'import { Label } from "../components/_common/label";',
+    exports: ["Label"],
+    details: [
+      "Defaults to `<label>` with `text-sm` baseline class merged via `_CN`.",
+      "Forwards all intrinsic label attributes (`for`, `id`, etc.) and supports `as` polymorphism.",
+    ],
+    props: [
+      { name: "for", type: "string", description: "Associates the label with an input ID." },
+      { name: "style", type: "string", description: "Additional Tailwind classes merged via _CN." },
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<HTMLElement>", defaultVal: '"label"', description: "Override element tag." },
+    ],
+    usageCode: `import { Label } from "../components/_common/label";
+
+export function LabelExample() {
+  return (
+    <div class="flex flex-col gap-1.5">
+      <Label for="api-key" style="text-text-secondary font-medium">
+        API Key
+      </Label>
+      <input
+        id="api-key"
+        type="text"
+        placeholder="sk_live_..."
+        class="rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-sm text-text-primary"
+      />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "input-field",
+    name: "Input",
+    category: "Inputs & Controls",
+    summary: "Composable form input primitives (Root, Label, Field, Error, Icon, Container) wired for form error scrolling.",
+    sourcePath: "src/components/_common/inputField/index.tsx",
+    importStatement: 'import { Input } from "../components/_common/inputField";',
+    exports: ["Input"],
+    details: [
+      "`Input.Error` automatically adds `[data-form-error]` so `installFormErrorScroll()` can scroll and focus invalid fields.",
+      "Every sub-part supports `as` polymorphism and theme surface/border tokens.",
+    ],
+    props: [
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<any>", defaultVal: '"input" | "label" | "p"', description: "Polymorphic element override." },
+      { name: "style", type: "string", description: "Additional Tailwind classes merged via _CN." },
+    ],
+    usageCode: `import { Input } from "../components/_common/inputField";
+
+export function InputExample() {
+  return (
+    <Input.Root>
+      <Input.Label for="email">Email</Input.Label>
+      <Input.Field id="email" type="email" placeholder="alex@company.dev" />
+      <Input.Error>Please enter a valid email address.</Input.Error>
+    </Input.Root>
+  );
+}`,
+  },
+  {
+    slug: "calendar",
+    name: "Calendar",
+    category: "Inputs & Controls",
+    summary: "Accessible portaled date picker with month/year dropdowns, min/max date constraints, and keyboard grid.",
+    sourcePath: "src/components/_common/calendar/index.tsx",
+    importStatement: 'import { Calendar } from "../components/_common/calendar";',
+    exports: ["Calendar", "CalendarRootProps"],
+    details: [
+      "Powered by Popover + createFloatingPopper so the calendar grid portals cleanly without clipping.",
+      "Supports controlled (`value`) and uncontrolled (`defaultValue`) modes plus `minDate`/`maxDate`.",
+    ],
+    props: [
+      { name: "value / defaultValue", type: "Date | null", defaultVal: "null", description: "Selected Date value." },
+      { name: "onChange", type: "(date: Date) => void", description: "Fires when a day cell is selected." },
+      { name: "minDate / maxDate", type: "Date", description: "Disables dates outside the allowed window." },
+      { name: "placeholder", type: "string", defaultVal: '"Select date"', description: "Trigger placeholder when no date is selected." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { Calendar } from "../components/_common/calendar";
+
+export function CalendarExample() {
+  const [date, setDate] = createSignal<Date | null>(new Date());
+
+  return (
+    <Calendar.Root value={date()} onChange={setDate}>
+      <Calendar.Trigger />
+      <Calendar.Body>
+        <Calendar.Panel />
+      </Calendar.Body>
+    </Calendar.Root>
+  );
+}`,
+  },
+  {
+    slug: "form-validation",
+    name: "FormValidation",
+    category: "Inputs & Controls",
+    summary: "Schema-driven form and custom component validation powered by @formisch/solid and Valibot.",
+    sourcePath: "src/components/_common/form/index.tsx",
+    importStatement: 'import { createForm, ValidatedForm, ValidatedField, ValidatedCustomField, v } from "../components/_common/form";',
+    exports: ["createForm", "ValidatedForm", "ValidatedField", "ValidatedCustomField", "Form", "Field", "FieldArray", "reset", "setInput", "validate", "v"],
+    details: [
+      "Connects `@formisch/solid` (`createForm`, `Field`, `setInput`, `reset`) with `valibot` schemas in Solid 2.0.",
+      "`ValidatedField` wires native inputs (`text`, `email`, `password`) to `InputField` with `aria-invalid` and inline error messages.",
+      "`ValidatedCustomField` lets any custom controlled widget (`MultiSelect`, `Select`, `DatePicker`, `Switch`, `Checkbox`) report values and display schema errors.",
+    ],
+    props: [
+      { name: "of", type: "FormStore<TSchema>", description: "Formisch store returned by createForm({ schema, initialInput })." },
+      { name: "path", type: "ValidPath<InferInput<TSchema>, TPath>", description: "Type-checked array path to the field, e.g. [\"email\"]." },
+      { name: "label", type: "string", description: "Optional field label." },
+      { name: "required", type: "boolean", description: "Displays a required asterisk indicator." },
+    ],
+    usageCode: `import { createForm, ValidatedForm, ValidatedField, ValidatedCustomField, v } from "../components/_common/form";
+import { MultiSelect } from "../components/_common/multiSelect";
+
+const Schema = v.object({
+  email: v.pipe(v.string(), v.email("Invalid email")),
+  tags: v.pipe(v.array(v.string()), v.minLength(1, "Pick at least 1 tag")),
+});
+
+export function ValidatedExample() {
+  const form = createForm({ schema: Schema, initialInput: { email: "", tags: [] } });
+  return (
+    <ValidatedForm of={form} onSubmit={(data) => console.log(data)}>
+      <ValidatedField of={form} path={["email"]} label="Email" type="email" required />
+      <ValidatedCustomField of={form} path={["tags"]} label="Tags" required>
+        {(field) => <MultiSelect options={[]} value={field.value() ?? []} onChange={field.setValue} />}
+      </ValidatedCustomField>
+      <button type="submit">Submit</button>
+    </ValidatedForm>
+  );
+}`,
+  },
+  {
+    slug: "upload-media",
+    name: "UploadMedia",
+    category: "Inputs & Controls",
+    summary: "Single or multi-file upload primitives with live thumbnail previews and automatic blob URL revocation.",
+    sourcePath: "src/components/_common/uploadMedia/index.tsx",
+    importStatement: 'import { UploadMedia } from "../components/_common/uploadMedia";',
+    exports: ["UploadMedia", "UploadMediaRootProps"],
+    details: [
+      "Supports controlled (`records`, `setRecords`) or uncontrolled state with `isMultiple` flag.",
+      "Automatically calls `URL.revokeObjectURL` when attachments are replaced or removed.",
+    ],
+    props: [
+      { name: "isMultiple", type: "boolean", defaultVal: "false", description: "Allows selecting multiple files." },
+      { name: "onRecordsChange", type: "(records: MediaRecord[]) => void", description: "Called whenever selected files change." },
+      { name: "records / setRecords", type: "Accessor<MediaRecord[]> / Setter", description: "Optional controlled records state." },
+    ],
+    usageCode: `import { UploadMedia } from "../components/_common/uploadMedia";
+
+export function UploadExample() {
+  let inputEl: HTMLInputElement | undefined;
+
+  return (
+    <UploadMedia.Root isMultiple>
+      <UploadMedia.Input ref={(el) => (inputEl = el)} accept="image/*" />
+      <button onClick={() => inputEl?.click()}>Choose Files</button>
+      <UploadMedia.Preview />
+    </UploadMedia.Root>
+  );
+}`,
+  },
+  {
+    slug: "multi-select",
+    name: "MultiSelect",
+    category: "Inputs & Controls",
+    summary: "Searchable Single & Multi Select combobox with animated tag pills, grouped options, creatable tags, and keyboard nav.",
+    sourcePath: "src/components/_common/multiSelect/index.tsx",
+    importStatement: 'import { MultiSelect, type MultiSelectOption } from "../components/_common/multiSelect";',
+    exports: ["MultiSelect", "MultiSelectProps", "MultiSelectOption"],
+    details: [
+      "Supports `mode=\"single\"` and `mode=\"multiple\"` with instant tag pill animations and `+N` overflow badge.",
+      "Includes live search filtering, `ArrowUp`/`ArrowDown`/`Enter`/`Backspace`/`Escape` keyboard navigation, and optional `creatable` custom tags.",
+      "Portals the listbox via `createFloatingPopper` and auto-syncs width to the trigger.",
+    ],
+    props: [
+      { name: "options", type: "MultiSelectOption[]", description: "Items with value, label, optional description, group, and disabled." },
+      { name: "mode", type: '"single" | "multiple"', defaultVal: '"multiple"', description: "Single selection or multi-tag pill selection." },
+      { name: "value / defaultValue", type: "string[]", description: "Controlled or initial selected values." },
+      { name: "searchable / creatable", type: "boolean", defaultVal: "true / false", description: "Enables search filter and custom item creation." },
+      { name: "maxVisibleTags", type: "number", defaultVal: "4", description: "Caps inline chips before showing +N counter." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { MultiSelect } from "../components/_common/multiSelect";
+
+export function MultiSelectExample() {
+  const [selected, setSelected] = createSignal(["solid"]);
+
+  return (
+    <MultiSelect
+      mode="multiple"
+      creatable
+      options={[
+        { value: "solid", label: "Solid 2.0", group: "Core" },
+        { value: "vite", label: "Vite 8", group: "Tooling" },
+        { value: "tailwind", label: "Tailwind v4", group: "Styling" },
+      ]}
+      value={selected()}
+      onChange={setSelected}
+    />
+  );
+}`,
+  },
+  {
+    slug: "date-picker",
+    name: "DatePicker",
+    category: "Inputs & Controls",
+    summary: "Multi-mode DatePicker supporting Single, Range, Multiple dates, Month/Year, and combined DateTime modes.",
+    sourcePath: "src/components/_common/datePicker/index.tsx",
+    importStatement: 'import { DatePicker, type DateRangeValue } from "../components/_common/datePicker";',
+    exports: ["DatePicker", "DatePickerProps", "DateRangeValue"],
+    details: [
+      "Supports 5 modes: `single`, `range` (with hover range preview), `multiple`, `month` (12-month grid), and `datetime` (calendar + embedded TimePicker).",
+      "Supports quick `presets` (`Today`, `Last 7 days`, `This month`) and both `inline` and Portaled dropdown modes.",
+    ],
+    props: [
+      { name: "mode", type: '"single" | "range" | "multiple" | "month" | "datetime"', defaultVal: '"single"', description: "Selection mode." },
+      { name: "inline", type: "boolean", defaultVal: "false", description: "Renders inline panel instead of Portaled popover trigger." },
+      { name: "presets", type: "boolean", defaultVal: "false", description: "Shows quick-select sidebar presets." },
+      { name: "timeFormat", type: '"12h" | "24h"', defaultVal: '"24h"', description: "Clock format when mode is datetime." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { DatePicker, type DateRangeValue } from "../components/_common/datePicker";
+
+export function DatePickerExample() {
+  const [range, setRange] = createSignal<DateRangeValue>({ start: new Date(), end: null });
+
+  return (
+    <DatePicker
+      mode="range"
+      presets
+      rangeValue={range()}
+      onRangeChange={setRange}
+    />
+  );
+}`,
+  },
+  {
+    slug: "time-picker",
+    name: "TimePicker",
+    category: "Inputs & Controls",
+    summary: "Multi-mode TimePicker supporting 12h/24h formats, seconds, step intervals, columns/steppers UI, and range mode.",
+    sourcePath: "src/components/_common/timePicker/index.tsx",
+    importStatement: 'import { TimePicker, formatTimeValue, type TimeValue } from "../components/_common/timePicker";',
+    exports: ["TimePicker", "TimePickerProps", "TimeValue", "TimeRangeValue", "formatTimeValue"],
+    details: [
+      "Supports `mode=\"single\"` and `mode=\"range\"` (Start / End time tabs).",
+      "Supports `format=\"12h\" | \"24h\"`, `variant=\"columns\" | \"steppers\"`, `showSeconds`, and `minuteStep`.",
+      "Includes `Now`, `09:00`, and `17:30` quick presets and inline or Portaled popover display.",
+    ],
+    props: [
+      { name: "mode", type: '"single" | "range"', defaultVal: '"single"', description: "Single time or Start/End time range." },
+      { name: "format", type: '"12h" | "24h"', defaultVal: '"24h"', description: "12-hour AM/PM or 24-hour clock." },
+      { name: "variant", type: '"columns" | "steppers"', defaultVal: '"columns"', description: "Scrollable columns or +/- stepper segments." },
+      { name: "showSeconds", type: "boolean", defaultVal: "false", description: "Includes seconds column/stepper." },
+      { name: "inline", type: "boolean", defaultVal: "false", description: "Renders inline panel instead of Portaled popover." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { TimePicker, type TimeValue } from "../components/_common/timePicker";
+
+export function TimePickerExample() {
+  const [time, setTime] = createSignal<TimeValue | null>({ hours: 14, minutes: 30 });
+
+  return (
+    <TimePicker
+      format="12h"
+      variant="columns"
+      value={time()}
+      onChange={setTime}
+    />
+  );
+}`,
+  },
+  {
+    slug: "prompt-input",
+    name: "PromptInput",
+    category: "Inputs & Controls",
+    summary: "Composable AI chat prompt composer with auto-growing textarea, file/image attachments, drag-and-drop, action menu, and streaming submit/stop control.",
+    sourcePath: "src/components/_common/promptInput/index.tsx",
+    importStatement: 'import { PromptInput, PromptInputBody, PromptInputTextarea, PromptInputFooter, PromptInputTools, PromptInputButton, PromptInputAttachments, PromptInputSubmit } from "../components/_common/promptInput";',
+    exports: [
+      "PromptInput",
+      "PromptInputProvider",
+      "PromptInputHeader",
+      "PromptInputBody",
+      "PromptInputFooter",
+      "PromptInputTools",
+      "PromptInputTextarea",
+      "PromptInputAttachments",
+      "PromptInputAttachment",
+      "PromptInputButton",
+      "PromptInputSubmit",
+      "PromptInputActionMenu",
+      "PromptInputActionMenuTrigger",
+      "PromptInputActionMenuContent",
+      "PromptInputActionMenuItem",
+      "PromptInputActionAddAttachments",
+      "PromptInputSelect",
+      "PromptInputSelectTrigger",
+      "PromptInputSelectContent",
+      "PromptInputSelectGroup",
+      "PromptInputSelectLabel",
+      "PromptInputSelectItem",
+      "usePromptInputController",
+      "usePromptInputAttachments",
+    ],
+    details: [
+      "Auto-resizes `PromptInputTextarea`, submits on `Enter` (preserving `Shift+Enter` newlines and IME composition), and supports pasting images directly from clipboard.",
+      "Supports drag-and-drop (`globalDrop` or local dropzone), `accept`, `multiple`, `maxFiles`, and `maxFileSize` validation with `onError`.",
+      "`PromptInputSubmit` adapts to `status` (`ready` | `submitted` | `streaming` | `error`) with send, spinner, stop, and retry states.",
+    ],
+    props: [
+      { name: "onSubmit", type: "(message: PromptInputMessage, event: SubmitEvent) => void", description: "Called with `{ text, files }` when submitted." },
+      { name: "multiple / accept / maxFiles / maxFileSize", type: "boolean / string / number", description: "Attachment validation constraints." },
+      { name: "globalDrop", type: "boolean", defaultVal: "false", description: "Enables document-wide file drag-and-drop." },
+      { name: "status (Submit)", type: '"ready" | "submitted" | "streaming" | "error"', defaultVal: '"ready"', description: "Controls submit/spinner/stop/retry button state." },
+      { name: "onStop (Submit)", type: "() => void", description: "Called when clicking the stop button during `streaming`." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import {
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputBody,
+  PromptInputButton,
+  PromptInputFooter,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputTools,
+} from "../components/_common/promptInput";
+
+export function ChatPromptExample() {
+  const [text, setText] = createSignal("");
+
+  return (
+    <PromptInput onSubmit={(msg) => console.log(msg.text, msg.files)}>
+      <PromptInputBody>
+        <PromptInputAttachments />
+        <PromptInputTextarea value={text()} onChange={setText} placeholder="Ask AI..." />
+      </PromptInputBody>
+      <PromptInputFooter>
+        <PromptInputTools>
+          <PromptInputButton variant="ghost">Attach</PromptInputButton>
+        </PromptInputTools>
+        <PromptInputSubmit status="ready" />
+      </PromptInputFooter>
+    </PromptInput>
+  );
+}`,
+  },
+
+  // ===========================================================================
+  // Layout & Surfaces
+  // ===========================================================================
+  {
+    slug: "card",
+    name: "Card",
+    category: "Layout & Surfaces",
+    summary: "Surface wrappers including Card primitives and the dark SectionCard container.",
+    sourcePath: "src/components/_common/card/index.tsx",
+    importStatement: 'import { Card, CardSubtitle, CardImage, SectionCard } from "../components/_common/card";',
+    exports: ["Card", "CardSubtitle", "CardImage", "SectionCard", "SectionCardProps"],
+    details: [
+      "`SectionCard` provides a dark `#151619` card with an icon, title, optional `headerAction`, and optional divider.",
+      "`Card`, `CardSubtitle`, and `CardImage` provide composable light card primitives.",
+    ],
+    props: [
+      { name: "title (SectionCard)", type: "string", description: "Header title rendered inside SectionCard." },
+      { name: "icon (SectionCard)", type: "JSX.Element", description: "Optional leading icon in header." },
+      { name: "headerAction (SectionCard)", type: "JSX.Element", description: "Right-aligned header slot." },
+      { name: "divided (SectionCard)", type: "boolean", defaultVal: "true", description: "Toggles bottom border on the card header." },
+      { name: "class / bodyClass", type: "string", description: "Extra classes for outer card and body." },
+    ],
+    usageCode: `import { SectionCard } from "../components/_common/card";
+import { LayersIcon } from "../components/_icons/layers";
+import { Button } from "../components/_common/button";
+
+export function CardExample() {
+  return (
+    <SectionCard
+      title="Deployment Spec"
+      icon={<LayersIcon size={16} class="text-primary-400" />}
+      headerAction={<Button variant="secondary" size="sm">Edit</Button>}
+    >
+      <p class="text-sm text-text-secondary">
+        Dark section card with header action and optional divider.
+      </p>
+    </SectionCard>
+  );
+}`,
+  },
+  {
+    slug: "container",
+    name: "Container",
+    category: "Layout & Surfaces",
+    summary: "Lightweight polymorphic box primitive used standalone and as Modal header/body/footer slots.",
+    sourcePath: "src/components/_common/container/index.tsx",
+    importStatement: 'import Container from "../components/_common/container";',
+    exports: ["default (Container)"],
+    details: [
+      "Accepts both `style` (Tailwind class string) and `class` merged through `_CN`.",
+      "Supports `as` to render semantic elements (`section`, `header`, `footer`, `article`, etc.).",
+    ],
+    props: [
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<HTMLElement>", defaultVal: '"div"', description: "Target DOM tag or component." },
+      { name: "class / style", type: "string", description: "Tailwind utility classes merged with _CN." },
+      { name: "ref", type: "(el: HTMLElement) => void", description: "Element ref callback." },
+    ],
+    usageCode: `import Container from "../components/_common/container";
+
+export function ContainerExample() {
+  return (
+    <Container
+      as="section"
+      class="rounded-lg border border-border bg-bg-surface-2 p-4 text-sm text-text-secondary"
+    >
+      Rendered as a semantic &lt;section&gt; via polymorphic Container.
+    </Container>
+  );
+}`,
+  },
+  {
+    slug: "sidebar",
+    name: "Sidebar",
+    category: "Layout & Surfaces",
+    summary: "Responsive icon rail + nested panel sidebar built for multi-section dashboards.",
+    sourcePath: "src/components/_common/sidebar/index.tsx",
+    importStatement: 'import { Sidebar, SidebarButton } from "../components/_common/sidebar";',
+    exports: ["Sidebar", "SidebarButton", "SidebarNavItem", "SidebarProps", "SidebarButtonProps"],
+    details: [
+      "Desktop renders a 60px icon rail alongside a scrollable active panel; mobile collapses into a floating bottom dock.",
+      "Uses `createMediaQuery('(min-width: 768px)')` and `<Loading>` around the active panel component.",
+      "`SidebarButton` wraps `Button` + `Tooltip` for rail footer/top action buttons.",
+    ],
+    props: [
+      { name: "_navItems", type: "SidebarNavItem[]", description: "Navigation items with id, label, icon, component, navigateTo." },
+      { name: "isActiveRoutes", type: "(path: string) => boolean", description: "Determines which nav item and panel is active." },
+      { name: "topActions / actions / footer", type: "JSX.Element", description: "Optional rail slots for action triggers." },
+    ],
+    usageCode: `import { Sidebar, SidebarNavItem } from "../components/_common/sidebar";
+import { HomeIcon } from "../components/_icons/home";
+
+const navItems: SidebarNavItem[] = [
+  {
+    id: "home",
+    label: "Home",
+    icon: <HomeIcon size={18} />,
+    navigateTo: "/",
+    component: (p) => <div class="p-3 text-sm">{p.label} Panel</div>,
+  },
+];
+
+export function SidebarExample() {
+  return <Sidebar _navItems={navItems} isActiveRoutes={(p) => p === "/"} />;
+}`,
+  },
+  {
+    slug: "sidebar-panel",
+    name: "SidebarPanel",
+    category: "Layout & Surfaces",
+    summary: "Building blocks for sidebar lists: headers, empty states, list items, and inline action buttons.",
+    sourcePath: "src/components/_common/sidebarPanel/index.tsx",
+    importStatement:
+      'import { SidebarPanelHeader, SidebarEmptyState, SidebarActionButton, SidebarListItem } from "../components/_common/sidebarPanel";',
+    exports: [
+      "SidebarPanelHeader",
+      "SidebarEmptyState",
+      "SidebarActionButton",
+      "SidebarListItem",
+    ],
+    details: [
+      "`SidebarPanelHeader` displays title, optional monospace subtitle, badge count, and trailing actions.",
+      "`SidebarListItem` supports active highlight, dimmed state, badges, and click-isolated action buttons.",
+      "`SidebarActionButton` handles loading spinner state and semantic hover colors (`danger`, `success`, `warning`, `info`).",
+    ],
+    props: [
+      { name: "title / subtitle / badge", type: "string | JSX.Element", description: "Header text and counter badge in SidebarPanelHeader." },
+      { name: "isActive / dimmed / standalone", type: "boolean", description: "Row visual states on SidebarListItem." },
+      { name: "variant (ActionButton)", type: '"default" | "danger" | "success" | "warning" | "info"', defaultVal: '"default"', description: "Hover accent color." },
+    ],
+    usageCode: `import { SidebarPanelHeader, SidebarListItem, SidebarActionButton } from "../components/_common/sidebarPanel";
+import { ContainerIcon } from "../components/_icons/container";
+import { PlayIcon } from "../components/_icons/play";
+
+export function SidebarPanelExample() {
+  return (
+    <div class="rounded-lg bg-bg-base p-3 border border-border">
+      <SidebarPanelHeader title="Services" badge={2} subtitle="local-host" />
+      <ul class="mt-2">
+        <SidebarListItem
+          isActive
+          icon={<ContainerIcon size={16} />}
+          title="api-gateway"
+          subtitle="nginx:alpine"
+          actions={
+            <SidebarActionButton variant="success" title="Start">
+              <PlayIcon size={14} />
+            </SidebarActionButton>
+          }
+        />
+      </ul>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "slot",
+    name: "Slot",
+    category: "Layout & Surfaces",
+    summary: "Polymorphic Slot primitive that forwards classes, refs, and event handlers onto its child element.",
+    sourcePath: "src/components/_common/slot/index.tsx",
+    importStatement: 'import { Slot } from "../components/_common/slot";',
+    exports: ["Slot", "SlotProps"],
+    details: [
+      "Resolves children via Solid 2 `children()` and merges parent props with `merge(child, props)`.",
+      "Passes primitive string/number children through untouched.",
+    ],
+    props: [
+      { name: "class", type: "string", description: "Classes forwarded to the child element." },
+      { name: "onClick", type: "EventHandlerUnion<HTMLElement, MouseEvent>", description: "Click handler merged onto child." },
+    ],
+    usageCode: `import { Slot } from "../components/_common/slot";
+
+export function SlotExample() {
+  return (
+    <Slot class="rounded-md bg-primary-600 px-3 py-1.5 text-white">
+      <button type="button">Forwarded Trigger</button>
+    </Slot>
+  );
+}`,
+  },
+  {
+    slug: "text",
+    name: "Text",
+    category: "Layout & Surfaces",
+    summary: "Polymorphic typography component defaulting to <p> with theme text styling.",
+    sourcePath: "src/components/_common/text/index.tsx",
+    importStatement: 'import { Text } from "../components/_common/text";',
+    exports: ["Text", "TextProps"],
+    details: [
+      "Renders any HTML element via `as` (`p`, `span`, `h1`–`h6`, `code`).",
+      "Defaults to `text-text-primary` and merges custom `style` / `class` classes.",
+    ],
+    props: [
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<any>", defaultVal: '"p"', description: "Rendered element or component." },
+      { name: "style", type: "string", description: "Additional Tailwind classes merged via _CN." },
+    ],
+    usageCode: `import { Text } from "../components/_common/text";
+
+export function TextExample() {
+  return (
+    <div class="space-y-2">
+      <Text as="h1" style="text-2xl font-bold tracking-tight">Display Heading</Text>
+      <Text as="h2" style="text-xl font-semibold tracking-tight">Section Heading</Text>
+      <Text as="h3" style="text-base font-semibold">Subsection Heading</Text>
+      <Text as="h4" style="text-sm font-semibold">Card Title</Text>
+      <Text style="text-sm text-text-secondary">Supporting body copy.</Text>
+      <Text as="code" style="font-mono text-xs">inline code</Text>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "resizable",
+    name: "Resizable",
+    category: "Layout & Surfaces",
+    summary: "Accessible split-pane layout system (ResizablePanelGroup, ResizablePanel, ResizableHandle) with pointer drag, keyboard arrows, and optional localStorage persistence.",
+    sourcePath: "src/components/_common/resizable/index.tsx",
+    importStatement: 'import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "../components/_common/resizable";',
+    exports: ["ResizablePanelGroup", "ResizablePanel", "ResizableHandle", "useResizable", "ResizableDirection"],
+    details: [
+      "Supports `direction=\"horizontal\" | \"vertical\"` (or `orientation`), nested panel groups, `minSize` / `maxSize` clamping, and `collapsible` panels.",
+      "`ResizableHandle` supports `withHandle` grip indicator, `Arrow` / `Shift+Arrow` keyboard resizing, and double-click or `Enter` reset.",
+      "Optional `autoSaveId` persists panel percentages in `localStorage` and fires `onLayout(sizes)` on resize.",
+    ],
+    props: [
+      { name: "direction / orientation", type: '"horizontal" | "vertical"', defaultVal: '"horizontal"', description: "Split axis for the panel group." },
+      { name: "autoSaveId", type: "string", description: "Optional localStorage key to persist panel sizes." },
+      { name: "defaultSize / minSize / maxSize (Panel)", type: "number", defaultVal: "auto / 10 / 100", description: "Percentage sizing bounds for each panel." },
+      { name: "withHandle (Handle)", type: "boolean", defaultVal: "false", description: "Renders a visible grip indicator on the divider." },
+    ],
+    usageCode: `import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "../components/_common/resizable";
+
+export function ResizableExample() {
+  return (
+    <ResizablePanelGroup direction="horizontal" class="h-[200px] rounded-lg border border-border">
+      <ResizablePanel defaultSize={35} minSize={20}>
+        <div class="flex h-full items-center justify-center p-4">Sidebar</div>
+      </ResizablePanel>
+      <ResizableHandle withHandle />
+      <ResizablePanel defaultSize={65}>
+        <div class="flex h-full items-center justify-center p-4">Content</div>
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}`,
+  },
+
+  // ===========================================================================
+  // Overlays & Floating
+  // ===========================================================================
+  {
+    slug: "modal",
+    name: "Modal",
+    category: "Overlays & Floating",
+    summary: "Compound portal dialog with backdrop blur, Escape dismissal, and center or top placement.",
+    sourcePath: "src/components/_common/modal/modal.tsx",
+    importStatement: 'import { Modal } from "../components/_common/modal";',
+    exports: ["Modal", "ModalContext", "useModal"],
+    details: [
+      "Compound namespace API: `Modal.Root`, `Modal.Trigger`, `Modal.Body`, `Modal.Header`, `Modal.Content`, `Modal.Footer`, `Modal.Title`, `Modal.Subtitle`, `Modal.ActionBtn`, `Modal.Close`.",
+      "Portals to `document.body`, blurs backdrop, closes on backdrop click or `Escape`, and waits 300ms for exit animation before unmounting.",
+      "Supports controlled (`open` + `onOpenChange`) and uncontrolled usage.",
+    ],
+    props: [
+      { name: "open (Root)", type: "boolean", description: "Controlled open state." },
+      { name: "onOpenChange (Root)", type: "(val: boolean) => void", description: "Controlled state callback." },
+      { name: "placement (Body)", type: '"center" | "top"', defaultVal: '"center"', description: "Positions dialog centered or near top." },
+    ],
+    usageCode: `import { Modal } from "../components/_common/modal";
+
+export function ModalExample() {
+  return (
+    <Modal.Root>
+      <Modal.Trigger class="rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-xs text-text-primary">
+        Open Modal
+      </Modal.Trigger>
+      <Modal.Body class="w-[380px] rounded-lg bg-bg-surface border border-border p-4 text-text-primary">
+        <Modal.Header class="mb-2">
+          <Modal.Title class="text-base font-semibold">Confirm Action</Modal.Title>
+          <Modal.Subtitle class="text-xs text-text-secondary">
+            This runs inside a Portal with Escape support.
+          </Modal.Subtitle>
+        </Modal.Header>
+        <Modal.Footer class="mt-4 flex justify-end gap-2">
+          <Modal.Close class="px-3 py-1.5 text-xs text-text-secondary">Cancel</Modal.Close>
+          <Modal.Close class="rounded-md bg-primary-600 px-3 py-1.5 text-xs text-white">Confirm</Modal.Close>
+        </Modal.Footer>
+      </Modal.Body>
+    </Modal.Root>
+  );
+}`,
+  },
+  {
+    slug: "dropdown",
+    name: "Dropdown",
+    category: "Overlays & Floating",
+    summary: "Floating menu positioned via createFloatingPopper with outside-click and Escape handling.",
+    sourcePath: "src/components/_common/dropdown/index.tsx",
+    importStatement:
+      'import { Dropdown, DropdownTrigger, DropdownContent, DropdownItem } from "../components/_common/dropdown";',
+    exports: ["Dropdown", "DropdownTrigger", "DropdownContent", "DropdownItem", "useDropdown"],
+    details: [
+      "Positions menu dynamically using `createFloatingPopper` (`placement` or `alignEnd` shorthand).",
+      "Stops click propagation on trigger so it works cleanly inside clickable table rows.",
+      "Supports controlled `open` / `onOpenChange` props.",
+    ],
+    props: [
+      { name: "open / onOpenChange", type: "boolean / (val: boolean) => void", description: "Optional controlled menu state." },
+      { name: "alignEnd (Content)", type: "boolean", defaultVal: "false", description: "Aligns menu right edge to trigger right edge." },
+      { name: "placement (Content)", type: "Placement", defaultVal: '"bottom-start"', description: "Explicit popper placement." },
+    ],
+    usageCode: `import { Dropdown, DropdownTrigger, DropdownContent, DropdownItem } from "../components/_common/dropdown";
+
+export function DropdownExample() {
+  return (
+    <Dropdown>
+      <DropdownTrigger style="w-auto" class="rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-xs text-text-primary">
+        Actions
+      </DropdownTrigger>
+      <DropdownContent class="min-w-[160px]">
+        <DropdownItem>Inspect</DropdownItem>
+        <DropdownItem>Restart</DropdownItem>
+        <DropdownItem class="text-danger-subtle-text">Remove</DropdownItem>
+      </DropdownContent>
+    </Dropdown>
+  );
+}`,
+  },
+  {
+    slug: "popover",
+    name: "Popover",
+    category: "Overlays & Floating",
+    summary: "Floating dialog popover anchored to its trigger via createFloatingPopper and Portal.",
+    sourcePath: "src/components/_common/popover/index.tsx",
+    importStatement:
+      'import { Popover, PopoverTrigger, PopoverContent } from "../components/_common/popover";',
+    exports: ["Popover", "PopoverTrigger", "PopoverContent", "usePopover"],
+    details: [
+      "Automatically registers trigger and content refs in `onSettled`.",
+      "Dismisses on outside pointerdown (`createOutsideClick`) and `Escape` key.",
+      "Uses `aria-haspopup=\"dialog\"` and `aria-expanded` accessibility attributes.",
+    ],
+    props: [
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<any>", description: "Polymorphic trigger/content wrapper." },
+      { name: "style", type: "string", description: "Additional Tailwind classes merged via _CN." },
+    ],
+    usageCode: `import { Popover, PopoverTrigger, PopoverContent } from "../components/_common/popover";
+
+export function PopoverExample() {
+  return (
+    <Popover>
+      <PopoverTrigger style="w-auto rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-xs text-text-primary">
+        Quick Info
+      </PopoverTrigger>
+      <PopoverContent style="w-60 rounded-lg border border-border bg-bg-surface-2 p-3 text-xs text-text-primary">
+        Anchored floating popover content.
+      </PopoverContent>
+    </Popover>
+  );
+}`,
+  },
+  {
+    slug: "tooltip",
+    name: "Tooltip",
+    category: "Overlays & Floating",
+    summary: "Portaled tooltip bubble positioned from the trigger bounding rect to avoid overflow clipping.",
+    sourcePath: "src/components/_common/tooltip/index.tsx",
+    importStatement: 'import Tooltip from "../components/_common/tooltip";',
+    exports: ["default (Tooltip)"],
+    details: [
+      "Portals `.tooltip-bubble` to `<body>` on hover so parent `overflow-hidden` never clips it.",
+      "Supports `top`, `bottom`, `left`, and `right` (default) placement.",
+      "Suppresses native browser `title` while hovered so double tooltips don't appear.",
+    ],
+    props: [
+      { name: "title", type: "string", description: "Tooltip text content." },
+      { name: "placement", type: '"top" | "bottom" | "left" | "right"', defaultVal: '"right"', description: "Bubble position relative to trigger." },
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<any>", defaultVal: '"button"', description: "Trigger element tag." },
+    ],
+    usageCode: `import Tooltip from "../components/_common/tooltip";
+import { Button } from "../components/_common/button";
+
+export function TooltipExample() {
+  return (
+    <Tooltip as="span" title="Copies environment config" placement="top">
+      <Button variant="secondary" size="sm">
+        Hover me
+      </Button>
+    </Tooltip>
+  );
+}`,
+  },
+  {
+    slug: "sooner",
+    name: "Sooner",
+    category: "Overlays & Floating",
+    summary: "Global toast notification system powered by a Solid store and portaled toast stack.",
+    sourcePath: "src/components/_common/sooner/index.tsx",
+    importStatement: 'import { createSooner, SoonerAction } from "../components/_common/sooner";',
+    exports: ["createSooner", "SoonerAction", "SoonerPosition", "SoonerVariant"],
+    details: [
+      "Supports 6 screen positions (`top-left`, `top-right`, `top-center`, `bottom-left`, `bottom-right`, `bottom-center`).",
+      "Supports 5 variants: `default`, `success`, `error`, `warning`, and `info`.",
+      "Accepts plain strings or reactive JSX accessor functions `() => JSX.Element`.",
+    ],
+    props: [
+      { name: "position (createSooner)", type: "SoonerPosition", defaultVal: '"top-right"', description: "Screen corner/edge anchor." },
+      { name: "content (triggerSooner)", type: "string | (() => JSX.Element)", description: "Toast message or custom JSX." },
+      { name: "variant (triggerSooner)", type: '"default" | "success" | "error" | "warning" | "info"', defaultVal: '"default"', description: "Toast tone preset." },
+      { name: "duration (triggerSooner)", type: "number", description: "Auto-dismiss duration in ms." },
+    ],
+    usageCode: `import { createSooner } from "../components/_common/sooner";
+import { Button } from "../components/_common/button";
+
+export function SoonerExample() {
+  const { triggerSooner, SoonerComponent } = createSooner("bottom-right");
+
+  return (
+    <>
+      <SoonerComponent />
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => triggerSooner("Build deployed successfully", "success", 2500)}
+      >
+        Show Toast
+      </Button>
+    </>
+  );
+}`,
+  },
+  {
+    slug: "bottom-action-bar",
+    name: "BottomActionBar",
+    category: "Overlays & Floating",
+    summary: "Contextual bottom bar for multi-select bulk actions, pending edits, and inline or portaled toolbars.",
+    sourcePath: "src/components/_common/bottomActionBar/index.tsx",
+    importStatement:
+      'import { BottomActionBar, BottomActionBarCount, BottomActionBarDivider, BottomActionBarActions, BottomActionBarClose } from "../components/_common/bottomActionBar";',
+    exports: [
+      "BottomActionBar",
+      "BottomActionBarCount",
+      "BottomActionBarDivider",
+      "BottomActionBarActions",
+      "BottomActionBarClose",
+    ],
+    details: [
+      "Supports `floating` mode (default `true`, portaled fixed at viewport bottom) or inline containment (`floating={false}`).",
+      "Animates cleanly on `open` / close and supports Escape-key dismissal via `onDismiss`.",
+      "Composable with theme-matched `Button` variants (`primary`, `info`, `danger`, etc.).",
+    ],
+    props: [
+      { name: "open", type: "boolean", defaultVal: "true", description: "Controls visibility with entrance/exit transition." },
+      { name: "floating", type: "boolean", defaultVal: "true", description: "Portals fixed at bottom-center when true, or renders inline when false." },
+      { name: "onDismiss", type: "() => void", description: "Called when Escape is pressed while open." },
+      { name: "count (Count)", type: "number", description: "Selected or pending item count shown in the counter badge." },
+      { name: "label (Count)", type: "string", defaultVal: '"selected"', description: "Text label paired with the count badge." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import {
+  BottomActionBar,
+  BottomActionBarActions,
+  BottomActionBarClose,
+  BottomActionBarCount,
+  BottomActionBarDivider,
+} from "../components/_common/bottomActionBar";
+import { Button } from "../components/_common/button";
+
+export function BulkBarExample() {
+  const [selectedCount, setSelectedCount] = createSignal(3);
+
+  return (
+    <BottomActionBar open={selectedCount() > 0} onDismiss={() => setSelectedCount(0)}>
+      <BottomActionBarCount count={selectedCount()} label="selected" />
+      <BottomActionBarDivider />
+      <BottomActionBarActions>
+        <Button variant="primary" size="sm">Restart</Button>
+        <Button variant="info" size="sm">Export</Button>
+        <Button variant="danger" size="sm">Remove</Button>
+      </BottomActionBarActions>
+      <BottomActionBarClose onClick={() => setSelectedCount(0)} />
+    </BottomActionBar>
+  );
+}`,
+  },
+  {
+    slug: "bottom-sheet",
+    name: "BottomSheet",
+    category: "Overlays & Floating",
+    summary: "Portaled bottom-edge sheet dialog and DeleteConfirmBottomSheet preset with Escape and backdrop dismissal.",
+    sourcePath: "src/components/_common/bottomSheet/index.tsx",
+    importStatement:
+      'import { BottomSheet, DeleteConfirmBottomSheet, useBottomSheet } from "../components/_common/bottomSheet";',
+    exports: [
+      "BottomSheet",
+      "DeleteConfirmBottomSheet",
+      "DeleteConfirmBottomSheetProps",
+      "BottomSheetType",
+      "useBottomSheet",
+    ],
+    details: [
+      "Supports both controlled (`open`, `onOpenChange`) and uncontrolled trigger states.",
+      "Animates slide-up / fade transitions cleanly and dismisses on backdrop click or Escape.",
+    ],
+    props: [
+      { name: "open / onOpenChange", type: "boolean / (val: boolean) => void", description: "Optional controlled visibility state." },
+      { name: "style (Body)", type: "string", description: "Additional classes on the sheet panel." },
+    ],
+    usageCode: `import { BottomSheet } from "../components/_common/bottomSheet";
+
+export function BottomSheetExample() {
+  return (
+    <BottomSheet.Root>
+      <BottomSheet.Trigger class="rounded-md bg-primary-600 px-3 py-1.5 text-white">
+        Open Sheet
+      </BottomSheet.Trigger>
+      <BottomSheet.Body>
+        <p class="text-sm">Bottom sheet content</p>
+        <BottomSheet.Close class="mt-3 rounded border px-3 py-1">Close</BottomSheet.Close>
+      </BottomSheet.Body>
+    </BottomSheet.Root>
+  );
+}`,
+  },
+  {
+    slug: "drawer",
+    name: "Drawer",
+    category: "Overlays & Floating",
+    summary: "Slide-over drawer panel supporting left, right, top, and bottom placement with Portal rendering and micro-animations.",
+    sourcePath: "src/components/_common/drawer/index.tsx",
+    importStatement: 'import { Drawer } from "../components/_common/drawer";',
+    exports: [
+      "Drawer",
+      "DrawerTrigger",
+      "DrawerContent",
+      "DrawerHeader",
+      "DrawerTitle",
+      "DrawerDescription",
+      "DrawerBody",
+      "DrawerFooter",
+      "DrawerClose",
+      "useDrawer",
+      "DrawerSide",
+      "DrawerSize",
+    ],
+    details: [
+      "Supports `side` (`left`, `right`, `top`, `bottom`) and `size` (`sm`, `md`, `lg`, `xl`, `full`) props.",
+      "Renders into `document.body` via `<Portal>`, locks background body scroll while open, and dismisses on `Escape` or backdrop click.",
+      "Uses `--ease-drawer` slide transitions on panel mount/exit plus `attachMotionPress` micro-animations on triggers and close controls.",
+    ],
+    props: [
+      { name: "side", type: '"left" | "right" | "top" | "bottom"', defaultVal: '"right"', description: "Edge from which the drawer slides in." },
+      { name: "size", type: '"sm" | "md" | "lg" | "xl" | "full"', defaultVal: '"md"', description: "Width (left/right) or max height (top/bottom) preset." },
+      { name: "open / onOpenChange", type: "boolean / (open: boolean) => void", description: "Optional controlled visibility state." },
+      { name: "closeOnBackdropClick (Content)", type: "boolean", defaultVal: "true", description: "Closes drawer when clicking the backdrop." },
+      { name: "showCloseButton (Content)", type: "boolean", defaultVal: "true", description: "Renders the top-right × close button." },
+    ],
+    usageCode: `import { Drawer } from "../components/_common/drawer";
+
+export function DrawerExample() {
+  return (
+    <Drawer side="left" size="md">
+      <Drawer.Trigger class="rounded-md bg-primary-600 px-3 py-1.5 text-white">
+        Open Left Drawer
+      </Drawer.Trigger>
+      <Drawer.Content>
+        <Drawer.Header>
+          <Drawer.Title>Navigation</Drawer.Title>
+          <Drawer.Description>Slide-over panel from the left edge.</Drawer.Description>
+        </Drawer.Header>
+        <Drawer.Body>Drawer body content</Drawer.Body>
+        <Drawer.Footer>
+          <Drawer.Close class="rounded border px-3 py-1">Close</Drawer.Close>
+        </Drawer.Footer>
+      </Drawer.Content>
+    </Drawer>
+  );
+}`,
+  },
+  {
+    slug: "context-menu",
+    name: "ContextMenu",
+    category: "Overlays & Floating",
+    summary: "Right-click and touch long-press context menu with Portaled positioning, checkbox/radio items, shortcuts, and cascading submenus.",
+    sourcePath: "src/components/_common/contextMenu/index.tsx",
+    importStatement: 'import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuSeparator, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent } from "../components/_common/contextMenu";',
+    exports: [
+      "ContextMenu",
+      "ContextMenuTrigger",
+      "ContextMenuContent",
+      "ContextMenuItem",
+      "ContextMenuCheckboxItem",
+      "ContextMenuRadioGroup",
+      "ContextMenuRadioItem",
+      "ContextMenuSub",
+      "ContextMenuSubTrigger",
+      "ContextMenuSubContent",
+      "ContextMenuLabel",
+      "ContextMenuSeparator",
+      "ContextMenuShortcut",
+      "ContextMenuGroup",
+    ],
+    details: [
+      "Opens on `contextmenu` (right-click) or `500ms` touch long-press and clamps coordinates inside the viewport.",
+      "Includes `ContextMenuCheckboxItem`, `ContextMenuRadioGroup` / `RadioItem`, `ContextMenuShortcut`, and `destructive` item variant.",
+      "Supports cascading submenus (`ContextMenuSub`, `ContextMenuSubTrigger`, `ContextMenuSubContent`) positioned via `createFloatingPopper`.",
+    ],
+    props: [
+      { name: "open / onOpenChange", type: "boolean / (open: boolean) => void", description: "Optional controlled menu visibility." },
+      { name: "disabled (Trigger / Item)", type: "boolean", defaultVal: "false", description: "Disables opening or selecting an item." },
+      { name: "variant (Item)", type: '"default" | "destructive"', defaultVal: '"default"', description: "Visual emphasis for destructive actions." },
+      { name: "checked / onCheckedChange", type: "boolean / (checked: boolean) => void", description: "Controlled state for `ContextMenuCheckboxItem`." },
+    ],
+    usageCode: `import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  ContextMenuTrigger,
+} from "../components/_common/contextMenu";
+
+export function ContextMenuExample() {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger class="flex h-32 items-center justify-center rounded-md border border-dashed">
+        Right click here
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem>
+          <span>Back</span>
+          <ContextMenuShortcut>⌘[</ContextMenuShortcut>
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive">Delete</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}`,
+  },
+
+  // ===========================================================================
+  // Navigation & Disclosure
+  // ===========================================================================
+  {
+    slug: "tabs",
+    name: "Tabs",
+    category: "Navigation & Disclosure",
+    summary: "Animated sliding-indicator tabs with keyboard navigation, locked tabs, and wizard nav controls.",
+    sourcePath: "src/components/_common/tabs/index.tsx",
+    importStatement:
+      'import { Tabs, TabsList, TabsTrigger, TabsContent, TabsNav } from "../components/_common/tabs";',
+    exports: ["Tabs", "TabsList", "TabsTrigger", "TabsContent", "TabsNav", "useTabs"],
+    details: [
+      "`TabsList` measures active trigger geometry via `ResizeObserver` to animate a sliding indicator bar.",
+      "Supports `horizontal` and `vertical` orientations with arrow keys, `Home`, and `End`.",
+      "Supports `lockedTabs` to disable specific steps and `TabsNav` for wizard-style Next/Prev/Save flows.",
+    ],
+    props: [
+      { name: "defaultValue", type: "string", description: "Initially selected tab value." },
+      { name: "orientation", type: '"horizontal" | "vertical"', defaultVal: '"horizontal"', description: "Layout and keyboard axis." },
+      { name: "lockedTabs", type: "string[]", defaultVal: "[]", description: "Tab values that cannot be clicked or focused." },
+      { name: "indicatorStyle (TabsList)", type: "string", description: "Classes to style the animated active indicator." },
+    ],
+    usageCode: `import { Tabs, TabsList, TabsTrigger, TabsContent } from "../components/_common/tabs";
+
+export function TabsExample() {
+  return (
+    <Tabs defaultValue="overview">
+      <TabsList style="gap-1 bg-bg-surface-2 p-1 rounded-md w-fit" indicatorStyle="bg-primary-600 rounded">
+        <TabsTrigger value="overview">Overview</TabsTrigger>
+        <TabsTrigger value="logs">Logs</TabsTrigger>
+        <TabsTrigger value="env">Env</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview" style="mt-3 text-sm text-text-secondary">
+        Overview panel content
+      </TabsContent>
+      <TabsContent value="logs" style="mt-3 text-sm text-text-secondary">
+        Streaming logs panel
+      </TabsContent>
+      <TabsContent value="env" style="mt-3 text-sm text-text-secondary">
+        Environment variables
+      </TabsContent>
+    </Tabs>
+  );
+}`,
+  },
+  {
+    slug: "accordion",
+    name: "Accordion",
+    category: "Navigation & Disclosure",
+    summary: "Native `<details>`-based accordion supporting mutually exclusive groups.",
+    sourcePath: "src/components/_common/accordion/index.tsx",
+    importStatement: 'import { Accordion, AccordionItem } from "../components/_common/accordion";',
+    exports: ["Accordion", "AccordionItem", "useAccordion"],
+    details: [
+      "Passes `group` through `AccordionContext` to `<details name={ctx?.group}>` for native exclusive expansion.",
+      "Each `AccordionItem` supports an initial `open` boolean prop.",
+    ],
+    props: [
+      { name: "group (Accordion)", type: "string", description: "Shared `<details name>` for exclusive open behavior." },
+      { name: "title (AccordionItem)", type: "JSX.Element", description: "Summary header content." },
+      { name: "open (AccordionItem)", type: "boolean", defaultVal: "false", description: "Whether the item starts expanded." },
+    ],
+    usageCode: `import { Accordion, AccordionItem } from "../components/_common/accordion";
+
+export function AccordionExample() {
+  return (
+    <Accordion group="faq">
+      <AccordionItem title="How does Solid 2.0 track state?" open>
+        Fine-grained signals update only the DOM nodes that read them.
+      </AccordionItem>
+      <AccordionItem title="Can items be mutually exclusive?">
+        Yes, pass the same group name to &lt;Accordion group="..." /&gt;.
+      </AccordionItem>
+    </Accordion>
+  );
+}`,
+  },
+  {
+    slug: "expand",
+    name: "Expand",
+    category: "Navigation & Disclosure",
+    summary: "Animated collapsible disclosure container with separate Trigger, Content, and Action parts.",
+    sourcePath: "src/components/_common/expand/index.tsx",
+    importStatement:
+      'import { Expand, ExpandTrigger, ExpandContent, ExpandAction } from "../components/_common/expand";',
+    exports: ["Expand", "ExpandTrigger", "ExpandContent", "ExpandAction", "useExpand"],
+    details: [
+      "`ExpandContent` animates opacity and translateY on open and waits 200ms before unmounting on close.",
+      "`useExpand()` exposes `isOpen`, `toggle`, `open`, and `close`.",
+    ],
+    props: [
+      { name: "style", type: "string", description: "Classes applied to Trigger, Content, or Action." },
+      { name: "as", type: "keyof JSX.IntrinsicElements | Component<HTMLElement>", description: "Override element tag." },
+    ],
+    usageCode: `import { Expand, ExpandTrigger, ExpandContent } from "../components/_common/expand";
+
+export function ExpandExample() {
+  return (
+    <Expand>
+      <ExpandTrigger style="border border-border bg-bg-surface-2 px-3 py-1.5 text-text-primary">
+        Toggle Details
+      </ExpandTrigger>
+      <ExpandContent style="mt-2 bg-bg-surface-2 text-text-secondary border border-border p-3 rounded-md">
+        Collapsible content revealed smoothly.
+      </ExpandContent>
+    </Expand>
+  );
+}`,
+  },
+  {
+    slug: "breadcrumb",
+    name: "Breadcrumb",
+    category: "Navigation & Disclosure",
+    summary: "Router-aware breadcrumb trail that derives crumbs from pathname or accepts custom items.",
+    sourcePath: "src/components/_common/breadcrumb/index.tsx",
+    importStatement: 'import { Breadcrumb } from "../components/_common/breadcrumb";',
+    exports: ["Breadcrumb", "BreadcrumbProps"],
+    details: [
+      "Reads `@solidjs/router` `useLocation()` automatically when `items` is omitted.",
+      "Links clickable ancestor crumbs with `useNavigate()` and renders the current page as `aria-current=\"page\"` text.",
+      "Supports custom `routeConfig` icons/names and `separator` JSX.",
+    ],
+    props: [
+      { name: "items", type: "BreadcrumbType[]", description: "Explicit breadcrumb array overriding pathname parsing." },
+      { name: "options", type: "BreadcrumbOptions", description: "Custom routeConfig, includeHome, and isPage predicate." },
+      { name: "separator", type: "JSX.Element", defaultVal: "<ChevronRightIcon size={14} />", description: "Custom separator element." },
+    ],
+    usageCode: `import { Breadcrumb } from "../components/_common/breadcrumb";
+import { HomeIcon } from "../components/_icons/home";
+import { LayersIcon } from "../components/_icons/layers";
+
+export function BreadcrumbExample() {
+  return (
+    <Breadcrumb
+      items={[
+        { title: "Home", href: "/", icon: HomeIcon, clickable: true },
+        { title: "Components", href: "/components/button", icon: LayersIcon, clickable: true },
+        { title: "Breadcrumb", href: "/components/breadcrumb", clickable: false },
+      ]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "stepper",
+    name: "Stepper",
+    category: "Navigation & Disclosure",
+    summary: "Multi-step workflow indicator with completed/active/upcoming states and step navigation bar.",
+    sourcePath: "src/components/_common/stepper/index.tsx",
+    importStatement:
+      'import { Stepper, StepperList, StepperItem, StepperContent, StepperNav } from "../components/_common/stepper";',
+    exports: ["Stepper", "StepperList", "StepperItem", "StepperContent", "StepperNav", "useStepper"],
+    details: [
+      "Supports `horizontal` and `vertical` orientations.",
+      "Completed step circles become clickable to jump backward.",
+      "`StepperNav` provides `onNext`, `onPrev`, and `onSave` hooks (returning `false` blocks navigation).",
+    ],
+    props: [
+      { name: "defaultValue", type: "string", description: "Initial active step value." },
+      { name: "orientation", type: '"horizontal" | "vertical"', defaultVal: '"horizontal"', description: "Step layout direction." },
+      { name: "onSave", type: "() => void", description: "Triggered when Save is clicked on the final step." },
+    ],
+    usageCode: `import { Stepper, StepperList, StepperItem, StepperContent, StepperNav } from "../components/_common/stepper";
+
+export function StepperExample() {
+  return (
+    <Stepper defaultValue="details" onSave={() => alert("Saved!")}>
+      <StepperList style="w-full justify-between">
+        <StepperItem value="details" label="Details" />
+        <StepperItem value="config" label="Config" />
+        <StepperItem value="review" label="Review" />
+      </StepperList>
+      <StepperContent value="details" style="mt-4 text-sm">Step 1: Basic details</StepperContent>
+      <StepperContent value="config" style="mt-4 text-sm">Step 2: Configuration</StepperContent>
+      <StepperContent value="review" style="mt-4 text-sm">Step 3: Final review</StepperContent>
+      <StepperNav />
+    </Stepper>
+  );
+}`,
+  },
+  {
+    slug: "horizontal-slider",
+    name: "HorizontalSlider",
+    category: "Navigation & Disclosure",
+    summary: "Responsive horizontal carousel supporting fixed-width slide paging or native scroll overflow with arrow navigation.",
+    sourcePath: "src/components/_common/horizontalSlider/index.tsx",
+    importStatement: 'import { HorizontalSlider } from "../components/_common/horizontalSlider";',
+    exports: ["HorizontalSlider", "HorizontalSliderRootProps"],
+    details: [
+      "Supports `variant=\"slide\"` (CSS `translateX` paging via `ResizeObserver`) and `variant=\"scroll\"` (smooth overflow scrolling + arrow keys).",
+      "Supports `layout=\"inline\"` or `layout=\"overlay\"` arrow positioning.",
+    ],
+    props: [
+      { name: "variant", type: '"slide" | "scroll"', defaultVal: '"slide"', description: "Paging transform mode or native horizontal scroll mode." },
+      { name: "layout", type: '"overlay" | "inline"', defaultVal: '"overlay"', description: "Positions navigation arrows over or beside the viewport." },
+      { name: "itemCount / itemWidth", type: "number", defaultVal: "0 / 300", description: "Item count and card width in px for slide math." },
+      { name: "showNavigation", type: '"auto" | "always" | "never"', defaultVal: '"auto"', description: "Controls visibility of prev/next buttons." },
+    ],
+    usageCode: `import { For } from "solid-js";
+import { HorizontalSlider } from "../components/_common/horizontalSlider";
+
+export function SliderExample() {
+  return (
+    <HorizontalSlider.Root variant="slide" layout="inline" itemCount={4} itemsPerView={2} itemWidth={180} gap={10}>
+      <HorizontalSlider.Viewport ariaLabel="Items">
+        <HorizontalSlider.Track class="gap-2.5">
+          <For each={["A", "B", "C", "D"]}>
+            {(item) => <div class="w-[180px] shrink-0 rounded border p-3">{item}</div>}
+          </For>
+        </HorizontalSlider.Track>
+      </HorizontalSlider.Viewport>
+    </HorizontalSlider.Root>
+  );
+}`,
+  },
+  {
+    slug: "file-tree",
+    name: "FileTree",
+    category: "Navigation & Disclosure",
+    summary: "Interactive hierarchical file & folder explorer with Motion expand/shrink height animations, indent guides, and keyboard navigation.",
+    sourcePath: "src/components/_common/fileTree/index.tsx",
+    importStatement: 'import { FileTree, type FileTreeNode } from "../components/_common/fileTree";',
+    exports: ["FileTree", "FileTreeProps", "FileTreeNode"],
+    details: [
+      "Folders expand and shrink smoothly via Motion `animate()` (`height`, `opacity`, `y`) with chevron rotation and open/closed folder icons.",
+      "Supports controlled (`expandedIds` / `onExpandedChange`) or uncontrolled (`defaultExpandedIds`) expansion, `onSelect(node)`, and `ArrowLeft`/`ArrowRight` keyboard navigation.",
+      "Highlights file extensions (`.tsx`, `.ts`, `.css`, `.json`, `.md`) and attaches `attachMotionPress` tactile feedback to rows.",
+    ],
+    props: [
+      { name: "nodes", type: "FileTreeNode[]", description: "Tree data array of folders and files." },
+      { name: "defaultExpandedIds / expandedIds", type: "string[]", description: "Initially or controlled expanded folder IDs." },
+      { name: "onExpandedChange", type: "(ids: string[]) => void", description: "Called when folders expand or shrink." },
+      { name: "onSelect", type: "(node: FileTreeNode) => void", description: "Called when any file or folder is clicked." },
+      { name: "showIndentGuides", type: "boolean", defaultVal: "true", description: "Renders vertical indentation guide lines." },
+    ],
+    usageCode: `import { FileTree, type FileTreeNode } from "../components/_common/fileTree";
+
+const nodes: FileTreeNode[] = [
+  {
+    id: "src",
+    name: "src",
+    type: "folder",
+    children: [
+      { id: "app", name: "App.tsx", type: "file" },
+      { id: "theme", name: "theme.css", type: "file" },
+    ],
+  },
+];
+
+export function FileTreeExample() {
+  return <FileTree nodes={nodes} defaultExpandedIds={["src"]} />;
+}`,
+  },
+
+  // ===========================================================================
+  // Data & Feedback
+  // ===========================================================================
+  {
+    slug: "table",
+    name: "Table",
+    category: "Data & Feedback",
+    summary: "Sortable, selectable, paginated data table powered by createTableStore.",
+    sourcePath: "src/components/_common/table/index.tsx",
+    importStatement:
+      'import { Table, TableHeader, TableBody, TablePagination, createTableStore } from "../components/_common/table";',
+    exports: ["Table", "TableHeader", "TableBody", "TablePagination", "createTableStore", "useTable"],
+    details: [
+      "`createTableStore(data, columns)` manages rows, sorting, row selection (`isAllSelected`, `isIndeterminate`), expansion, and pagination.",
+      "`TableBody` ignores row clicks originating from interactive descendants (`input`, `button`, `a`, `[data-row-click-ignore]`).",
+    ],
+    props: [
+      { name: "table", type: "ReturnType<typeof createTableStore>", description: "Store instance from createTableStore." },
+      { name: "isSelectable", type: "boolean", defaultVal: "false", description: "Renders header & row selection checkboxes." },
+      { name: "isPagination", type: "boolean", defaultVal: "false", description: "Enables paginated rows and TablePagination footer." },
+      { name: "onRowClick", type: "(row: any) => void", description: "Called when a non-interactive cell is clicked." },
+    ],
+    usageCode: `import { Table, TableHeader, TableBody, TablePagination } from "../components/_common/table";
+import { createTableStore } from "../components/_common/table/store";
+
+export function TableExample() {
+  const table = createTableStore(
+    [
+      { id: 1, name: "Button", category: "Inputs", status: "Stable" },
+      { id: 2, name: "Modal", category: "Overlays", status: "Stable" },
+    ],
+    [
+      { key: "name", label: "Component", isSortable: true },
+      { key: "category", label: "Category", isSortable: true },
+      { key: "status", label: "Status" },
+    ]
+  );
+
+  return (
+    <Table table={table} isSelectable isPagination>
+      <TableHeader />
+      <TableBody />
+      <TablePagination />
+    </Table>
+  );
+}`,
+  },
+  {
+    slug: "virtualized-table",
+    name: "VirtualizedTable",
+    category: "Data & Feedback",
+    summary: "Windowed virtualized data table rendering 10,000+ rows smoothly with sticky headers, sorting, live search, and row selection.",
+    sourcePath: "src/components/_common/virtualizedTable/index.tsx",
+    importStatement: 'import { VirtualizedTable, type VirtualizedTableColumn } from "../components/_common/virtualizedTable";',
+    exports: ["VirtualizedTable", "VirtualizedTableProps", "VirtualizedTableColumn"],
+    details: [
+      "Mounts only the visible viewport slice + `overscan` rows positioned with GPU `translateY()`, keeping DOM size constant regardless of dataset length.",
+      "Includes sticky column headers, click-to-sort (`asc` → `desc` → none), built-in `searchable` toolbar, `selectable` checkboxes, and `showStats` live DOM count.",
+    ],
+    props: [
+      { name: "data / columns", type: "T[] / VirtualizedTableColumn<T>[]", description: "Dataset array and typed column definitions." },
+      { name: "rowHeight / height", type: "number", defaultVal: "42 / 380", description: "Fixed row height and scrollable viewport height in px." },
+      { name: "overscan", type: "number", defaultVal: "6", description: "Extra rows rendered above and below the viewport." },
+      { name: "searchable / selectable / showStats", type: "boolean", defaultVal: "false", description: "Enables search bar, row checkboxes, and DOM window stats." },
+    ],
+    usageCode: `import { VirtualizedTable, type VirtualizedTableColumn } from "../components/_common/virtualizedTable";
+
+interface Row { id: number; name: string; latency: number }
+
+const columns: VirtualizedTableColumn<Row>[] = [
+  { key: "id", header: "#", width: "64px", sortable: true, cell: (r) => r.id },
+  { key: "name", header: "Service", sortable: true, cell: (r) => r.name },
+  { key: "latency", header: "Latency", align: "right", cell: (r) => \`\${r.latency}ms\` },
+];
+
+export function VirtualizedTableExample() {
+  const rows = Array.from({ length: 10000 }, (_, i) => ({
+    id: i + 1,
+    name: \`node-\${i + 1}\`,
+    latency: (i * 13) % 120,
+  }));
+
+  return <VirtualizedTable data={rows} columns={columns} searchable showStats />;
+}`,
+  },
+  {
+    slug: "pills",
+    name: "Pills",
+    category: "Data & Feedback",
+    summary: "Auto-colored tag badges generated deterministically from label text via createBGColorGenerator.",
+    sourcePath: "src/components/_common/pills/index.tsx",
+    importStatement: 'import { Pills, PillsAction, PillsLabel } from "../components/_common/pills";',
+    exports: ["Pills", "PillsAction", "PillsLabel"],
+    details: [
+      "`PillsLabel` hashes its `title` string into a deterministic hex background + contrast text color.",
+      "Wrap multiple labels inside `<Pills>` for wrapped flex-gap alignment.",
+    ],
+    props: [
+      { name: "title (PillsLabel)", type: "string", description: "Tag text and color hash seed." },
+      { name: "style", type: "string", description: "Extra Tailwind classes." },
+      { name: "isDismissible (PillsAction)", type: "boolean", description: "Optional flag for action button usage." },
+    ],
+    usageCode: `import { Pills, PillsLabel } from "../components/_common/pills";
+
+export function PillsExample() {
+  return (
+    <Pills>
+      <PillsLabel title="solid-js" />
+      <PillsLabel title="tailwindcss" />
+      <PillsLabel title="typescript" />
+    </Pills>
+  );
+}`,
+  },
+  {
+    slug: "copyable",
+    name: "Copyable",
+    category: "Data & Feedback",
+    summary: "Inline text or custom children with hover/always-visible copy icon and tooltip feedback.",
+    sourcePath: "src/components/_common/copyable/index.tsx",
+    importStatement: 'import { Copyable } from "../components/_common/copyable";',
+    exports: ["Copyable", "CopyableProps", "default (Copyable)"],
+    details: [
+      "Uses `createClipboard` to copy `value` and switch the tooltip title from `copy` to `copied`.",
+      "Supports `iconPosition` (`start` or `end`), `showOnHover`, and `copyOnRowClick`.",
+    ],
+    props: [
+      { name: "value", type: "string | number | null", description: "Text copied to the clipboard." },
+      { name: "display", type: "string | number | null", description: "Optional shortened display text." },
+      { name: "iconPosition", type: '"start" | "end"', defaultVal: '"start"', description: "Side where the copy icon renders." },
+      { name: "showOnHover", type: "boolean", defaultVal: "true", description: "Reveal icon only on group hover." },
+      { name: "copyOnRowClick", type: "boolean", defaultVal: "false", description: "Make the entire row click-to-copy." },
+    ],
+    usageCode: `import { Copyable } from "../components/_common/copyable";
+
+export function CopyableExample() {
+  return (
+    <Copyable
+      value="bunx skills@latest add emilkowalski/skills"
+      iconPosition="end"
+      showOnHover={false}
+      textClass="font-mono text-xs text-primary-300"
+    />
+  );
+}`,
+  },
+  {
+    slug: "status-dot",
+    name: "StatusDot",
+    category: "Data & Feedback",
+    summary: "Theme-token status indicator dot (with ping pulse for active states) and matching StatusLabel.",
+    sourcePath: "src/components/_common/statusDot/index.tsx",
+    importStatement:
+      'import { StatusDot, StatusLabel, ContainerStatus } from "../components/_common/statusDot";',
+    exports: ["StatusDot", "StatusLabel", "ContainerStatus", "ContainerStatusType"],
+    details: [
+      "Maps statuses (`running`, `created`, `paused`, `restarting`, `removing`, `exited`, `dead`) to CSS theme variables.",
+      "Pulses automatically with `animate-ping` on transient/active states (`running`, `restarting`, `removing`).",
+    ],
+    props: [
+      { name: "status", type: "ContainerStatusType", description: "Status value from ContainerStatus." },
+      { name: "size (StatusDot)", type: "number", defaultVal: "8", description: "Diameter of the dot in px." },
+    ],
+    usageCode: `import { StatusDot, StatusLabel, ContainerStatus } from "../components/_common/statusDot";
+
+export function StatusExample() {
+  return (
+    <div class="flex items-center gap-4">
+      <div class="flex items-center gap-2 text-sm">
+        <StatusDot status={ContainerStatus.RUNNING} />
+        <StatusLabel status={ContainerStatus.RUNNING} />
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <StatusDot status={ContainerStatus.PAUSED} />
+        <StatusLabel status={ContainerStatus.PAUSED} />
+      </div>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "spinner",
+    name: "Spinner",
+    category: "Data & Feedback",
+    summary: "Lightweight SVG loading spinner with configurable size, color, and stroke width.",
+    sourcePath: "src/components/_common/spinner/index.tsx",
+    importStatement: 'import { Spinner } from "../components/_common/spinner";',
+    exports: ["Spinner", "SpinnerProps", "default (Spinner)"],
+    details: [
+      "Used internally inside `Button` (`loading`) and `SidebarActionButton`.",
+      "Accepts `size`, `color`, `strokeWidth`, and `class`.",
+    ],
+    props: [
+      { name: "size", type: "number", defaultVal: "13", description: "Width and height in px." },
+      { name: "color", type: "string", description: "Inline CSS color override." },
+      { name: "strokeWidth", type: "number", defaultVal: "3", description: "SVG circle stroke width." },
+      { name: "class", type: "string", defaultVal: '"text-text-tertiary"', description: "Additional Tailwind classes." },
+    ],
+    usageCode: `import { Spinner } from "../components/_common/spinner";
+
+export function SpinnerExample() {
+  return (
+    <div class="flex items-center gap-4">
+      <Spinner size={16} />
+      <Spinner size={24} class="text-primary-400" />
+      <Spinner size={32} class="text-success-500" strokeWidth={2.5} />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "loader",
+    name: "SolidLoader",
+    category: "Data & Feedback",
+    summary: "Animated SVG stroke loader driven by the .solid-s-stroke keyframe in styles/components.css.",
+    sourcePath: "src/components/_common/loader/index.tsx",
+    importStatement: 'import { SolidLoader } from "../components/_common/loader";',
+    exports: ["SolidLoader", "SolidLoaderProps", "default (SolidLoader)"],
+    details: [
+      "Uses `createUniqueId()` for its SVG linearGradient ID so multiple loaders can render safely on the same page.",
+      "Accessible with `role=\"status\"` and `aria-live=\"polite\"`.",
+    ],
+    props: [
+      { name: "size", type: "number", defaultVal: "36", description: "SVG width and height in px." },
+      { name: "label", type: "string", description: "Optional caption shown below the loader." },
+      { name: "fullHeight", type: "boolean", defaultVal: "false", description: "Centers inside `h-full min-h-[140px] w-full`." },
+    ],
+    usageCode: `import { SolidLoader } from "../components/_common/loader";
+
+export function LoaderExample() {
+  return <SolidLoader size={48} label="Loading component..." />;
+}`,
+  },
+  {
+    slug: "inline-citation",
+    name: "InlineCitation",
+    category: "Data & Feedback",
+    summary: "AI prose inline citation pill with Portaled hover/click source card, multi-source carousel, and quote blocks.",
+    sourcePath: "src/components/_common/inlineCitation/index.tsx",
+    importStatement: 'import { InlineCitation, InlineCitationText, InlineCitationCard, InlineCitationCardTrigger, InlineCitationCardBody, InlineCitationSource } from "../components/_common/inlineCitation";',
+    exports: [
+      "InlineCitation",
+      "InlineCitationText",
+      "InlineCitationCard",
+      "InlineCitationCardTrigger",
+      "InlineCitationCardBody",
+      "InlineCitationCarousel",
+      "InlineCitationCarouselHeader",
+      "InlineCitationCarouselPrev",
+      "InlineCitationCarouselNext",
+      "InlineCitationCarouselIndex",
+      "InlineCitationCarouselContent",
+      "InlineCitationCarouselItem",
+      "InlineCitationSource",
+      "InlineCitationQuote",
+    ],
+    details: [
+      "Displays an inline source pill (`docs.solidjs.com +2`) with `attachMotionPress` feedback and subtle text highlight on hover.",
+      "Opens a Portaled floating card via `createFloatingPopper` with configurable `openDelay` / `closeDelay`.",
+      "Includes `InlineCitationCarousel*` primitives to page through multiple overlapping citations.",
+    ],
+    props: [
+      { name: "sources (Trigger)", type: "string[]", description: "Array of source URLs; formats primary hostname + `+N` count." },
+      { name: "openDelay / closeDelay (Card)", type: "number", defaultVal: "60 / 140", description: "Hover open and close debounce in ms." },
+      { name: "title / url / description (Source)", type: "string", description: "Source metadata and external link." },
+    ],
+    usageCode: `import {
+  InlineCitation,
+  InlineCitationCard,
+  InlineCitationCardBody,
+  InlineCitationCardTrigger,
+  InlineCitationSource,
+  InlineCitationText,
+} from "../components/_common/inlineCitation";
+
+export function InlineCitationExample() {
+  return (
+    <p class="text-sm">
+      Solid 2.0{" "}
+      <InlineCitation>
+        <InlineCitationText>batches updates per microtask</InlineCitationText>
+        <InlineCitationCard>
+          <InlineCitationCardTrigger sources={["https://docs.solidjs.com"]} />
+          <InlineCitationCardBody>
+            <div class="p-3.5">
+              <InlineCitationSource
+                title="Solid 2.0 Docs"
+                url="https://docs.solidjs.com"
+                description="Fine-grained reactivity without virtual DOM diffing."
+              />
+            </div>
+          </InlineCitationCardBody>
+        </InlineCitationCard>
+      </InlineCitation>
+      .
+    </p>
+  );
+}`,
+  },
+  {
+    slug: "progress",
+    name: "Progress",
+    category: "Data & Feedback",
+    summary: "Accessible progress bar with determinate/indeterminate modes, semantic variants, size presets, optional striped fill, and value readout.",
+    sourcePath: "src/components/_common/progress/index.tsx",
+    importStatement: 'import { Progress } from "../components/_common/progress";',
+    exports: ["Progress", "ProgressProps", "ProgressVariant", "ProgressSize"],
+    details: [
+      "Supports `value` / `max` clamping and smooth width transitions (`duration-[320ms] ease-[var(--ease-out)]`).",
+      "Supports `indeterminate` sliding animation (`.progress-indeterminate` in `styles/components.css`) and `striped` pattern.",
+      "Accessible with `role=\"progressbar\"`, `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`.",
+    ],
+    props: [
+      { name: "value / max", type: "number", defaultVal: "0 / 100", description: "Current progress value and upper bound." },
+      { name: "variant", type: '"primary" | "success" | "warning" | "danger" | "info"', defaultVal: '"primary"', description: "Semantic fill color." },
+      { name: "size", type: '"xs" | "sm" | "md" | "lg"', defaultVal: '"md"', description: "Track height preset." },
+      { name: "indeterminate", type: "boolean", defaultVal: "false", description: "Shows continuous sliding loading animation." },
+      { name: "striped", type: "boolean", defaultVal: "false", description: "Applies diagonal stripe overlay." },
+      { name: "label / showValue", type: "string / boolean", description: "Optional header label and formatted percentage readout." },
+    ],
+    usageCode: `import { Progress } from "../components/_common/progress";
+
+export function ProgressExample() {
+  return (
+    <Progress
+      label="Deploying bundle"
+      value={68}
+      variant="primary"
+      showValue
+    />
+  );
+}`,
+  },
+  {
+    slug: "image",
+    name: "Image",
+    category: "Data & Feedback",
+    summary: "Semantic <figure> & <figcaption> image component with aspect ratios, object-fit, loading skeleton, error fallback, overlay slot, and Portaled zoom lightbox.",
+    sourcePath: "src/components/_common/image/index.tsx",
+    importStatement: 'import { Image, ImageCaption } from "../components/_common/image";',
+    exports: ["Image", "ImageCaption", "ImageProps", "ImageAspectRatio", "ImageFit", "ImageRadius", "ImageCaptionAlign"],
+    details: [
+      "Renders semantic `<figure>` and `<figcaption>` (`caption` + `captionAlign` left/center/right).",
+      "Shows `.skeleton-shimmer` while loading, smoothly fades in on `load`, and supports `fallbackSrc` + custom `fallback` UI on error.",
+      "Optional `zoomable` opens a Portaled full-screen lightbox with `Escape` and backdrop dismissal, plus `overlay` slot for badges.",
+    ],
+    props: [
+      { name: "src / alt", type: "string", description: "Image source URL and accessible alt text." },
+      { name: "caption / captionAlign", type: 'JSX.Element / "left" | "center" | "right"', description: "Optional `<figcaption>` content and alignment." },
+      { name: "aspectRatio", type: '"auto" | "1/1" | "4/3" | "16/9" | "21/9" | "3/4"', defaultVal: '"auto"', description: "Frame aspect ratio preset." },
+      { name: "fit / radius", type: 'ImageFit / ImageRadius', defaultVal: '"cover" / "lg"', description: "Object-fit and border radius." },
+      { name: "zoomable", type: "boolean", defaultVal: "false", description: "Enables click-to-zoom Portaled lightbox." },
+      { name: "fallbackSrc / fallback", type: "string / JSX.Element", description: "Fallback image URL or custom error UI." },
+    ],
+    usageCode: `import { Image } from "../components/_common/image";
+
+export function ImageExample() {
+  return (
+    <Image
+      src="/architecture.png"
+      alt="System architecture diagram"
+      aspectRatio="16/9"
+      zoomable
+      caption="Figure 1: Microservice deployment topology."
+      captionAlign="center"
+    />
+  );
+}`,
+  },
+  {
+    slug: "skeleton",
+    name: "Skeleton & Presets",
+    category: "Data & Feedback",
+    summary: "Composable Skeleton primitives (Box, Circle, Text, Pill), SidebarPanelSkeleton, and 9 page/table skeleton presets.",
+    sourcePath: "src/components/_common/skeleton/",
+    importStatement:
+      'import { Skeleton, SidebarPanelSkeleton, TableSkeleton, DashboardSkeleton } from "../components/_common/skeleton";',
+    exports: [
+      "Skeleton",
+      "SidebarPanelSkeleton",
+      "TableSkeleton",
+      "DashboardSkeleton",
+      "ProfileSettingsSkeleton",
+      "SidebarSkeleton",
+      "ModuleContentSkeleton",
+      "PipelineCardsSkeleton",
+      "SpaceCardsSkeleton",
+      "SpaceDetailHeaderSkeleton",
+      "JobDetailPanelSkeleton",
+    ],
+    details: [
+      "`Skeleton.Root`, `Box`, `Circle`, `Text`, and `Pill` use theme-adaptive `.skeleton-shimmer` animation.",
+      "Includes 9 layout presets in `src/components/_common/skeleton/presets/` plus `SidebarPanelSkeleton`.",
+    ],
+    props: [
+      { name: "rows (SidebarPanel)", type: "number", defaultVal: "6", description: "Placeholder row count for SidebarPanelSkeleton." },
+      { name: "lines / width (Text)", type: "number / SkeletonTextWidth", defaultVal: '1 / "full"', description: "Number of text shimmer lines and width ratio." },
+      { name: "rows / columns (Table)", type: "number", defaultVal: "4 / 4", description: "Grid dimensions for TableSkeleton." },
+    ],
+    usageCode: `import { Skeleton, TableSkeleton } from "../components/_common/skeleton";
+
+export function SkeletonExample() {
+  return (
+    <div class="space-y-4">
+      <Skeleton.Root class="flex items-center gap-3">
+        <Skeleton.Circle size="h-10 w-10" />
+        <Skeleton.Text lines={2} width="1/2" />
+      </Skeleton.Root>
+      <TableSkeleton rows={3} columns={3} selectable />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "empty-state",
+    name: "EmptyState",
+    category: "Data & Feedback",
+    summary: "Titled EmptyState card, DetailEmptyState, and 404 NotFoundState placeholders with optional back navigation.",
+    sourcePath: "src/components/_common/emptyState/index.tsx",
+    importStatement:
+      'import { EmptyState, DetailEmptyState, NotFoundState } from "../components/_common/emptyState";',
+    exports: ["EmptyState", "EmptyStateProps", "DetailEmptyState", "NotFoundState"],
+    details: [
+      "`EmptyState` renders a clean titled dashed card with optional `description` and `children` actions.",
+      "`DetailEmptyState` renders a centered icon + message for empty detail panes.",
+      "`NotFoundState` renders a 404 state with optional icon, custom title/message, and router `actionTo` button.",
+    ],
+    props: [
+      { name: "icon", type: "JSX.Element", description: "Icon or illustration above the message." },
+      { name: "message", type: "string", description: "Description text." },
+      { name: "title (NotFound)", type: "string", defaultVal: '"Page Not Found"', description: "Heading text." },
+      { name: "actionLabel / actionTo", type: "string", description: "Optional navigation button target." },
+    ],
+    usageCode: `import { DetailEmptyState, NotFoundState } from "../components/_common/emptyState";
+import { EmptyMascotIcon } from "../components/_icons/emptyMascot";
+
+export function EmptyStateExample() {
+  return (
+    <DetailEmptyState
+      icon={<EmptyMascotIcon size={56} />}
+      message="Select an item from the sidebar to inspect."
+    />
+  );
+}`,
+  },
+  {
+    slug: "avatar",
+    name: "Avatar",
+    category: "Data & Feedback",
+    summary: "User avatar primitives with image error fallback, deterministic initial badges, online status dot, and AvatarGroup.",
+    sourcePath: "src/components/_common/avatar/index.tsx",
+    importStatement: 'import { Avatar } from "../components/_common/avatar";',
+    exports: ["Avatar", "AvatarType"],
+    details: [
+      "`Avatar.Fallback` combines `createInitial` + `createBGColorGenerator(..., { mode: \"soft-bg\" })` automatically when no image loads.",
+      "`Avatar.Group` & `Avatar.GroupCount` stack overlapping avatars cleanly.",
+    ],
+    props: [
+      { name: "src (Image)", type: "string", description: "Image source URL; triggers Fallback if missing or failed." },
+      { name: "text (Fallback)", type: "string | Accessor<string | undefined>", description: "Full name used to derive initials and background tint." },
+      { name: "style", type: "string", description: "Additional Tailwind classes merged via _CN." },
+    ],
+    usageCode: `import { Avatar } from "../components/_common/avatar";
+
+export function AvatarExample() {
+  return (
+    <Avatar.Root>
+      <Avatar.Container>
+        <Avatar.Fallback text="Shekhar Sharma" />
+        <Avatar.Badge />
+      </Avatar.Container>
+    </Avatar.Root>
+  );
+}`,
+  },
+  {
+    slug: "initials-avatar",
+    name: "InitialsAvatar",
+    category: "Data & Feedback",
+    summary: "Standalone deterministic initials badge combining createInitials and createBGColorGenerator with contrast-safe text and click-to-copy hex.",
+    sourcePath: "src/components/_common/initialsAvatar/index.tsx",
+    importStatement: 'import { InitialsAvatar } from "../components/_common/initialsAvatar";',
+    exports: ["InitialsAvatar", "InitialsBadge", "InitialsAvatarProps", "InitialsAvatarSize", "InitialsAvatarShape"],
+    details: [
+      "Derives initials (`createInitial`) and a deterministic background + contrast-safe text hex (`createBGColorGenerator`) reactively from `name`.",
+      "Supports `size` (`xs`, `sm`, `md`, `lg`, `xl`), `shape` (`circle`, `rounded`, `square`), `showName`, `showHex`, and `copyHexOnClick`.",
+    ],
+    props: [
+      { name: "name", type: "string", description: "Input name used to derive initials and deterministic color." },
+      { name: "size", type: '"xs" | "sm" | "md" | "lg" | "xl"', defaultVal: '"md"', description: "Badge size preset." },
+      { name: "shape", type: '"circle" | "rounded" | "square"', defaultVal: '"circle"', description: "Badge border radius shape." },
+      { name: "showName / showHex", type: "boolean", defaultVal: "false", description: "Renders the name and generated hex metadata beside the badge." },
+      { name: "copyHexOnClick", type: "boolean", defaultVal: "false", description: "Copies the generated hex color to clipboard with Sooner feedback." },
+    ],
+    usageCode: `import { InitialsAvatar } from "../components/_common/initialsAvatar";
+
+export function InitialsAvatarExample() {
+  return (
+    <InitialsAvatar
+      name="John Doe"
+      size="md"
+      shape="circle"
+      showName
+      showHex
+      copyHexOnClick
+    />
+  );
+}`,
+  },
+  {
+    slug: "error-boundary",
+    name: "AppErrorBoundary",
+    category: "Data & Feedback",
+    summary: "Render-tree recovery boundary powered by Solid 2 <Errored> with Try again and Reload actions.",
+    sourcePath: "src/components/_common/errorBoundary/index.tsx",
+    importStatement: 'import { AppErrorBoundary } from "../components/_common/errorBoundary";',
+    exports: ["AppErrorBoundary", "AppErrorBoundaryProps"],
+    details: [
+      "Catches render errors in child subtrees without tearing down the surrounding app shell.",
+      "Displays theme-consistent danger alert styling with retry (`reset()`) and reload buttons.",
+    ],
+    props: [
+      { name: "title", type: "string", defaultVal: '"Something went wrong"', description: "Fallback heading." },
+      { name: "fallbackMessage", type: "string", description: "Message shown when caught error has no string message." },
+    ],
+    usageCode: `import { AppErrorBoundary } from "../components/_common/errorBoundary";
+
+export function ProtectedPanel() {
+  return (
+    <AppErrorBoundary title="Panel failed to render">
+      <RiskySubtree />
+    </AppErrorBoundary>
+  );
+}`,
+  },
+  {
+    slug: "with-loader",
+    name: "WithLoader",
+    category: "Data & Feedback",
+    summary: "Conditional wrapper component that displays a centered theme-colored Spinner while `showLoader` is true.",
+    sourcePath: "src/components/_hocs/loader/withLoader.tsx",
+    importStatement: 'import { WithLoader } from "../components/_hocs/loader/withLoader";',
+    exports: ["WithLoader", "WithLoaderProps"],
+    details: [
+      "Renders `<Spinner size={24} class=\"text-primary-500\" />` centered when `showLoader` is true.",
+      "Renders `props.children` directly once loading completes.",
+    ],
+    props: [
+      { name: "showLoader", type: "boolean", defaultVal: "false", description: "Toggles between the spinner fallback and children." },
+    ],
+    usageCode: `import { WithLoader } from "../components/_hocs/loader/withLoader";
+
+export function LoaderWrapperExample(props: { busy: boolean }) {
+  return (
+    <WithLoader showLoader={props.busy}>
+      <div>Loaded content</div>
+    </WithLoader>
+  );
+}`,
+  },
+
+  // ===========================================================================
+  // Icons & Utilities
+  // ===========================================================================
+  {
+    slug: "icons",
+    name: "Icons",
+    category: "Icons & Utilities",
+    summary: "Complete Lucide icon set (1,900+ icons via <LucideIcon />) plus 31 custom SVG icon components.",
+    sourcePath: "src/components/_icons/",
+    importStatement: 'import { LucideIcon } from "../components/_icons/lucide";',
+    exports: [
+      "LucideIcon", "createLucideIcon", "LUCIDE_ICON_NAMES", "LucideIconName",
+      "BoxIcons", "ChevronDownIcon", "ChevronLeftIcon", "ChevronRightIcon", "ChevronUpIcon",
+      "ChevronsUpDownIcon", "ContainerIcon", "CopyIcon", "CPUIcons", "DiskIOIcons",
+      "EjectIcon", "EmptyMascotIcon", "ExportIcon", "EyeIcon", "FileIcon", "FilesIcon",
+      "FolderIcon", "HomeIcon", "InfoIcons", "LayersIcon", "LinkIcon", "MemoryIcons",
+      "NetworkIcons", "PencilIcon", "PlayIcon", "PlusIcon", "PortsIcon", "SolidUILogo",
+      "StopIcon", "TagsIcon", "TrashIcon", "VolumeIcon",
+    ],
+    details: [
+      "`<LucideIcon name=\"Sparkles\" size={18} />` renders any icon from `lucide` (`lucide.dev/icons/`) reactively in Solid 2.0.",
+      "Includes all 31 custom domain SVG icons + `SolidUILogo`, each implementing `IconProps` (`size`, `color`, `strokeWidth`, plus native SVG attributes).",
+      "Search or click any icon tile in the preview to copy its JSX or import statement.",
+    ],
+    props: [
+      { name: "size", type: "number | string", defaultVal: "24 (or 14/16)", description: "Width and height attribute." },
+      { name: "color", type: "string", defaultVal: '"currentColor"', description: "SVG stroke color." },
+      { name: "strokeWidth", type: "number | string", defaultVal: "2", description: "SVG stroke-width." },
+    ],
+    usageCode: `import { ContainerIcon } from "../components/_icons/container";
+import { LayersIcon } from "../components/_icons/layers";
+import { PlayIcon } from "../components/_icons/play";
+
+export function IconsExample() {
+  return (
+    <div class="flex items-center gap-3 text-primary-400">
+      <ContainerIcon size={20} />
+      <LayersIcon size={20} />
+      <PlayIcon size={20} />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "reactive",
+    name: "Reactive Hooks",
+    category: "Icons & Utilities",
+    summary: "12 reusable Solid reactive primitives in src/reactive/ for theme, clipboard, OTP timers, sync signals, and overlays.",
+    sourcePath: "src/reactive/",
+    importStatement: 'import { createClipboard } from "../reactive/createClipboard";',
+    exports: [
+      "createBGColorGenerator",
+      "createBreadcrumb",
+      "createClipboard",
+      "createEvent",
+      "createFloatingPopper",
+      "createInitial (default)",
+      "createMediaQuery",
+      "createOTPCountdown",
+      "createOutsideClick",
+      "createSyncSignal",
+      "restoreOnClient",
+      "useTheme",
+    ],
+    details: [
+      "`createClipboard(timeout)`: reactive copy state with Sooner confirmation.",
+      "`createSyncSignal(initial)`: signal whose reads immediately reflect synchronous writes within the same turn.",
+      "`createOTPCountdown(opts)`: paired expiry & resend-cooldown timer synced on tab visibility.",
+      "`restoreOnClient(fn)`: runs client-only storage restoration after hydration settles.",
+      "`useTheme()`: reactive `theme` (`dark` | `light`) & `preset` (`warm` | `slate` | `sage` | `rose` | `ocean` | `violet` | `ink`).",
+      "`createBGColorGenerator`, `createInitial`, `createMediaQuery`, `createBreadcrumb`, `createFloatingPopper`, `createOutsideClick`.",
+    ],
+    props: [
+      { name: "createClipboard(timeout)", type: "number (default 2000)", description: "Returns { copy, copied, isCopied }." },
+      { name: "createBGColorGenerator(name)", type: "string | (() => string)", description: "Returns [hexColor, textColor]." },
+      { name: "createMediaQuery(query)", type: "string", description: "Returns Accessor<boolean>." },
+      { name: "createBreadcrumb(path, opts)", type: "string, BreadcrumbOptions", description: "Returns BreadcrumbType[]." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { createClipboard } from "../reactive/createClipboard";
+import { createBGColorGenerator } from "../reactive/createBgColor";
+import createInitial from "../reactive/createInitials";
+
+export function ReactiveExample() {
+  const [name, setName] = createSignal("Solid UI");
+  const [bg, text] = createBGColorGenerator(() => name());
+  const initials = createInitial(() => name());
+  const { copy, copied } = createClipboard();
+
+  return (
+    <div class="flex items-center gap-3">
+      <span style={{ "background-color": bg(), color: text() }} class="px-2.5 py-1 rounded-full font-bold">
+        {initials()}
+      </span>
+      <button onClick={() => copy(name())}>
+        {copied() ? "Copied!" : "Copy Name"}
+      </button>
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "utils",
+    name: "Utilities & Styles",
+    category: "Icons & Utilities",
+    summary: "Class merging (_CN), local IDs, file metadata, form error scrolling, clipboard, route matching, and theme tokens.",
+    sourcePath: "src/utils/ & src/styles/",
+    importStatement: 'import { _CN } from "../utils/cn";',
+    exports: [
+      "_CN",
+      "copyToClipboard",
+      "createLocalId",
+      "deriveFileMeta",
+      "convertToBlob",
+      "installFormErrorScroll",
+      "scrollToFirstFormError",
+      "errorDebug",
+      "handleOpenPort",
+      "normalizePath",
+      "isSidebarRouteActive",
+      "getActiveRouteResourceId",
+      "isMatchingResourceId",
+    ],
+    details: [
+      "`_CN(...inputs)` combines `clsx` and `tailwind-merge` for conflict-free Tailwind class composition.",
+      "`createLocalId()` generates client record IDs without consuming Solid 2 hydration slots.",
+      "`deriveFileMeta(uri)` & `convertToBlob(uri)` inspect and convert file URLs.",
+      "`installFormErrorScroll()` & `scrollToFirstFormError()` scroll/focus the first `[data-form-error]` on submit.",
+      "`src/styles/themes/*.css` provide Warm, Slate, Sage, Rose, Ocean, Violet, and Ink dark/light tokens.",
+    ],
+    props: [
+      { name: "_CN(...inputs)", type: "ClassValue[] => string", description: "Merges conditional and conflicting Tailwind classes." },
+      { name: "copyToClipboard(text)", type: "string => Promise<boolean>", description: "Async Clipboard API wrapper." },
+      { name: "isSidebarRouteActive(p, r)", type: "(string, string) => boolean", description: "Nested route highlight helper." },
+      { name: "errorDebug(err, code)", type: "(any, any) => ErrorDebugType", description: "Formats error payload with stack trace." },
+    ],
+    usageCode: `import { _CN } from "../utils/cn";
+import { isSidebarRouteActive } from "../utils/route";
+
+const btnClass = _CN("px-3 py-1.5 rounded bg-primary-500", "bg-primary-600 text-white");
+const active = isSidebarRouteActive("/containers/abc123", "/containers");`,
+  },
+];
+
+export function getComponentBySlug(slug: string): ComponentDocEntry | undefined {
+  return COMPONENT_CATALOG.find((item) => item.slug === slug);
+}

@@ -18,6 +18,7 @@
     "@solidjs/vite-plugin": "^3.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.0",
+    "@types/prismjs": "^1.26.6",
     "eslint-plugin-solid": "~0.20.0",
     "filesystem-routing": "0.5.0",
     "jsdom": "^31.0.0",
@@ -31,7 +32,13 @@
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.0",
     "@solidjs/web": "^2.0.0",
-    "solid-js": "^2.0.0"
+    "clsx": "^2.1.1",
+    "lucide": "^1.91.0",
+    "motion": "^15.0.2",
+    "prismjs": "^1.30.0",
+    "solid-js": "^2.0.0",
+    "tailwind-merge": "^3.7.3",
+    "valibot": "^1.6.0"
   },
   "workspaces": ["."]
 }

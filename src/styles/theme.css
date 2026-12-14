@@ -1,0 +1,269 @@
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+
+/* ==========================================================================
+   Centralized Warm Theme Tokens:
+   - Dark mode (default): Warm Espresso & Honey Amber
+   - Light mode (:root[data-theme="light"]): Warm Parchment & Terracotta Ink
+   All surfaces, text, accents, syntax colors, fonts, and motion curves live here.
+   ========================================================================== */
+@theme {
+  /* ---------------------------------------------------------------------
+     Surfaces (Warm Espresso)
+     --------------------------------------------------------------------- */
+  --color-bg-base: #12100e;
+  --color-bg-surface: #191613;
+  --color-bg-surface-2: #221e1a;
+  --color-bg-surface-3: #2c2721;
+  --color-bg-overlay: rgba(18, 16, 14, 0.76);
+
+  --color-border-subtle: #26211c;
+  --color-border: #342d26;
+  --color-border-strong: #473e34;
+
+  /* ---------------------------------------------------------------------
+     Text (Warm Ivory & Sandstone)
+     --------------------------------------------------------------------- */
+  --color-text-primary: #f3ece1;
+  --color-text-secondary: #b7ab9a;
+  --color-text-tertiary: #887c6d;
+  --color-text-disabled: #5a5146;
+  --color-text-inverse: #12100e;
+  --color-text-link: var(--color-primary-300);
+
+  /* ---------------------------------------------------------------------
+     Primary — Warm Amber / Terracotta
+     --------------------------------------------------------------------- */
+  --color-primary-50: #fef8ee;
+  --color-primary-100: #fcecd2;
+  --color-primary-200: #f8d6a4;
+  --color-primary-300: #f2bc6d;
+  --color-primary-400: #e89b42;
+  --color-primary-500: #d97e24;
+  --color-primary-600: #c26518;
+  --color-primary-700: #9f4c14;
+  --color-primary-800: #7f3c16;
+  --color-primary-900: #683215;
+
+  --color-primary: var(--color-primary-500);
+  --color-primary-hover: var(--color-primary-600);
+  --color-primary-active: var(--color-primary-700);
+  --color-primary-subtle-bg: rgba(232, 155, 66, 0.13);
+  --color-primary-subtle-border: rgba(232, 155, 66, 0.32);
+
+  /* ---------------------------------------------------------------------
+     Secondary — Warm Copper Rose
+     --------------------------------------------------------------------- */
+  --color-secondary-50: #fdf5f2;
+  --color-secondary-100: #fae6df;
+  --color-secondary-200: #f4cbbe;
+  --color-secondary-300: #eba692;
+  --color-secondary-400: #df7f64;
+  --color-secondary-500: #cf6246;
+  --color-secondary-600: #b84d33;
+  --color-secondary-700: #993e29;
+  --color-secondary-800: #7d3525;
+  --color-secondary-900: #672f23;
+
+  --color-secondary: var(--color-secondary-500);
+  --color-secondary-hover: var(--color-secondary-600);
+  --color-secondary-active: var(--color-secondary-700);
+  --color-secondary-subtle-bg: rgba(223, 127, 100, 0.13);
+  --color-secondary-subtle-border: rgba(223, 127, 100, 0.32);
+
+  /* ---------------------------------------------------------------------
+     Status colors (warm-harmonized for eye comfort)
+     --------------------------------------------------------------------- */
+  --color-success-500: #4eb86e;
+  --color-success-600: #399a57;
+  --color-success: var(--color-success-500);
+  --color-success-subtle-bg: rgba(78, 184, 110, 0.13);
+  --color-success-subtle-text: #7dd694;
+  --color-success-subtle-border: rgba(78, 184, 110, 0.3);
+
+  --color-danger-500: #e56b5d;
+  --color-danger-600: #cc5244;
+  --color-danger: var(--color-danger-500);
+  --color-danger-subtle-bg: rgba(229, 107, 93, 0.13);
+  --color-danger-subtle-text: #f08e82;
+  --color-danger-subtle-border: rgba(229, 107, 93, 0.3);
+
+  --color-warning-500: #e6a23c;
+  --color-warning-600: #cc8824;
+  --color-warning: var(--color-warning-500);
+  --color-warning-subtle-bg: rgba(230, 162, 60, 0.13);
+  --color-warning-subtle-text: #f3c06b;
+  --color-warning-subtle-border: rgba(230, 162, 60, 0.3);
+
+  --color-info-500: #5ab8b2;
+  --color-info-600: #419a94;
+  --color-info: var(--color-info-500);
+  --color-info-subtle-bg: rgba(90, 184, 178, 0.13);
+  --color-info-subtle-text: #7fd1cb;
+  --color-info-subtle-border: rgba(90, 184, 178, 0.3);
+
+  --color-pending-500: #dfb038;
+  --color-pending-600: #c29321;
+  --color-pending: var(--color-pending-500);
+  --color-pending-subtle-bg: rgba(223, 176, 56, 0.13);
+  --color-pending-subtle-text: #f0cc69;
+  --color-pending-subtle-border: rgba(223, 176, 56, 0.3);
+
+  --color-halted-500: #8c8070;
+  --color-halted-600: #6e6355;
+  --color-halted: var(--color-halted-500);
+  --color-halted-subtle-bg: rgba(183, 171, 154, 0.12);
+  --color-halted-subtle-text: #b7ab9a;
+  --color-halted-subtle-border: rgba(183, 171, 154, 0.28);
+
+  /* ---------------------------------------------------------------------
+     Typography (Allo + Paper Mono from milindmishra.com)
+     --------------------------------------------------------------------- */
+  --font-sans: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Paper Mono", "SF Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-relaxed: 1.65;
+
+  /* ---------------------------------------------------------------------
+     Radius
+     --------------------------------------------------------------------- */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-full: 9999px;
+
+  /* ---------------------------------------------------------------------
+     Flat border-driven elevation (no drop shadows)
+     --------------------------------------------------------------------- */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-focus-ring: 0 0 0 2px var(--color-primary-subtle-border);
+
+  /* ---------------------------------------------------------------------
+     Sidebar, Code, Syntax & Preview surfaces (Warm Dark)
+     --------------------------------------------------------------------- */
+  --sidebar-width: 240px;
+  --sidebar-bg: #151310;
+  --sidebar-border: var(--color-border);
+  --sidebar-text: var(--color-text-secondary);
+  --sidebar-text-active: var(--color-text-primary);
+  --sidebar-icon: var(--color-text-tertiary);
+  --sidebar-icon-active: var(--color-primary);
+  --sidebar-item-bg-hover: rgba(243, 236, 225, 0.05);
+  --sidebar-item-bg-active: var(--color-primary-subtle-bg);
+  --sidebar-item-radius: var(--radius-md);
+  --sidebar-section-label: var(--color-text-tertiary);
+
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-code-bg: #14110e;
+  --color-code-text: #efe6d5;
+
+  /* Syntax highlighting (Dark — Warm Espresso / Amber) */
+  --syntax-comment: #8a7f72;
+  --syntax-punctuation: #c4b59d;
+  --syntax-tag: #eb8a6b;
+  --syntax-number: #f5a25d;
+  --syntax-string: #c8bf7a;
+  --syntax-attr-name: #e6b46b;
+  --syntax-attr-value: #c8bf7a;
+  --syntax-operator: #d9a773;
+  --syntax-function: #f2be74;
+  --syntax-keyword: #e07b67;
+  --syntax-regex: #e5b567;
+
+  /* ---------------------------------------------------------------------
+     Layout & motion curves
+     --------------------------------------------------------------------- */
+  --topbar-height: 64px;
+  --content-max-width: 1440px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --transition-fast: 120ms var(--ease-out);
+  --transition-base: 180ms var(--ease-out);
+  --transition-slow: 250ms var(--ease-out);
+}
+
+:root[data-theme="light"] {
+  /* Warm Cream / Oat Paper (gentle, glare-free) */
+  --color-bg-base: #f7f3eb;
+  --color-bg-surface: #fcfaf5;
+  --color-bg-surface-2: #efe9dc;
+  --color-bg-surface-3: #e5dccb;
+  --color-bg-overlay: rgba(247, 243, 235, 0.84);
+
+  --color-border-subtle: #e7dfd0;
+  --color-border: #d8cebc;
+  --color-border-strong: #bfb29c;
+
+  --color-text-primary: #241d17;
+  --color-text-secondary: #5c5044;
+  --color-text-tertiary: #847566;
+  --color-text-disabled: #aba092;
+  --color-text-inverse: #fcfaf5;
+  --color-text-link: var(--color-primary-700);
+
+  --color-primary-subtle-bg: rgba(194, 101, 24, 0.11);
+  --color-primary-subtle-border: rgba(194, 101, 24, 0.28);
+
+  --color-success-subtle-bg: rgba(42, 111, 62, 0.11);
+  --color-success-subtle-text: #2a6f3e;
+  --color-success-subtle-border: rgba(42, 111, 62, 0.28);
+
+  --color-danger-subtle-bg: rgba(166, 58, 46, 0.1);
+  --color-danger-subtle-text: #a63a2e;
+  --color-danger-subtle-border: rgba(166, 58, 46, 0.28);
+
+  --color-warning-subtle-bg: rgba(154, 91, 19, 0.1);
+  --color-warning-subtle-text: #9a5b13;
+  --color-warning-subtle-border: rgba(154, 91, 19, 0.28);
+
+  --color-info-subtle-bg: rgba(37, 110, 107, 0.1);
+  --color-info-subtle-text: #256e6b;
+  --color-info-subtle-border: rgba(37, 110, 107, 0.28);
+
+  --color-pending-subtle-bg: rgba(140, 100, 17, 0.1);
+  --color-pending-subtle-text: #8c6411;
+  --color-pending-subtle-border: rgba(140, 100, 17, 0.28);
+
+  --color-halted-subtle-bg: rgba(92, 80, 68, 0.1);
+  --color-halted-subtle-text: #5c5044;
+  --color-halted-subtle-border: rgba(92, 80, 68, 0.26);
+
+  --sidebar-bg: #f2ece0;
+  --sidebar-item-bg-hover: rgba(36, 29, 23, 0.05);
+
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-code-bg: #f9f5ec;
+  --color-code-text: #2c241e;
+
+  /* Syntax highlighting (Light — Warm Paper / Sepia Ink) */
+  --syntax-comment: #8a7e72;
+  --syntax-punctuation: #6e6053;
+  --syntax-tag: #b5452e;
+  --syntax-number: #c2591b;
+  --syntax-string: #6c7022;
+  --syntax-attr-name: #9c5b1a;
+  --syntax-attr-value: #6c7022;
+  --syntax-operator: #8f5322;
+  --syntax-function: #b06218;
+  --syntax-keyword: #9e3b33;
+  --syntax-regex: #9a6b16;
+}

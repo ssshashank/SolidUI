@@ -1,0 +1,153 @@
+import { createSignal, createEffect, omit, onSettled, ParentComponent, Show } from "solid-js";
+import { Dynamic, Portal } from "@solidjs/web";
+import { JSX } from "@solidjs/web/jsx-runtime";
+import { As, PolymorphicComponent } from "../../../types";
+import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
+import { _CN } from "../../../utils/cn";
+import { attachMotionPress } from "../../../utils/motion";
+import { createOutsideClick } from "../../../reactive/createOutsideClick";
+import { createFloatingPopper, Placement } from "../../../reactive/createFloatingPopper";
+import { PopoverContext, usePopover } from "./context";
+
+type PopoverType = {
+  children?: JSX.Element;
+};
+
+const Popover: ParentComponent<PopoverType> = (props) => {
+  const [isOpen, setIsOpen] = createSignal(false);
+  const [trigger, setTrigger] = createSignal<HTMLElement>();
+  const [content, setContent] = createSignal<HTMLElement>();
+
+  const toggle = () => setIsOpen((p) => !p);
+  const open = () => setIsOpen(true);
+  const close = () => setIsOpen(false);
+
+  createEffect(
+    () => isOpen(),
+    (open) => {
+      if (!open) return;
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key === "Escape") close();
+      };
+      document.addEventListener("keydown", handleEscape);
+      return () => document.removeEventListener("keydown", handleEscape);
+    }
+  );
+
+  createOutsideClick(isOpen, trigger, content, close);
+
+  return (
+    <PopoverContext value={{ isOpen, toggle, open, close, setTrigger, setContent, trigger, content }}>
+      {props?.children}
+    </PopoverContext>
+  );
+};
+
+interface PopoverTriggerBaseProps extends PrimitiveButtonProps, As {
+  children?: JSX.Element;
+  ref?: (el: HTMLElement) => void;
+  style?: string;
+}
+type PopoverTriggerProps = PolymorphicComponent<PopoverTriggerBaseProps, "button">;
+
+const PopoverTrigger = (props: PopoverTriggerProps) => {
+  const rest = omit(props, "as", "ref", "children", "style");
+  const ctx = usePopover();
+  let elRef: HTMLElement | undefined;
+
+  onSettled(() => {
+    if (!elRef) return;
+    ctx.setTrigger(elRef);
+    return attachMotionPress(elRef);
+  });
+
+  return (
+    <Dynamic
+      component={props?.as || "button"}
+      type="button"
+      ref={(el: HTMLElement) => {
+        elRef = el;
+        props?.ref?.(el);
+      }}
+      aria-haspopup="dialog"
+      aria-expanded={ctx.isOpen()}
+      data-state={ctx.isOpen() ? "open" : "closed"}
+      class={_CN(
+        "flex min-w-0 cursor-pointer items-center justify-center rounded px-1 text-sm w-full outline-none focus:outline-gray-400",
+        props?.style
+      )}
+      onClick={ctx.toggle}
+      {...rest}>
+      {props?.children}
+    </Dynamic>
+  );
+};
+
+interface PopoverContentBaseProps extends PrimitiveDivProps, As {
+  children?: JSX.Element;
+  ref?: (el: HTMLElement) => void;
+  style?: string;
+  placement?: Placement;
+}
+type PopoverContentProps = PolymorphicComponent<PopoverContentBaseProps, "div">;
+
+const PopoverContent = (props: PopoverContentProps) => {
+  const rest = omit(props, "children", "style", "ref", "as", "placement");
+  const ctx = usePopover();
+
+  const [visible, setVisible] = createSignal(false);
+  const [mounted, setMounted] = createSignal(false);
+
+  createEffect(
+    () => ctx.isOpen(),
+    (open) => {
+      if (open) {
+        setMounted(true);
+        const frame = requestAnimationFrame(() => setVisible(true));
+        return () => cancelAnimationFrame(frame);
+      }
+      setVisible(false);
+      const timer = setTimeout(() => {
+        setMounted(false);
+        ctx.setContent(undefined);
+      }, 180);
+      return () => clearTimeout(timer);
+    }
+  );
+
+  createEffect(
+    () => [ctx.isOpen(), ctx.trigger(), ctx.content()] as const,
+    ([open, triggerEl, contentEl]) => {
+      if (!open || !triggerEl || !contentEl) return;
+      return createFloatingPopper(() => triggerEl, () => contentEl, props.placement ?? "bottom-start", 8);
+    }
+  );
+
+  return (
+    <Show when={mounted()}>
+      <Portal mount={typeof document !== "undefined" ? document.body : undefined}>
+        <Dynamic
+          component={props?.as || "div"}
+          data-animated
+          class={_CN(
+            "p-2.5 bg-bg-surface text-text-primary border border-border-strong rounded-md origin-top-left transition-[opacity,transform] duration-[160ms] ease-[var(--ease-out)]",
+            props?.style
+          )}
+          style={{
+            opacity: visible() ? "1" : "0",
+            transform: visible() ? "translateY(0) scale(1)" : "translateY(-4px) scale(0.96)",
+            "pointer-events": visible() ? "auto" : "none",
+          }}
+          ref={(node: HTMLElement) => {
+            ctx.setContent(node);
+            props?.ref?.(node);
+          }}
+          {...rest}>
+          {props?.children}
+        </Dynamic>
+      </Portal>
+    </Show>
+  );
+};
+
+export { Popover, PopoverTrigger, PopoverContent, usePopover };

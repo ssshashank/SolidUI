@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Centralized component patterns, syntax theme, and microanimations.
+   ========================================================================== */
+@layer components {
+  .tooltip-bubble {
+    position: fixed;
+    white-space: nowrap;
+    background-color: var(--color-bg-surface-3);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-size: var(--text-xs);
+    line-height: var(--leading-tight);
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 1;
+    transition:
+      opacity 125ms var(--ease-out),
+      transform 125ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+
+  /* Theme-aware PrismJS syntax palette */
+  .code-preview-prism .token.comment,
+  .code-preview-prism .token.prolog,
+  .code-preview-prism .token.doctype,
+  .code-preview-prism .token.cdata {
+    color: var(--syntax-comment);
+    font-style: italic;
+  }
+
+  .code-preview-prism .token.punctuation {
+    color: var(--syntax-punctuation);
+  }
+
+  .code-preview-prism .token.property,
+  .code-preview-prism .token.tag,
+  .code-preview-prism .token.constant,
+  .code-preview-prism .token.symbol,
+  .code-preview-prism .token.deleted {
+    color: var(--syntax-tag);
+  }
+
+  .code-preview-prism .token.boolean,
+  .code-preview-prism .token.number {
+    color: var(--syntax-number);
+  }
+
+  .code-preview-prism .token.selector,
+  .code-preview-prism .token.string,
+  .code-preview-prism .token.char,
+  .code-preview-prism .token.builtin,
+  .code-preview-prism .token.inserted {
+    color: var(--syntax-string);
+  }
+
+  .code-preview-prism .token.attr-name {
+    color: var(--syntax-attr-name);
+  }
+
+  .code-preview-prism .token.attr-value {
+    color: var(--syntax-attr-value);
+  }
+
+  .code-preview-prism .token.operator,
+  .code-preview-prism .token.entity,
+  .code-preview-prism .token.url,
+  .code-preview-prism .language-css .token.string,
+  .code-preview-prism .style .token.string,
+  .code-preview-prism .token.variable {
+    color: var(--syntax-operator);
+  }
+
+  .code-preview-prism .token.atrule,
+  .code-preview-prism .token.function,
+  .code-preview-prism .token.class-name {
+    color: var(--syntax-function);
+  }
+
+  .code-preview-prism .token.keyword {
+    color: var(--syntax-keyword);
+  }
+
+  .code-preview-prism .token.regex,
+  .code-preview-prism .token.important {
+    color: var(--syntax-regex);
+  }
+
+  .code-preview-prism .token.important,
+  .code-preview-prism .token.bold {
+    font-weight: 600;
+  }
+
+  .code-preview-prism .token.italic {
+    font-style: italic;
+  }
+}
+
+/* ==========================================================================
+   solidUI "S" Loader — modern minimal stroke completion
+   ========================================================================== */
+@keyframes solid-draw-s {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.4;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  78% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0.4;
+  }
+}
+
+.solid-s-stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: solid-draw-s 1.5s cubic-bezier(0.76, 0, 0.24, 1) infinite;
+}
+
+/* ==========================================================================
+   Progress Bar — indeterminate & striped patterns
+   ========================================================================== */
+@keyframes progress-indeterminate-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(270%);
+  }
+}
+
+.progress-indeterminate {
+  animation: progress-indeterminate-slide 1.35s var(--ease-in-out) infinite;
+}
+
+.progress-striped {
+  background-image: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.18) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.18) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 16px 16px;
+}
+
+/* ==========================================================================
+   Dock Solid DevTools handle cleanly into the sidebar footer
+   ========================================================================== */
+@media (min-width: 768px) {
+  html body [data-solid-dev-toolbar] [data-solid-dev-toolbar-handle] {
+    left: 10px;
+    right: auto;
+    bottom: 10px;
+    transform: none;
+    width: calc(16rem - 20px);
+    padding: 0;
+    justify-content: flex-start;
+  }
+
+  html body [data-solid-dev-toolbar] [data-solid-dev-toolbar-handle-grip] {
+    display: none;
+  }
+
+  html body [data-solid-dev-toolbar] [data-solid-dev-toolbar-handle-content] {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    width: 100%;
+    justify-content: space-between;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: var(--color-bg-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  html body [data-solid-dev-toolbar] [data-solid-dev-toolbar-handle]:hover [data-solid-dev-toolbar-handle-content],
+  html body [data-solid-dev-toolbar] [data-solid-dev-toolbar-handle]:focus-visible [data-solid-dev-toolbar-handle-content] {
+    transform: none;
+    color: var(--color-text-primary);
+    background: var(--color-bg-surface-2);
+    border-color: var(--color-border-strong);
+  }
+}
+
+/* ==========================================================================
+   Skeleton shimmer utility classes (theme-adaptive)
+   ========================================================================== */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer,
+.skeleton-shimmer-dark {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-surface-2) 0%,
+    var(--color-bg-surface-3) 50%,
+    var(--color-bg-surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-shimmer-brand {
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-subtle-bg) 0%,
+    var(--color-primary-subtle-border) 50%,
+    var(--color-primary-subtle-bg) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Reduced motion: gentler opacity-only transitions, drop positional/scale
+   transforms while keeping comprehension intact.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .tooltip-bubble {
+    transition-duration: 100ms;
+    transform: none !important;
+  }
+
+  [data-animated] {
+    transform: none !important;
+    transition-property: opacity !important;
+    transition-duration: 120ms !important;
+  }
+
+  .solid-s-stroke {
+    animation: none;
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+
+  .skeleton-shimmer,
+  .skeleton-shimmer-dark,
+  .skeleton-shimmer-brand,
+  .progress-indeterminate {
+    animation: none;
+  }
+
+  .skeleton-shimmer,
+  .skeleton-shimmer-dark,
+  .skeleton-shimmer-brand {
+    background: var(--color-bg-surface-2);
+  }
+}

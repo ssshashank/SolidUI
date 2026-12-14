@@ -1,55 +1,46 @@
-## Solid `with-tailwindcss` template
+# solidUI
 
-This is `basic` plus [Tailwind CSS](https://tailwindcss.com) v4 — same routes, same demo, same tests; the pages are restyled with utility classes and `src/App.css` shrinks to one line. The diff against `basic` is the documentation of what Tailwind changes.
+A Solid 2.0 + Tailwind CSS v4 + Motion (`motion.dev`) component library, interactive inspector, Motion Playground, Content Painting & Component Speed Lab, and AI Agent Skills suite.
 
-**Deployment contract** (inherited from `basic`): zero server dependencies — `vite build` emits a purely static site; deploy `dist/client` anywhere. No server, no `start` script: Node hosts that run `npm start` after building (Firebase App Hosting, most buildpacks) need either the platform's static product or the SSR flip — see `basic`'s README.
+## Highlights
 
-## How Tailwind fits this stack
+- **50+ Solid 2.0 Components & Primitives** (`src/components/_common/`): Buttons, Inputs, Select, MultiSelect, DatePicker, TimePicker, Calendar, Table, VirtualizedTable (5,000+ rows), Drawer, Modal, Popover, ContextMenu, FileTree, PromptInput, InlineCitation, Resizable panels, Progress, Image, Skeleton, Sooner toasts, and more.
+- **Interactive Inspector** (`/` & `/components/:slug`): Side-by-side live component previews, props/details documentation, import pills, and syntax-highlighted code snippets with copy + Sooner feedback.
+- **Motion & Spring Playground** (`/motion`): Interactive sliders and live previews for Spring physics (`stiffness`, `damping`, `mass`, `delay`), SVG Cubic-Bezier curves, staggered sequences, keyframe loops, pointer gestures, and shared pill indicator glides.
+- **Content Painting & Component Speed Lab** (`/performance`): Live browser Core Web Vitals (`FCP`, `LCP`, `CLS`, `INP`, `TTFB`), estimated Lighthouse score, resource timing breakdown, and live Solid 2.0 `flush()` component mount benchmarks.
+- **Multi-Theme System** (`src/styles/`): Light & dark mode plus 7 palette presets (`Warm`, `Slate`, `Sage`, `Rose`, `Ocean`, `Violet`, `Ink`) powered by centralized CSS variables and `Allo` + `Paper Mono` typography.
+- **Agent Skills** (`skills/*/SKILL.md` & `/skills`): Structured playbooks for components, theme tokens, typography, interface craft, responsiveness, Motion micro-interactions, Solid 2.0 reactivity, Lighthouse performance auditing, Speed Lab benchmarking, and Vitest diagnostics.
 
-- The `tailwindcss()` Vite plugin (from `@tailwindcss/vite`, registered in `vite.config.ts`) scans your source files for class names and generates exactly that CSS. There is no `tailwind.config.js` — v4 is configured in CSS, and the default setup needs none.
-- `src/App.css` is the stylesheet: `@import 'tailwindcss';` pulls in the preflight reset and the generated utilities. It stays imported by `src/App.tsx`, so it flows into the prerendered document shell exactly like any app CSS — nothing about the turnkey setup changes.
-- Element defaults are reset by preflight, so styling lives in `class` attributes (see the restyled pages under `src/routes`); site-wide element rules can be added back in `src/App.css` with `@layer base`.
-- If a class name doesn't apply, it usually wasn't seen by the scanner: class names must appear as complete strings in source (no runtime string-building).
+## Project Structure
 
-Everything else — file-system routing, data loading, testing, the one-boolean `ssr: true` flip — is `basic`; see its README.
-
-## Usage
-
-Those templates dependencies are maintained via [pnpm](https://pnpm.io) via `pnpm up -Lri`.
-
-This is the reason you see a `pnpm-lock.yaml`. That being said, any package manager will work. This file can be safely be removed once you clone a template.
-
-```bash
-$ npm install # or pnpm install or yarn install
+```text
+src/
+├── components/_common/   # Accessible Solid 2.0 UI components
+├── components/_icons/    # Custom + Lucide icon wrappers
+├── inspector/            # Overview, ComponentInspector, MotionPlayground, PerformanceLab, SkillViewer
+├── reactive/             # Theme, clipboard, media query, local ID, sync signal hooks
+├── routes/               # File-system routes (/, /components/:slug, /motion, /performance, /skills)
+├── styles/               # Centralized CSS tokens, light/dark themes, component styles
+└── utils/                # Motion directives, cn helper, formatters
+skills/                   # SKILL.md playbooks for AI coding agents
 ```
 
-### Learn more on the [Solid Website](https://solidjs.com) and come chat with us on our [Discord](https://discord.com/invite/solidjs)
+## Getting Started
 
-## Available Scripts
+```bash
+bun install
+bun run dev
+```
 
-In the project directory, you can run:
+Open [http://localhost:3000](http://localhost:3000) (or the active port printed by Vite) in your browser.
 
-### `npm run dev`
+## Scripts
 
-Runs the app in the development mode.<br>
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
-
-The page will reload if you make edits.<br>
-
-### `npm run build`
-
-Builds the static production site to `dist/client`, routes code-split, CSS pruned to the classes actually used.
-
-### `npm run serve`
-
-Serves the production build locally.
-
-### `npm test`
-
-Runs the test suite.
-
-## Deployment
-
-Deploy the `dist/client` folder to any static host provider (netlify, surge, now, etc.)
-
-## This project was created with the [Solid CLI](https://github.com/solidjs-community/solid-cli)
+| Command | Description |
+| --- | --- |
+| `bun run dev` | Start Vite + Solid dev server with HMR |
+| `bun run build` | Build production client and SSR bundles to `dist/` |
+| `bun run serve` | Preview the production build locally |
+| `./node_modules/.bin/tsc --noEmit` | Type-check all TypeScript files |
+| `./node_modules/.bin/oxlint src` | Lint `src/` with Solid 2.0 & ESLint rules |
+| `./node_modules/.bin/vitest run --maxWorkers=4` | Run the full Vitest + `@solidjs/diagnostics` suite |

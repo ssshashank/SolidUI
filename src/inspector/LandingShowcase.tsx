@@ -5,6 +5,7 @@ import { Avatar } from "../components/_common/avatar";
 import { SolidUILogo } from "../components/_icons/solidUILogo";
 import { createOutsideClick } from "../reactive/createOutsideClick";
 import { motionEnter, motionHoverLift, motionPress } from "../utils/motion";
+import { ThemeModeToggle } from "./ThemeControls";
 
 type NavMenuKey = "overview" | "realtime" | "graphs" | "motion" | "skills";
 
@@ -525,6 +526,7 @@ export function LandingShowcase() {
             </nav>
 
             <div class="flex shrink-0 items-center gap-2">
+              <ThemeModeToggle />
               <a
                 ref={motionPress()}
                 href="https://github.com/ssshashank/SolidUI"

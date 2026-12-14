@@ -37,18 +37,40 @@ function ChevronDownSmall() {
 }
 
 /**
- * Shared header color-theme popover selector and light/dark mode toggle.
+ * Standalone light/dark mode toggle button.
  */
-export function ThemeControls() {
-  const { theme, preset, isDark, toggleTheme, setPreset } = useTheme();
-
-  const activeMeta = createMemo(
-    () => THEME_PRESETS.find((item) => item.id === preset()) ?? THEME_PRESETS[0]
-  );
+export function ThemeModeToggle() {
+  const { isDark, toggleTheme } = useTheme();
 
   const handleToggleMode = () => {
     notifyThemeChange(toggleTheme());
   };
+
+  return (
+    <button
+      type="button"
+      ref={motionPress()}
+      onClick={handleToggleMode}
+      aria-label={isDark() ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark() ? "Switch to light mode" : "Switch to dark mode"}
+      class="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-[background-color,color] duration-[150ms] ease-[var(--ease-out)] hover:bg-bg-surface-2 hover:text-text-primary cursor-pointer"
+    >
+      <Show when={isDark()} fallback={<MoonIcon />}>
+        <SunIcon />
+      </Show>
+    </button>
+  );
+}
+
+/**
+ * Shared header color-theme popover selector and light/dark mode toggle.
+ */
+export function ThemeControls() {
+  const { theme, preset, isDark, setPreset } = useTheme();
+
+  const activeMeta = createMemo(
+    () => THEME_PRESETS.find((item) => item.id === preset()) ?? THEME_PRESETS[0]
+  );
 
   const handleSelectPreset = (next: ThemePreset) => {
     if (preset() === next) return;
@@ -127,18 +149,7 @@ export function ThemeControls() {
         </PopoverContent>
       </Popover>
 
-      <button
-        type="button"
-        ref={motionPress()}
-        onClick={handleToggleMode}
-        aria-label={isDark() ? "Switch to light mode" : "Switch to dark mode"}
-        title={isDark() ? "Switch to light mode" : "Switch to dark mode"}
-        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-[background-color,color] duration-[150ms] ease-[var(--ease-out)] hover:bg-bg-surface-2 hover:text-text-primary cursor-pointer"
-      >
-        <Show when={isDark()} fallback={<MoonIcon />}>
-          <SunIcon />
-        </Show>
-      </button>
+      <ThemeModeToggle />
     </div>
   );
 }

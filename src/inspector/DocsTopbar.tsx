@@ -2,6 +2,7 @@ import { useLocation } from "@solidjs/router";
 import { createMemo, Show } from "solid-js";
 import { ChevronRightIcon } from "../components/_icons/chevronRight";
 import { FileIcon } from "../components/_icons/file";
+import { GithubIcon } from "../components/_icons/github";
 import { HomeIcon } from "../components/_icons/home";
 import { motionPress } from "../utils/motion";
 import { COMPONENT_CATALOG, getComponentBySlug } from "./catalog";
@@ -123,6 +124,18 @@ export function DocsTopbar(props: DocsTopbarProps) {
         </Show>
 
         <ThemeControls />
+
+        <a
+          href="https://github.com/ssshashank/SolidUI"
+          target="_blank"
+          rel="noopener noreferrer"
+          ref={motionPress()}
+          aria-label="GitHub repository"
+          title="View on GitHub"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-[background-color,color] duration-[150ms] ease-[var(--ease-out)] hover:bg-bg-surface-2 hover:text-text-primary"
+        >
+          <GithubIcon size={15} />
+        </a>
       </div>
     </header>
   );

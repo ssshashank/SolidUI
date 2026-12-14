@@ -1,5 +1,7 @@
 import { useLocation } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { ChevronDownIcon } from "../components/_icons/chevronDown";
+import { GithubIcon } from "../components/_icons/github";
 import { HomeIcon } from "../components/_icons/home";
 import { LayersIcon } from "../components/_icons/layers";
 import { SolidUILogo } from "../components/_icons/solidUILogo";
@@ -28,6 +30,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const [mobileOpen, setMobileOpen] = createSignal(false);
   const [drawerMounted, setDrawerMounted] = createSignal(false);
   const [drawerVisible, setDrawerVisible] = createSignal(false);
+  const [skillsOpen, setSkillsOpen] = createSignal(location.pathname.startsWith("/skills"));
 
   let desktopSearchRef: HTMLInputElement | undefined;
   let mobileSearchRef: HTMLInputElement | undefined;
@@ -104,7 +107,15 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isPerformanceActive = () => location.pathname === "/performance";
   const isItemActive = (slug: string) => location.pathname === `/components/${slug}`;
   const isSkillActive = (slug: string) => location.pathname === `/skills/${slug}`;
-  const isSkillsIndexActive = () => location.pathname === "/skills";
+
+  createEffect(
+    () => location.pathname.startsWith("/skills"),
+    (onSkills) => {
+      if (onSkills) setSkillsOpen(true);
+    }
+  );
+
+  const isSkillsExpanded = createMemo(() => skillsOpen() || query().trim().length > 0);
 
   const filteredSkills = createMemo(() => {
     const q = query().trim().toLowerCase();
@@ -259,53 +270,66 @@ export function DocsSidebar(props: DocsSidebarProps) {
           </span>
         </a>
 
-        {/* Agent Skills Section */}
+        {/* Agent Skills Section (Accordion) */}
         <Show when={filteredSkills().length > 0}>
           <div class="mb-4">
-            <div class="mb-1.5 flex items-center justify-between border-b border-border-subtle px-2.5 pb-1">
-              <a
-                href="/skills"
-                onClick={() => setMobileOpen(false)}
-                class={[
-                  "text-[10px] font-semibold uppercase tracking-wider no-underline hover:no-underline",
-                  isSkillsIndexActive()
-                    ? "text-primary-500"
-                    : "text-primary-600 dark:text-primary-400 hover:underline",
-                ]}
-              >
+            <button
+              type="button"
+              onClick={() => setSkillsOpen((v) => !v)}
+              aria-expanded={isSkillsExpanded() ? "true" : "false"}
+              class="mb-1.5 flex w-full items-center justify-between border-b border-border-subtle px-2.5 pb-1.5 text-left transition-colors duration-[150ms] hover:text-text-primary cursor-pointer"
+            >
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400">
                 SKILLS &amp; GUIDES
-              </a>
-              <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary-600 dark:text-primary-300">
-                {filteredSkills().length}
               </span>
+              <span class="flex items-center gap-1.5">
+                <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary-600 dark:text-primary-300">
+                  {filteredSkills().length}
+                </span>
+                <ChevronDownIcon
+                  size={13}
+                  class={[
+                    "text-text-tertiary transition-transform duration-[200ms] ease-[var(--ease-out)]",
+                    isSkillsExpanded() ? "rotate-180" : "",
+                  ]}
+                />
+              </span>
+            </button>
+            <div
+              class={[
+                "grid transition-[grid-template-rows,opacity] duration-[200ms] ease-[var(--ease-out)]",
+                isSkillsExpanded() ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+              ]}
+            >
+              <ul class="min-h-0 overflow-hidden space-y-0.5">
+                <For each={filteredSkills()}>
+                  {(skill) => (
+                    <li>
+                      <a
+                        ref={motionNavItem()}
+                        href={`/skills/${skill.slug}`}
+                        tabindex={isSkillsExpanded() ? undefined : -1}
+                        onClick={() => setMobileOpen(false)}
+                        class={[
+                          "flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs no-underline transition-[background-color,color,border-color] duration-[150ms] ease-[var(--ease-out)] hover:no-underline",
+                          isSkillActive(skill.slug)
+                            ? "bg-primary-subtle-bg font-medium text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+                            : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+                        ]}
+                      >
+                        <span class="flex min-w-0 items-center gap-2">
+                          <span
+                            class={["h-1.5 w-1.5 shrink-0 rounded-full", getSkillDotClass(skill.category)]}
+                            aria-hidden="true"
+                          />
+                          <span class="truncate">{skill.name}</span>
+                        </span>
+                      </a>
+                    </li>
+                  )}
+                </For>
+              </ul>
             </div>
-            <ul class="space-y-0.5">
-              <For each={filteredSkills()}>
-                {(skill) => (
-                  <li>
-                    <a
-                      ref={motionNavItem()}
-                      href={`/skills/${skill.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                      class={[
-                        "flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs no-underline transition-[background-color,color,border-color] duration-[150ms] ease-[var(--ease-out)] hover:no-underline",
-                        isSkillActive(skill.slug)
-                          ? "bg-primary-subtle-bg font-medium text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
-                          : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
-                      ]}
-                    >
-                      <span class="flex min-w-0 items-center gap-2">
-                        <span
-                          class={["h-1.5 w-1.5 shrink-0 rounded-full", getSkillDotClass(skill.category)]}
-                          aria-hidden="true"
-                        />
-                        <span class="truncate">{skill.name}</span>
-                      </span>
-                    </a>
-                  </li>
-                )}
-              </For>
-            </ul>
           </div>
         </Show>
 
@@ -369,6 +393,17 @@ export function DocsSidebar(props: DocsSidebarProps) {
         </a>
         <div class="flex items-center gap-2">
           <ThemeControls />
+          <a
+            href="https://github.com/ssshashank/SolidUI"
+            target="_blank"
+            rel="noopener noreferrer"
+            ref={motionPress()}
+            aria-label="GitHub repository"
+            title="View on GitHub"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md text-text-secondary transition-[background-color,color] duration-[150ms] ease-[var(--ease-out)] hover:bg-bg-surface-2 hover:text-text-primary"
+          >
+            <GithubIcon size={15} />
+          </a>
           <button
             type="button"
             ref={motionPress()}

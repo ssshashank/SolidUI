@@ -88,3 +88,9 @@ Run all four checks after your final edit:
 ./node_modules/.bin/vite build
 ./node_modules/.bin/vitest run --maxWorkers=4 --reporter=verbose
 ```
+
+## Testing Async Signals, Timers & SSG Routes
+
+- **Debounced / Timer-driven hooks** (`createDebounced`, `createOTPCountdown`, `createIdle`): use `vi.useFakeTimers()` + `vi.advanceTimersByTime(...)` followed by `flush()`.
+- **LocalStorage & Theme persistence**: clear `window.localStorage.clear()` in `beforeEach` so tests stay isolated.
+- **SSG Route Smoke Check**: run `bun run build:ssg` after adding routes to confirm SSR serialization succeeds with HTTP 200 across all prerendered pages.

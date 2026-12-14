@@ -3,7 +3,55 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { Button } from "../components/_common/button";
 import { EmptyState } from "../components/_common/emptyState";
 import { COMPONENT_CATALOG, INSPECTOR_CATEGORIES } from "../inspector/catalog";
+import { CONTENT_GUIDES } from "../inspector/content";
+import { REALTIME_PRIMITIVES } from "../inspector/realtimeCatalog";
+import { SKILLS_CATALOG } from "../inspector/skills";
 import { motionHoverLift } from "../utils/motion";
+
+const ECOSYSTEM_MODULES = [
+  {
+    title: "Solid Realtime",
+    badge: `${REALTIME_PRIMITIVES.length} primitives`,
+    href: "/realtime",
+    desc: "WebSocket RPCs, live streams, rooms, leader election, locks, and offline queues.",
+  },
+  {
+    title: "Graphs & Charts",
+    badge: "13 charts",
+    href: "/graphs",
+    desc: "Zero-dependency SVG visualizations including Ring Buffer and Debounced Signal charts.",
+  },
+  {
+    title: "Motion Playground",
+    badge: "17 demos",
+    href: "/motion",
+    desc: "Spring physics, View Transition API morphing, page transitions, and directives.",
+  },
+  {
+    title: "Performance & Vitals",
+    badge: "Speed Lab",
+    href: "/performance",
+    desc: "Live FCP/LCP/CLS/INP/TTFB telemetry, component benchmarks, and Wasm vs JS speed.",
+  },
+  {
+    title: "Skills & Guides",
+    badge: `${SKILLS_CATALOG.length} skills`,
+    href: "/skills",
+    desc: "Structured AI agent playbooks covering Solid 2.0, forms, Wasm, PWA, and realtime.",
+  },
+  {
+    title: "Content Guides",
+    badge: `${CONTENT_GUIDES.length} SSG docs`,
+    href: "/guides",
+    desc: "Static Markdown documentation prerendered at build time for instant navigation.",
+  },
+  {
+    title: "MCP Configurator",
+    badge: "JSON-RPC 2.0",
+    href: "/mcp",
+    desc: "Zero-dependency stdio MCP server setup for Antigravity, Cursor, VS Code, and Claude.",
+  },
+] as const;
 
 export default function Home() {
   const [filter, setFilter] = createSignal("");
@@ -30,19 +78,22 @@ export default function Home() {
 
       <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div class="mb-2 flex items-center gap-2 font-mono text-[11px] text-text-tertiary">
-            <span>{COMPONENT_CATALOG.length} entries</span>
+          <div class="mb-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-text-tertiary">
+            <span>{COMPONENT_CATALOG.length} components</span>
             <span>·</span>
-            <span>31 icons</span>
+            <span>{REALTIME_PRIMITIVES.length} realtime primitives</span>
             <span>·</span>
-            <span>12 reactive hooks</span>
+            <span>13 charts</span>
+            <span>·</span>
+            <span>{SKILLS_CATALOG.length} agent skills</span>
+            <span>·</span>
+            <span>{CONTENT_GUIDES.length} SSG guides</span>
           </div>
           <h1 class="text-2xl font-semibold tracking-tight text-text-primary sm:text-[26px]">
             solidUI
           </h1>
           <p class="mt-1 max-w-2xl text-sm text-text-secondary">
-            Component primitives, utilities, and reactive hooks built for Solid 2.0. Select an entry
-            to inspect its API, usage snippets, and interactive behavior.
+            Full-stack Solid 2.0 UI kit with AI Elements, WebAssembly kernels, Realtime primitives, SVG Graphs, View Transitions, PWA support, and MCP tooling.
           </p>
         </div>
 
@@ -57,6 +108,47 @@ export default function Home() {
           />
         </div>
       </header>
+
+      <Show when={filter().trim().length === 0}>
+        <section class="mb-9">
+          <div class="mb-3 flex items-baseline justify-between border-b border-border-subtle pb-2">
+            <h2 class="text-sm font-semibold tracking-tight text-text-primary">
+              Ecosystem &amp; Interactive Labs
+            </h2>
+            <span class="font-mono text-[11px] text-text-tertiary">
+              {ECOSYSTEM_MODULES.length}
+            </span>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <For each={ECOSYSTEM_MODULES}>
+              {(mod) => (
+                <a
+                  ref={motionHoverLift()}
+                  href={mod.href}
+                  class="group flex flex-col justify-between rounded-md border border-border bg-bg-surface p-3.5 no-underline transition-[border-color,background-color] duration-[150ms] ease-[var(--ease-out)] hover:border-border-strong hover:bg-bg-surface-2/60 hover:no-underline"
+                >
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-sm font-medium text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-300">
+                        {mod.title}
+                      </h3>
+                      <span class="shrink-0 rounded-full border border-border-subtle bg-bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-text-tertiary">
+                        {mod.badge}
+                      </span>
+                    </div>
+                    <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                      {mod.desc}
+                    </p>
+                  </div>
+                  <span class="mt-2.5 font-mono text-[10px] text-text-tertiary group-hover:text-text-primary">
+                    {mod.href} →
+                  </span>
+                </a>
+              )}
+            </For>
+          </div>
+        </section>
+      </Show>
 
       <Show
         when={categoriesWithItems().length > 0}

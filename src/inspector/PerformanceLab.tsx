@@ -14,9 +14,9 @@ import { FileTree, type FileTreeNode } from "../components/_common/fileTree";
 import { MultiSelect, type MultiSelectOption } from "../components/_common/multiSelect";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/_common/tabs";
 import { VirtualizedTable, type VirtualizedTableColumn } from "../components/_common/virtualizedTable";
-import { createClipboard } from "../reactive/createClipboard";
+import { createWasm } from "../reactive/createWasm";
 import { motionEnter, motionPress } from "../utils/motion";
-import { CodeBlock } from "./CodeBlock";
+import { PackageManagerTabs } from "./PackageManagerTabs";
 
 type VitalRating = "good" | "needs-improvement" | "poor" | "pending";
 
@@ -292,7 +292,7 @@ const BENCHMARKS: BenchmarkDef[] = [
   },
   {
     id: "datepicker",
-    name: "DatePicker (Calendar)",
+    name: "DatePicker",
     category: "Inputs",
     budgetMs: 12,
     note: "Interactive date picker trigger and formatted state",
@@ -308,8 +308,52 @@ const BENCHMARKS: BenchmarkDef[] = [
   },
 ];
 
+const FIB_WASM_BYTES = new Uint8Array([
+  0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+  0x01, 0x06, 0x01, 0x60, 0x01, 0x7f, 0x01, 0x7f,
+  0x03, 0x02, 0x01, 0x00,
+  0x07, 0x07, 0x01, 0x03, 0x66, 0x69, 0x62, 0x00, 0x00,
+  0x0a, 0x1e, 0x01, 0x1c, 0x00,
+  0x20, 0x00, 0x41, 0x02, 0x48, 0x04, 0x7f,
+  0x20, 0x00, 0x05,
+  0x20, 0x00, 0x41, 0x01, 0x6b, 0x10, 0x00,
+  0x20, 0x00, 0x41, 0x02, 0x6b, 0x10, 0x00,
+  0x6a, 0x0b, 0x0b,
+]);
+
+function jsFib(n: number): number {
+  return n < 2 ? n : jsFib(n - 1) + jsFib(n - 2);
+}
+
 export function PerformanceLab() {
-  const { copy, copied } = createClipboard(1800);
+  const wasm = createWasm<{ fib: (n: number) => number }>(FIB_WASM_BYTES);
+  const [wasmBench, setWasmBench] = createSignal<{
+    n: number;
+    jsMs: number;
+    wasmMs: number;
+    result: number;
+  } | null>(null);
+
+  const runWasmBench = () => {
+    const exports = wasm.exports();
+    if (!exports) return;
+    const n = 35;
+
+    const jsStart = performance.now();
+    const jsRes = jsFib(n);
+    const jsMs = Math.round((performance.now() - jsStart) * 100) / 100;
+
+    const wasmStart = performance.now();
+    const wasmRes = exports.fib(n);
+    const wasmMs = Math.round((performance.now() - wasmStart) * 100) / 100;
+
+    setWasmBench({
+      n,
+      jsMs,
+      wasmMs,
+      result: wasmRes === jsRes ? wasmRes : wasmRes,
+    });
+  };
 
   const [vitals, setVitals] = createSignal<VitalSnapshot>({
     fcpMs: null,
@@ -485,8 +529,6 @@ export function PerformanceLab() {
     return "text-danger-subtle-text border-danger-subtle-border bg-danger-subtle-bg";
   });
 
-  const auditCommand = `Read skills/solidui-performance/SKILL.md and audit FCP, LCP, CLS, INP, bundle chunks, and component mount latency across every route in this web app.`;
-
   return (
     <>
       <Title>Performance &amp; Lighthouse Vitals — solidUI</Title>
@@ -531,7 +573,7 @@ export function PerformanceLab() {
               ref={motionPress()}
               onClick={runAllBenchmarks}
               disabled={runningAll()}
-              class="inline-flex items-center gap-1.5 rounded-md border border-primary-700/40 bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-500 cursor-pointer disabled:opacity-60"
+              class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-500/25 dark:text-emerald-300 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
             >
               {runningAll() ? "Benchmarking..." : "Run Component Benchmarks"}
             </button>
@@ -850,35 +892,111 @@ export function PerformanceLab() {
             </Show>
           </section>
 
-          <section class="rounded-xl border border-border bg-bg-surface p-5">
-            <div class="mb-3 flex items-center justify-between border-b border-border-subtle pb-2.5">
+          <div class="flex flex-col gap-5">
+            <section class="h-auto rounded-xl border border-border bg-bg-surface p-5">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle pb-2.5">
               <div>
                 <h2 class="text-sm font-semibold text-text-primary">
-                  Audit Every Page &amp; Complete Web App
+                  WebAssembly Compute Benchmark
                 </h2>
                 <p class="text-[11px] text-text-tertiary">
-                  Use `skills/solidui-performance/SKILL.md` to enforce painting &amp; Lighthouse budgets
+                  62-byte native Wasm module via <code class="font-mono text-text-secondary">createWasm()</code> vs JavaScript (<code class="font-mono text-text-secondary">fib(35)</code>)
                 </p>
               </div>
               <button
                 type="button"
                 ref={motionPress()}
-                onClick={() =>
-                  copy(auditCommand, undefined, "Copied Lighthouse audit prompt")
-                }
-                class="rounded-md border border-border bg-bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-text-primary hover:border-border-strong cursor-pointer"
+                disabled={wasm.loading() || !wasm.exports()}
+                onClick={() => runWasmBench()}
+                class="rounded-md border border-border bg-bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-text-primary hover:border-border-strong disabled:opacity-50 cursor-pointer"
               >
-                {copied() ? "Copied" : "Copy Prompt"}
+                {wasm.loading() ? "Loading Wasm..." : "Run Wasm vs JS"}
               </button>
             </div>
 
-            <CodeBlock
-              title="Agent Audit Workflow"
-              language="bash"
-              showLineNumbers={false}
-              code={`# 1. Build production chunks & inspect bundle sizes\n./node_modules/.bin/vite build\n\n# 2. Verify zero Solid 2.0 reactivity / HOT_SCOPE_TIME diagnostics\n./node_modules/.bin/vitest run --maxWorkers=4\n\n# 3. Run Lighthouse CLI across routes\nbunx lighthouse http://localhost:3000/performance --only-categories=performance`}
-            />
+            <Show
+              when={wasmBench()}
+              fallback={
+                <p class="text-xs text-text-tertiary">
+                  {wasm.error()
+                    ? `Wasm error: ${wasm.error()!.message}`
+                    : wasm.exports()
+                      ? "Wasm module instantiated and ready. Click “Run Wasm vs JS” to compare execution time."
+                      : "Instantiating WebAssembly module..."}
+                </p>
+              }
+            >
+              {(bench) => (
+                <div class="grid gap-3 sm:grid-cols-3">
+                  <div class="rounded-lg border border-border-subtle bg-bg-surface-2 p-3">
+                    <div class="text-[11px] text-text-tertiary">WebAssembly (fib({bench().n}))</div>
+                    <div class="mt-1 font-mono text-base font-semibold text-success-subtle-text">
+                      {bench().wasmMs}ms
+                    </div>
+                  </div>
+                  <div class="rounded-lg border border-border-subtle bg-bg-surface-2 p-3">
+                    <div class="text-[11px] text-text-tertiary">JavaScript (fib({bench().n}))</div>
+                    <div class="mt-1 font-mono text-base font-semibold text-text-primary">
+                      {bench().jsMs}ms
+                    </div>
+                  </div>
+                  <div class="rounded-lg border border-border-subtle bg-bg-surface-2 p-3">
+                    <div class="text-[11px] text-text-tertiary">Speedup &amp; Result</div>
+                    <div class="mt-1 font-mono text-base font-semibold text-primary-500">
+                      {bench().wasmMs > 0
+                        ? `${(bench().jsMs / bench().wasmMs).toFixed(2)}x`
+                        : "instant"}{" "}
+                      <span class="text-xs font-normal text-text-tertiary">
+                        ({bench().result.toLocaleString()})
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </Show>
           </section>
+
+          <section class="rounded-xl border border-border bg-bg-surface p-5">
+            <div class="mb-3 border-b border-border-subtle pb-2.5">
+              <h2 class="text-sm font-semibold text-text-primary">
+                Audit Every Page &amp; Complete Web App
+              </h2>
+              <p class="text-[11px] text-text-tertiary">
+                Use <code class="font-mono text-text-secondary">skills/solidui-performance/SKILL.md</code> to enforce painting &amp; Lighthouse budgets
+              </p>
+            </div>
+
+            <PackageManagerTabs
+              title="Agent Audit Workflow"
+              items={[
+                {
+                  id: "bun",
+                  label: "Bun",
+                  language: "bash",
+                  code: `# 1. Build production chunks & inspect bundle sizes\nbun run build\n\n# 2. Verify zero Solid 2.0 reactivity / HOT_SCOPE_TIME diagnostics\nbun run test -- --run\n\n# 3. Run Lighthouse CLI across routes\nbunx lighthouse http://localhost:3000/performance --only-categories=performance`,
+                },
+                {
+                  id: "pnpm",
+                  label: "pnpm",
+                  language: "bash",
+                  code: `pnpm build\npnpm test -- --run\npnpm dlx lighthouse http://localhost:3000/performance --only-categories=performance`,
+                },
+                {
+                  id: "npm",
+                  label: "npm",
+                  language: "bash",
+                  code: `npm run build\nnpm test -- --run\nnpx lighthouse http://localhost:3000/performance --only-categories=performance`,
+                },
+                {
+                  id: "node",
+                  label: "Node",
+                  language: "bash",
+                  code: `./node_modules/.bin/vite build\n./node_modules/.bin/vitest run --maxWorkers=4\n./node_modules/.bin/oxlint src`,
+                },
+              ]}
+            />
+            </section>
+          </div>
         </div>
       </div>
     </>

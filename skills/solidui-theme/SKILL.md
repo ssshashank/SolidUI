@@ -78,3 +78,29 @@ Each status (`success`, `danger`, `warning`, `info`, `pending`, `halted`) provid
 // Right: adapts across light/dark and all 7 presets
 <div class="bg-bg-surface border-border text-text-primary hover:bg-bg-surface-2" />
 ```
+
+## Programmatic Usage (`useTheme`) & SSR Hydration
+
+```tsx
+import { THEME_PRESETS, useTheme } from "../reactive/createTheme";
+
+export function ThemeSwitcher() {
+  const { theme, preset, isDark, toggleTheme, setPreset } = useTheme();
+
+  return (
+    <div class="flex items-center gap-2">
+      <button type="button" onClick={toggleTheme}>
+        Mode: {isDark() ? "Dark" : "Light"} ({theme()})
+      </button>
+      <select value={preset()} onChange={(e) => setPreset(e.currentTarget.value as any)}>
+        {THEME_PRESETS.map((p) => (
+          <option value={p.id}>{p.label}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+```
+
+- `src/Document.tsx` runs `THEME_INIT_SCRIPT` synchronously in `<head>` before first paint so there is zero FOUC.
+- `useTheme()` starts with SSR-matching defaults (`"dark"` / `"warm"`) and syncs `localStorage` inside `onSettled()` so SSG hydration never mismatches.

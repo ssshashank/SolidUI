@@ -28,7 +28,17 @@ export default function SkillDetailPage(props: RouteProps<"/skills/:slug">) {
       {(entry) => (
         <>
           <Title>{entry().name} — solidUI Skills</Title>
-          <SkillViewer skill={entry()} />
+          <SkillViewer
+            skill={entry()}
+            topSlot={
+              <a
+                href="/skills"
+                class="inline-flex items-center gap-1.5 text-xs font-medium text-text-tertiary no-underline hover:text-text-primary hover:no-underline"
+              >
+                ← All Skills
+              </a>
+            }
+          />
         </>
       )}
     </Show>

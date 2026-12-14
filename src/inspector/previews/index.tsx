@@ -1,7 +1,6 @@
 import type { Component } from "solid-js";
 import {
   ButtonPreview,
-  CalendarPreview,
   CheckboxPreview,
   DatePickerPreview,
   FormValidationPreview,
@@ -17,6 +16,7 @@ import {
 import {
   CardPreview,
   ContainerPreview,
+  FooterPreview,
   ResizablePreview,
   SidebarPanelPreview,
   SidebarPreview,
@@ -36,7 +36,9 @@ import {
 } from "./overlays";
 import {
   AccordionPreview,
+  BottomNavbarPreview,
   BreadcrumbPreview,
+  CarouselPreview,
   ExpandPreview,
   FileTreePreview,
   HorizontalSliderPreview,
@@ -49,7 +51,6 @@ import {
   EmptyStatePreview,
   ErrorBoundaryPreview,
   ImagePreview,
-  InitialsAvatarPreview,
   InlineCitationPreview,
   LoaderPreview,
   PillsPreview,
@@ -62,6 +63,25 @@ import {
   WithLoaderPreview,
 } from "./feedback";
 import { IconsPreview, ReactivePreview, UtilsPreview } from "./utilities";
+import {
+  WasmBridgePreview,
+  WasmHasherPreview,
+  WasmMemoryPreview,
+  WasmPrimePreview,
+  WasmRunnerPreview,
+} from "./wasm";
+import {
+  AIArtifactPreview,
+  AIConfirmationPreview,
+  AIContextPreview,
+  AIMessagePreview,
+  AIModelSelectorPreview,
+  AIPlanPreview,
+  AISourcesPreview,
+  AISuggestionsPreview,
+  AIThinkingPreview,
+  AIToolCallPreview,
+} from "./ai";
 
 export const PREVIEW_REGISTRY: Record<string, Component> = {
   button: ButtonPreview,
@@ -72,7 +92,6 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   label: LabelPreview,
   "input-field": InputPreview,
   "form-validation": FormValidationPreview,
-  calendar: CalendarPreview,
   "date-picker": DatePickerPreview,
   "time-picker": TimePickerPreview,
   "prompt-input": PromptInputPreview,
@@ -84,6 +103,7 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   slot: SlotPreview,
   text: TextPreview,
   resizable: ResizablePreview,
+  footer: FooterPreview,
   modal: ModalPreview,
   dropdown: DropdownPreview,
   popover: PopoverPreview,
@@ -100,6 +120,8 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   stepper: StepperPreview,
   "horizontal-slider": HorizontalSliderPreview,
   "file-tree": FileTreePreview,
+  "bottom-navbar": BottomNavbarPreview,
+  carousel: CarouselPreview,
   table: TablePreview,
   "virtualized-table": VirtualizedTablePreview,
   pills: PillsPreview,
@@ -115,8 +137,22 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   "inline-citation": InlineCitationPreview,
   progress: ProgressPreview,
   image: ImagePreview,
-  "initials-avatar": InitialsAvatarPreview,
   icons: IconsPreview,
   reactive: ReactivePreview,
   utils: UtilsPreview,
+  wasm: WasmRunnerPreview,
+  "wasm-primes": WasmPrimePreview,
+  "wasm-hasher": WasmHasherPreview,
+  "wasm-memory": WasmMemoryPreview,
+  "wasm-bridge": WasmBridgePreview,
+  "ai-message": AIMessagePreview,
+  "ai-thinking": AIThinkingPreview,
+  "ai-tool-call": AIToolCallPreview,
+  "ai-model-selector": AIModelSelectorPreview,
+  "ai-suggestions": AISuggestionsPreview,
+  "ai-sources": AISourcesPreview,
+  "ai-plan": AIPlanPreview,
+  "ai-confirmation": AIConfirmationPreview,
+  "ai-context": AIContextPreview,
+  "ai-artifact": AIArtifactPreview,
 };

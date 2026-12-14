@@ -1,5 +1,5 @@
 import { createEffect, createSignal, omit, onSettled, ParentComponent, Show } from "solid-js";
-import { Dynamic, Portal } from "@solidjs/web";
+import { Dynamic, isServer, Portal } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { PolymorphicComponent } from "../../../types";
 import {
@@ -9,7 +9,7 @@ import {
   PrimitiveSpanProps,
 } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
-import { attachMotionPress } from "../../../utils/motion";
+import { animateMotionBackdrop, animateMotionModal, attachMotionPress } from "../../../utils/motion";
 import Container from "../container";
 import { ModalContext, useModal } from "./context";
 
@@ -102,37 +102,38 @@ type ModalBodyProps = PolymorphicComponent<ModalBodyBaseProps, "div">;
 const ModalBody = (props: ModalBodyProps) => {
   const rest = omit(props, "as", "children", "ref", "style", "class", "placement");
   const ctx = useModal();
-  const [visible, setVisible] = createSignal(false);
   const [mounted, setMounted] = createSignal(false);
+  const [backdropEl, setBackdropEl] = createSignal<HTMLElement | undefined>();
+  const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
 
   const isTopPlacement = () => (props.placement ?? "center") === "top";
 
-  const dialogLayoutClass = () =>
-    isTopPlacement()
-      ? {
-          base: "border-none p-0 m-0 bg-transparent fixed left-1/2 top-10 max-h-[calc(100vh-3rem)] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain",
-          open: "opacity-100 -translate-x-1/2 translate-y-0 scale-100",
-          closed: "opacity-0 -translate-x-1/2 -translate-y-3 scale-95",
-        }
-      : {
-          base: "border-none p-0 m-0 bg-transparent fixed left-1/2 top-1/2 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain",
-          open: "opacity-100 -translate-x-1/2 -translate-y-1/2 scale-100",
-          closed: "opacity-0 -translate-x-1/2 -translate-y-[48%] scale-95",
-        };
-
-  // Closing waits for the 250 ms fade-out before unmounting. Reopening inside that window
-  // cancels the pending unmount so the modal stays mounted while open.
   createEffect(
     () => ctx.isOpen(),
     (open) => {
       if (open) {
         setMounted(true);
-        const frame = requestAnimationFrame(() => setVisible(true));
-        return () => cancelAnimationFrame(frame);
+        return;
       }
-      setVisible(false);
-      const unmountTimer = setTimeout(() => setMounted(false), 250);
+      const unmountTimer = setTimeout(() => {
+        setMounted(false);
+        setBackdropEl(undefined);
+        setPanelEl(undefined);
+      }, 180);
       return () => clearTimeout(unmountTimer);
+    }
+  );
+
+  createEffect(
+    () => [mounted(), ctx.isOpen(), backdropEl(), panelEl()] as const,
+    ([isMounted, opened, backdrop, panel]) => {
+      if (!isMounted || !panel || isServer) return;
+      const backdropAnim = backdrop ? animateMotionBackdrop(backdrop, opened) : undefined;
+      const panelAnim = animateMotionModal(panel, opened);
+      return () => {
+        backdropAnim?.stop();
+        panelAnim.stop();
+      };
     }
   );
 
@@ -140,33 +141,38 @@ const ModalBody = (props: ModalBodyProps) => {
     <Show when={mounted()}>
       <Portal>
         <div
+          ref={(el) => setBackdropEl(el)}
           data-animated
-          class={_CN(
-            "fixed inset-0 z-50 bg-black/55 backdrop-blur-[3px] transition-opacity duration-[250ms] ease-[var(--ease-out)]",
-            visible() ? "opacity-100" : "opacity-0"
-          )}
+          class="fixed inset-0 z-50 bg-black/55 will-change-[opacity]"
+          style={{ opacity: 0 }}
           aria-hidden="true"
           onClick={() => ctx.close()}
         />
-        <Dynamic
-          component={props?.as || "div"}
-          data-animated
-          data-visible={visible() ? "true" : "false"}
+        <div
           class={_CN(
-            dialogLayoutClass().base,
-            "z-50 origin-center transition-[opacity,transform] duration-[250ms] ease-[var(--ease-out)]",
-            visible() ? dialogLayoutClass().open : dialogLayoutClass().closed,
-            "rounded-sm bg-bg-surface text-text-primary p-2",
-            props?.style,
-            props?.class
+            "pointer-events-none fixed inset-0 z-50 flex justify-center p-4",
+            isTopPlacement() ? "items-start pt-10" : "items-center"
           )}
-          ref={(node: HTMLElement) => {
-            props?.ref?.(node);
-            ctx.setContent(node);
-          }}
-          {...rest}>
-          {props?.children}
-        </Dynamic>
+        >
+          <Dynamic
+            component={props?.as || "div"}
+            data-animated
+            data-visible={ctx.isOpen() ? "true" : "false"}
+            class={_CN(
+              "pointer-events-auto max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-sm bg-bg-surface text-text-primary p-2 will-change-[transform,opacity]",
+              props?.style,
+              props?.class
+            )}
+            style={{ opacity: 0 }}
+            ref={(node: HTMLElement) => {
+              setPanelEl(node);
+              props?.ref?.(node);
+              ctx.setContent(node);
+            }}
+            {...rest}>
+            {props?.children}
+          </Dynamic>
+        </div>
       </Portal>
     </Show>
   );

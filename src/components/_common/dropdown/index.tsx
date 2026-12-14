@@ -1,10 +1,10 @@
 import { createEffect, createSignal, omit, onSettled, ParentComponent, Show } from "solid-js";
-import { Dynamic, Portal } from "@solidjs/web";
+import { Dynamic, isServer, Portal } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { PolymorphicComponent } from "../../../types";
 import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
-import { attachMotionPress } from "../../../utils/motion";
+import { animateMotionPopover, attachMotionPress } from "../../../utils/motion";
 import { createOutsideClick } from "../../../reactive/createOutsideClick";
 import { createFloatingPopper, Placement } from "../../../reactive/createFloatingPopper";
 import { DropdownContext, useDropdown } from "./context";
@@ -113,23 +113,31 @@ const DropdownContent = (props: DropdownContentProps) => {
   const rest = omit(props, "children", "style", "class", "ref", "as", "alignEnd", "placement");
   const ctx = useDropdown();
 
-  const [visible, setVisible] = createSignal(false);
   const [mounted, setMounted] = createSignal(false);
+  const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
 
   createEffect(
     () => ctx.isOpen(),
     (open) => {
       if (open) {
         setMounted(true);
-        const frame = requestAnimationFrame(() => setVisible(true));
-        return () => cancelAnimationFrame(frame);
+        return;
       }
-      setVisible(false);
       const timer = setTimeout(() => {
         setMounted(false);
+        setPanelEl(undefined);
         ctx.setContent(undefined);
-      }, 180);
+      }, 140);
       return () => clearTimeout(timer);
+    }
+  );
+
+  createEffect(
+    () => [mounted(), ctx.isOpen(), panelEl()] as const,
+    ([isMounted, opened, panel]) => {
+      if (!isMounted || !panel || isServer) return;
+      const anim = animateMotionPopover(panel, opened);
+      return () => anim.stop();
     }
   );
 
@@ -150,13 +158,15 @@ const DropdownContent = (props: DropdownContentProps) => {
           role="menu"
           data-animated
           class={_CN(
-            "rounded-md border border-border bg-bg-surface text-text-primary p-1.5 transition-[opacity,transform] duration-[180ms] ease-[var(--ease-out)]",
+            "rounded-md border border-border bg-bg-surface text-text-primary p-1.5 will-change-[transform,opacity]",
             props.alignEnd ? "origin-top-right" : "origin-top-left",
-            visible() ? "opacity-100 translate-y-0 scale-100" : "opacity-0 -translate-y-1 scale-[0.95] pointer-events-none",
+            ctx.isOpen() ? "pointer-events-auto" : "pointer-events-none",
             props?.style,
             props?.class
           )}
+          style={{ opacity: 0 }}
           ref={(node: HTMLElement) => {
+            setPanelEl(node);
             props?.ref?.(node);
             ctx.setContent(node);
           }}

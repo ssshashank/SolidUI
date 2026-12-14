@@ -129,3 +129,11 @@ export function DeployDrawer() {
   );
 }
 ```
+
+## Adding a New Component to solidUI
+
+1. Create `src/components/_common/<name>/index.tsx` (plus `context.ts` if compound) following Solid 2.0 rules (`omit()`, two-arg `createEffect`, `onSettled`).
+2. Add `<name>/index.test.tsx` verifying behavior and zero Solid diagnostics.
+3. Register metadata, `usageCode`, and props in `src/inspector/catalog.ts`.
+4. Add an interactive preview in `src/inspector/previews/` and wire it in `src/inspector/previews/index.tsx`.
+5. Run `oxlint`, `tsc --noEmit`, and `bun run build:ssg` to verify the new `/components/<slug>` route prerenders cleanly.

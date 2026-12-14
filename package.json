@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:ssg": "vite build && bun scripts/prerender.mjs",
     "serve": "vite preview",
     "test": "vitest",
-    "lint": "oxlint src"
+    "lint": "oxlint src",
+    "mcp": "bun mcp/server.mjs",
+    "mcp:node": "node mcp/server.mjs"
   },
   "license": "MIT",
   "devDependencies": {

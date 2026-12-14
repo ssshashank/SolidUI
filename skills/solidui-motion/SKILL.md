@@ -58,3 +58,26 @@ Use `createEffect(() => [mounted(), ctx.isOpen(), ...] as const, ...)` with `ani
 ## Testing Motion in Vitest
 
 Keep `onSettled` callbacks lightweight (`attachMotionPress` only attaches listeners without heavy synchronous layout reads) so `@solidjs/diagnostics` stays well under its `8ms` `HOT_SCOPE_TIME` budget.
+
+## View Transition API & Page Transitions (`/motion`)
+
+solidUI supports native `document.startViewTransition()` paired with Solid 2.0 `flush()` so the browser captures the updated DOM snapshot synchronously:
+
+```tsx
+import { flush } from "solid-js";
+
+function navigateWithTransition(applyUpdate: () => void) {
+  const run = () => {
+    applyUpdate();
+    flush();
+  };
+  if ("startViewTransition" in document) {
+    document.startViewTransition(run);
+  } else {
+    run();
+  }
+}
+```
+
+- Use `style={{ "view-transition-name": "vt-page" }}` for page-level cross-fade/slide transitions (`src/App.css` defines `::view-transition-old(vt-page)` and `::view-transition-new(vt-page)` with `prefers-reduced-motion` guards).
+- Use unique `view-transition-name` values (`vt-card-${id}`) for shared-element morphing between grid cards and detail panels.

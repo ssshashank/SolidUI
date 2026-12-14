@@ -3,7 +3,7 @@ import { Dynamic, isServer, type JSX, Portal } from "@solidjs/web";
 import { As, PolymorphicComponent } from "../../../types";
 import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
-import { attachMotionPress } from "../../../utils/motion";
+import { animateMotionBackdrop, animateMotionSheet, attachMotionPress } from "../../../utils/motion";
 import Container from "../container";
 import { BottomSheetContext, useBottomSheet } from "./context";
 
@@ -96,23 +96,37 @@ type BottomSheetBodyProps = PolymorphicComponent<BottomSheetBodyBaseProps, "div"
 const BottomSheetBody = (props: BottomSheetBodyProps) => {
   const rest = omit(props, "as", "children", "ref", "style", "class");
   const ctx = useBottomSheet();
-  const [visible, setVisible] = createSignal(false);
   const [mounted, setMounted] = createSignal(false);
+  const [backdropEl, setBackdropEl] = createSignal<HTMLElement | undefined>();
+  const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
 
   createEffect(
     () => ctx.isOpen(),
     (open) => {
       if (open) {
         setMounted(true);
-        const frame = requestAnimationFrame(() => setVisible(true));
-        return () => cancelAnimationFrame(frame);
+        return;
       }
-      setVisible(false);
       const timer = setTimeout(() => {
         setMounted(false);
+        setBackdropEl(undefined);
+        setPanelEl(undefined);
         ctx.setContent(undefined);
-      }, 240);
+      }, 200);
       return () => clearTimeout(timer);
+    }
+  );
+
+  createEffect(
+    () => [mounted(), ctx.isOpen(), backdropEl(), panelEl()] as const,
+    ([isMounted, opened, backdrop, panel]) => {
+      if (!isMounted || !panel || isServer) return;
+      const backdropAnim = backdrop ? animateMotionBackdrop(backdrop, opened) : undefined;
+      const panelAnim = animateMotionSheet(panel, opened, 28);
+      return () => {
+        backdropAnim?.stop();
+        panelAnim.stop();
+      };
     }
   );
 
@@ -120,11 +134,13 @@ const BottomSheetBody = (props: BottomSheetBodyProps) => {
     <Show when={mounted() && !isServer && typeof document !== "undefined"}>
       <Portal mount={document.body}>
         <div
+          ref={(el) => setBackdropEl(el)}
           data-animated
           class={_CN(
-            "fixed inset-0 z-[105] bg-black/55 backdrop-blur-[2px] transition-opacity duration-[220ms] ease-[var(--ease-out)]",
-            visible() ? "opacity-100" : "opacity-0 pointer-events-none"
+            "fixed inset-0 z-[105] bg-black/55 will-change-[opacity]",
+            ctx.isOpen() ? "pointer-events-auto" : "pointer-events-none"
           )}
+          style={{ opacity: 0 }}
           onClick={() => ctx.close()}
         />
         <div class="pointer-events-none fixed inset-x-0 bottom-0 z-[106] flex justify-center p-2 sm:p-4">
@@ -134,15 +150,16 @@ const BottomSheetBody = (props: BottomSheetBodyProps) => {
             aria-modal="true"
             data-animated
             ref={(node: HTMLElement) => {
+              setPanelEl(node);
               ctx.setContent(node);
               props.ref?.(node);
             }}
             class={_CN(
-              "pointer-events-auto w-full max-w-lg rounded-xl border border-border-strong bg-bg-surface p-5 text-text-primary transition-[opacity,transform] duration-[240ms] ease-[var(--ease-drawer)]",
-              visible() ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8",
+              "pointer-events-auto w-full max-w-lg rounded-xl border border-border-strong bg-bg-surface p-5 text-text-primary will-change-[transform,opacity]",
               props.style,
               props.class
             )}
+            style={{ opacity: 0 }}
             {...rest}
           >
             <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-border-strong" aria-hidden="true" />

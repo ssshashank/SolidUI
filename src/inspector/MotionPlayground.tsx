@@ -1,5 +1,5 @@
 import { animate } from "motion";
-import { createMemo, createSignal, For, onSettled } from "solid-js";
+import { createMemo, createSignal, flush, For, onSettled, Show } from "solid-js";
 import { Title } from "@solidjs/meta";
 import { motionEnter, motionPop, motionPress } from "../utils/motion";
 import { CodeBlock } from "./CodeBlock";
@@ -334,6 +334,249 @@ animate(card, { scale: ${pressScale()}, y: 1 }, { type: "spring", stiffness: 420
   );
 });`
   );
+
+  // 8. 3D Tilt & Flip Card
+  const [flipped, setFlipped] = createSignal(false);
+  let tiltCardRef: HTMLDivElement | undefined;
+  const handleTiltMove = (e: PointerEvent) => {
+    if (!tiltCardRef || flipped()) return;
+    const rect = tiltCardRef.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    animate(
+      tiltCardRef,
+      { rotateX: -py * 18, rotateY: px * 18 },
+      { duration: 0.12, ease: [0.23, 1, 0.32, 1] }
+    );
+  };
+  const resetTilt = () => {
+    if (!tiltCardRef || flipped()) return;
+    animate(
+      tiltCardRef,
+      { rotateX: 0, rotateY: 0 },
+      { type: "spring", stiffness: 280, damping: 20 }
+    );
+  };
+  const toggleFlip = () => {
+    const next = !flipped();
+    setFlipped(next);
+    if (!tiltCardRef) return;
+    animate(
+      tiltCardRef,
+      { rotateX: 0, rotateY: next ? 180 : 0 },
+      { type: "spring", stiffness: 240, damping: 22 }
+    );
+  };
+
+  // 9. SVG Path Draw & Sonar Pulse
+  const [drawDuration, setDrawDuration] = createSignal(1.1);
+  let svgPathRef: SVGPathElement | undefined;
+  let sonarRingRef: HTMLDivElement | undefined;
+  const replaySvgDraw = () => {
+    if (svgPathRef) {
+      animate(
+        svgPathRef,
+        { strokeDashoffset: [240, 0] },
+        { duration: drawDuration(), ease: [0.23, 1, 0.32, 1] }
+      );
+    }
+    if (sonarRingRef) {
+      animate(
+        sonarRingRef,
+        { scale: [0.8, 2], opacity: [0.75, 0] },
+        { duration: 1.1, ease: [0.23, 1, 0.32, 1] }
+      );
+    }
+  };
+  onSettled(() => {
+    replaySvgDraw();
+  });
+
+  // 10. Scroll-Linked Progress
+  const [scrollPct, setScrollPct] = createSignal(0);
+  let scrollBarRef: HTMLDivElement | undefined;
+  const handleScrollBox = (e: Event) => {
+    const el = e.currentTarget as HTMLDivElement;
+    const max = el.scrollHeight - el.clientHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
+    setScrollPct(Math.round(ratio * 100));
+    if (scrollBarRef) {
+      animate(scrollBarRef, { scaleX: ratio }, { duration: 0.06 });
+    }
+  };
+
+  // 11. Magnetic Button Pull
+  let magnetRef: HTMLButtonElement | undefined;
+  const handleMagnetMove = (e: PointerEvent) => {
+    if (!magnetRef) return;
+    const rect = magnetRef.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.35;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.35;
+    animate(magnetRef, { x: dx, y: dy }, { duration: 0.12, ease: [0.23, 1, 0.32, 1] });
+  };
+  const resetMagnet = () => {
+    if (!magnetRef) return;
+    animate(magnetRef, { x: 0, y: 0 }, { type: "spring", stiffness: 320, damping: 18 });
+  };
+
+  // 12. Animated Number Counter
+  const [counterVal, setCounterVal] = createSignal(1250);
+  const [targetVal, setTargetVal] = createSignal(1250);
+  let counterAnim: ReturnType<typeof animate> | undefined;
+  let counterBarRef: HTMLDivElement | undefined;
+  const animateCounterTo = (next: number) => {
+    const from = counterVal();
+    setTargetVal(next);
+    counterAnim?.stop();
+    counterAnim = animate(from, next, {
+      duration: 0.65,
+      ease: [0.23, 1, 0.32, 1],
+      onUpdate: (latest) => setCounterVal(Math.round(latest)),
+    });
+    if (counterBarRef) {
+      animate(
+        counterBarRef,
+        { scaleX: Math.min(1, next / 9999) },
+        { duration: 0.65, ease: [0.23, 1, 0.32, 1] }
+      );
+    }
+  };
+
+  // 13. Attention Shake & Success Pop
+  let feedbackBoxRef: HTMLDivElement | undefined;
+  const [feedbackState, setFeedbackState] = createSignal<"idle" | "error" | "success">("idle");
+  const triggerErrorShake = () => {
+    setFeedbackState("error");
+    if (!feedbackBoxRef) return;
+    animate(
+      feedbackBoxRef,
+      { x: [0, -8, 8, -6, 6, -3, 3, 0] },
+      { duration: 0.42, ease: "easeInOut" }
+    );
+  };
+  const triggerSuccessPop = () => {
+    setFeedbackState("success");
+    if (!feedbackBoxRef) return;
+    animate(
+      feedbackBoxRef,
+      { scale: [1, 1.07, 0.97, 1] },
+      { type: "spring", duration: 0.38, bounce: 0.3 }
+    );
+  };
+
+  // 14. Typewriter Text Reveal
+  const TYPEWRITER_FULL = "Fine-grained Solid 2.0 signals + Motion spring physics at 120fps.";
+  const [typedLen, setTypedLen] = createSignal(TYPEWRITER_FULL.length);
+  let typewriterAnim: ReturnType<typeof animate> | undefined;
+  const replayTypewriter = () => {
+    typewriterAnim?.stop();
+    setTypedLen(0);
+    typewriterAnim = animate(0, TYPEWRITER_FULL.length, {
+      duration: 1.4,
+      ease: "linear",
+      onUpdate: (latest) => setTypedLen(Math.floor(latest)),
+    });
+  };
+
+  // 15. Height Expand & Collapse
+  const [panelOpen, setPanelOpen] = createSignal(true);
+  let expandPanelRef: HTMLDivElement | undefined;
+  let expandChevronRef: SVGSVGElement | undefined;
+  let expandAnim: ReturnType<typeof animate> | undefined;
+  const toggleExpandPanel = () => {
+    const next = !panelOpen();
+    setPanelOpen(next);
+    if (expandChevronRef) {
+      animate(
+        expandChevronRef,
+        { rotate: next ? 180 : 0 },
+        { type: "spring", duration: 0.28, bounce: 0.2 }
+      );
+    }
+    if (!expandPanelRef) return;
+    expandAnim?.stop();
+    if (next) {
+      const targetH = expandPanelRef.scrollHeight || 88;
+      expandAnim = animate(
+        expandPanelRef,
+        { height: ["0px", `${targetH}px`], opacity: [0, 1] },
+        { duration: 0.24, ease: [0.23, 1, 0.32, 1] }
+      );
+    } else {
+      const curH = expandPanelRef.getBoundingClientRect().height || expandPanelRef.scrollHeight;
+      expandPanelRef.style.height = `${curH}px`;
+      expandAnim = animate(
+        expandPanelRef,
+        { height: "0px", opacity: 0 },
+        { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
+      );
+    }
+  };
+
+  // 16. View Transition API (Shared-Element Morph)
+  const VT_ITEMS = [
+    { id: "signals", title: "Fine-Grained Signals", tag: "Core", metric: "0.4ms", summary: "Direct DOM bindings without virtual DOM diffing overhead." },
+    { id: "wasm", title: "Wasm Edge Kernels", tag: "Compute", metric: "120fps", summary: "Run Rust/C++ WebAssembly workloads with reactive bindings." },
+    { id: "ssg", title: "Static Markdown SSG", tag: "Content", metric: "97 routes", summary: "Prerendered HTML pages with instant client hydration." },
+  ] as const;
+  const [selectedVtId, setSelectedVtId] = createSignal<string | null>(null);
+  const supportsViewTransition = () => typeof document !== "undefined" && "startViewTransition" in document;
+
+  const toggleVtCard = (id: string | null) => {
+    const update = () => {
+      setSelectedVtId(id);
+      flush();
+    };
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    if (typeof doc.startViewTransition === "function") {
+      doc.startViewTransition(update);
+    } else {
+      update();
+    }
+  };
+
+  // 17. Page Transition (View Transition API vs Motion Slide)
+  const DEMO_PAGES = [
+    { id: "overview", title: "Overview", badge: "Route /", body: "Welcome to the solidUI workspace. Switch tabs above to preview native View Transitions or Motion directional slides." },
+    { id: "analytics", title: "Analytics", badge: "Route /graphs", body: "Live SVG telemetry, radial gauges, and 60fps interaction metrics rendered with zero external chart dependencies." },
+    { id: "settings", title: "Settings", badge: "Route /mcp", body: "Configure theme presets, MCP server transports, and reduced-motion preferences across your app." },
+  ] as const;
+  const [activePageIdx, setActivePageIdx] = createSignal(0);
+  const [pageMode, setPageMode] = createSignal<"view-transition" | "motion">("view-transition");
+  let pageStageRef: HTMLDivElement | undefined;
+
+  const switchDemoPage = (nextIdx: number) => {
+    if (nextIdx === activePageIdx()) return;
+    const dir = nextIdx > activePageIdx() ? 1 : -1;
+
+    if (pageMode() === "view-transition") {
+      const doc = document as Document & {
+        startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+      };
+      const update = () => {
+        setActivePageIdx(nextIdx);
+        flush();
+      };
+      if (typeof doc.startViewTransition === "function") {
+        doc.startViewTransition(update);
+      } else {
+        update();
+      }
+      return;
+    }
+
+    setActivePageIdx(nextIdx);
+    flush();
+    if (pageStageRef) {
+      animate(
+        pageStageRef,
+        { opacity: [0, 1], x: [dir * 20, 0] },
+        { duration: 0.24, ease: [0.23, 1, 0.32, 1] }
+      );
+    }
+  };
 
   return (
     <>
@@ -837,6 +1080,658 @@ animate(card, { scale: ${pressScale()}, y: 1 }, { type: "spring", stiffness: 420
                 <span class="font-mono text-[11px] text-text-tertiary">
                   Active tab: {PILL_TABS[activePill()]}
                 </span>
+              </div>
+            </div>
+          </section>
+
+          {/* 8. 3D Perspective Tilt & Card Flip */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-primary-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-600 dark:text-primary-300">
+                    3D Transform
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">8. 3D Perspective Tilt &amp; Flip</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Pointer-tracked rotateX/rotateY tilt with spring settle and 180° card flip.
+                </p>
+              </div>
+              <button
+                type="button"
+                ref={motionPress()}
+                onClick={toggleFlip}
+                class="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-500 cursor-pointer"
+              >
+                {flipped() ? "Flip to Front" : "Flip Card 180°"}
+              </button>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="3D Tilt & Flip"
+                language="ts"
+                showLineNumbers={false}
+                code={`animate(cardEl, { rotateX: -py * 18, rotateY: px * 18 }, { duration: 0.12 });\n// On pointer leave:\nanimate(cardEl, { rotateX: 0, rotateY: 0 }, { type: "spring", stiffness: 280, damping: 20 });`}
+              />
+              <div
+                class="flex min-h-[180px] items-center justify-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6"
+                style={{ perspective: "650px" }}
+              >
+                <div
+                  ref={tiltCardRef}
+                  onPointerMove={handleTiltMove}
+                  onPointerLeave={resetTilt}
+                  style={{ "transform-style": "preserve-3d" }}
+                  class="flex h-32 w-56 cursor-pointer flex-col items-center justify-center rounded-xl border border-primary-subtle-border bg-gradient-to-br from-primary-500/20 via-bg-surface to-bg-surface-2 p-4 text-center shadow-lg"
+                >
+                  <span class="font-mono text-xs font-semibold text-primary-500">
+                    {flipped() ? "BACK FACE (180°)" : "HOVER TO TILT"}
+                  </span>
+                  <span class="mt-1 text-[11px] text-text-secondary">
+                    {flipped() ? "Spring-rotated in 3D space" : "Move pointer across card"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 9. SVG Path Draw & Sonar Pulse */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-success-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-success-subtle-text">
+                    SVG Stroke
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">9. SVG Path Draw &amp; Sonar Pulse</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Animate vector stroke-dashoffset drawing paired with concentric pulse rings.
+                </p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-40">
+                  <SliderControl label="Draw Duration" value={drawDuration()} min={0.3} max={2.4} step={0.1} unit="s" onChange={setDrawDuration} />
+                </div>
+                <button
+                  type="button"
+                  ref={motionPress()}
+                  onClick={replaySvgDraw}
+                  class="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-500 cursor-pointer"
+                >
+                  Replay Draw
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="SVG Path Draw"
+                language="ts"
+                showLineNumbers={false}
+                code={`animate(pathEl, { strokeDashoffset: [240, 0] }, { duration: ${drawDuration()}, ease: [0.23, 1, 0.32, 1] });\nanimate(ringEl, { scale: [0.8, 2], opacity: [0.75, 0] }, { duration: 1.1 });`}
+              />
+              <div class="relative flex min-h-[160px] items-center justify-center gap-10 rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6">
+                <svg width="140" height="64" viewBox="0 0 140 64" fill="none" aria-hidden="true">
+                  <path
+                    ref={svgPathRef}
+                    d="M8 46 C 28 10, 48 10, 68 38 S 108 56, 132 16"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-dasharray="240"
+                    stroke-dashoffset="240"
+                    class="text-primary-500"
+                  />
+                </svg>
+                <div class="relative flex h-12 w-12 items-center justify-center">
+                  <div
+                    ref={sonarRingRef}
+                    class="absolute inset-0 rounded-full border-2 border-success-500"
+                    style={{ opacity: 0 }}
+                  />
+                  <div class="h-4 w-4 rounded-full bg-success-500" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 10. Scroll-Linked Progress */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-info-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-info-subtle-text">
+                    Scroll Progress
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">10. Scroll-Linked Progress Bar</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Scroll inside the container to drive a GPU-composited scaleX progress indicator.
+                </p>
+              </div>
+              <span class="rounded-full border border-border bg-bg-surface-2 px-2.5 py-0.5 font-mono text-xs font-semibold text-text-primary">
+                {scrollPct()}%
+              </span>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Scroll Progress"
+                language="ts"
+                showLineNumbers={false}
+                code={`const ratio = el.scrollTop / (el.scrollHeight - el.clientHeight);\nanimate(barEl, { scaleX: ratio }, { duration: 0.06 });`}
+              />
+              <div class="overflow-hidden rounded-lg border border-border-subtle bg-bg-surface-2/40">
+                <div class="h-1.5 w-full bg-bg-surface">
+                  <div
+                    ref={scrollBarRef}
+                    class="h-full w-full origin-left bg-primary-500"
+                    style={{ transform: "scaleX(0)" }}
+                  />
+                </div>
+                <div
+                  onScroll={handleScrollBox}
+                  class="h-40 space-y-2.5 overflow-y-auto p-4 text-xs text-text-secondary"
+                >
+                  <For each={[1, 2, 3, 4, 5, 6, 7, 8]}>
+                    {(row) => (
+                      <div class="rounded-md border border-border-subtle bg-bg-surface px-3 py-2">
+                        Scrollable item #{row} — scroll down to watch the top bar animate via <code class="font-mono text-text-primary">scaleX</code>.
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 11. Magnetic Button Pull */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-primary-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-600 dark:text-primary-300">
+                    Pointer Magnet
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">11. Magnetic Button Pull</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Button tracks the pointer with damped offset and springs back on leave.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Magnetic Pull"
+                language="ts"
+                showLineNumbers={false}
+                code={`const dx = (e.clientX - centerX) * 0.35;\nconst dy = (e.clientY - centerY) * 0.35;\nanimate(btn, { x: dx, y: dy }, { duration: 0.12 });\n// On leave: animate(btn, { x: 0, y: 0 }, { type: "spring", stiffness: 320, damping: 18 });`}
+              />
+              <div class="flex min-h-[160px] items-center justify-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6">
+                <button
+                  type="button"
+                  ref={magnetRef}
+                  onPointerMove={handleMagnetMove}
+                  onPointerLeave={resetMagnet}
+                  class="rounded-xl border border-primary-subtle-border bg-primary-600 px-6 py-3 text-xs font-semibold text-white shadow-lg cursor-pointer"
+                >
+                  Hover &amp; Move Around Me
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* 12. Animated Number Counter */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-info-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-info-subtle-text">
+                    Value Tween
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">12. Animated Number Counter</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Smoothly interpolate numeric readouts and progress bars using Motion value tweens.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <For each={[0, 1250, 4800, 9999]}>
+                  {(preset) => (
+                    <button
+                      type="button"
+                      ref={motionPress()}
+                      onClick={() => animateCounterTo(preset)}
+                      class={[
+                        "rounded-md border px-2.5 py-1 font-mono text-xs cursor-pointer",
+                        targetVal() === preset
+                          ? "border-primary-subtle-border bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+                          : "border-border bg-bg-surface-2 text-text-secondary hover:text-text-primary",
+                      ]}
+                    >
+                      {preset.toLocaleString()}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Value Interpolation"
+                language="ts"
+                showLineNumbers={false}
+                code={`animate(from, ${targetVal()}, {\n  duration: 0.65,\n  ease: [0.23, 1, 0.32, 1],\n  onUpdate: (v) => setCount(Math.round(v)),\n});`}
+              />
+              <div class="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6">
+                <div class="font-mono text-3xl font-bold tabular-nums text-text-primary">
+                  {counterVal().toLocaleString()}
+                </div>
+                <div class="h-2 w-full max-w-xs overflow-hidden rounded-full bg-bg-surface">
+                  <div
+                    ref={counterBarRef}
+                    class="h-full w-full origin-left bg-primary-500"
+                    style={{ transform: `scaleX(${1250 / 9999})` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 13. Attention Shake & Success Pop */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-warning-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-warning-subtle-text">
+                    Feedback
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">13. Error Shake &amp; Success Pop</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Micro-feedback keyframes for validation errors and confirmation states.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  ref={motionPress()}
+                  onClick={triggerErrorShake}
+                  class="rounded-md border border-danger-subtle-border bg-danger-subtle-bg px-3 py-1.5 text-xs font-medium text-danger-subtle-text cursor-pointer"
+                >
+                  Trigger Error Shake
+                </button>
+                <button
+                  type="button"
+                  ref={motionPress()}
+                  onClick={triggerSuccessPop}
+                  class="rounded-md border border-success-subtle-border bg-success-subtle-bg px-3 py-1.5 text-xs font-medium text-success-subtle-text cursor-pointer"
+                >
+                  Trigger Success Pop
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Feedback Micro-Animations"
+                language="ts"
+                showLineNumbers={false}
+                code={`// Error Shake\nanimate(el, { x: [0, -8, 8, -6, 6, -3, 3, 0] }, { duration: 0.42 });\n// Success Pop\nanimate(el, { scale: [1, 1.07, 0.97, 1] }, { type: "spring", duration: 0.38, bounce: 0.3 });`}
+              />
+              <div class="flex min-h-[160px] items-center justify-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6">
+                <div
+                  ref={feedbackBoxRef}
+                  class={[
+                    "rounded-xl border px-5 py-3 text-xs font-medium transition-colors",
+                    feedbackState() === "error"
+                      ? "border-danger-subtle-border bg-danger-subtle-bg text-danger-subtle-text"
+                      : feedbackState() === "success"
+                        ? "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text"
+                        : "border-border bg-bg-surface text-text-secondary",
+                  ]}
+                >
+                  {feedbackState() === "error"
+                    ? "Validation failed — try again"
+                    : feedbackState() === "success"
+                      ? "Saved successfully!"
+                      : "Click a feedback trigger above"}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 14. Typewriter Text Reveal */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-info-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-info-subtle-text">
+                    Streaming Text
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">14. Typewriter Text Reveal</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Character-by-character text reveal driven by Motion value interpolation.
+                </p>
+              </div>
+              <button
+                type="button"
+                ref={motionPress()}
+                onClick={replayTypewriter}
+                class="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-500 cursor-pointer"
+              >
+                Replay Typewriter
+              </button>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Typewriter Reveal"
+                language="ts"
+                showLineNumbers={false}
+                code={`animate(0, text.length, {\n  duration: 1.4,\n  ease: "linear",\n  onUpdate: (v) => setTypedLen(Math.floor(v)),\n});`}
+              />
+              <div class="flex min-h-[160px] items-center justify-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6">
+                <p class="max-w-md font-mono text-sm leading-relaxed text-text-primary">
+                  {TYPEWRITER_FULL.slice(0, typedLen())}
+                  <span class="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary-500 align-middle" />
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* 15. Height Expand & Collapse */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5 sm:p-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-4">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded bg-primary-subtle-bg px-2 py-0.5 font-mono text-[10px] font-semibold text-primary-600 dark:text-primary-300">
+                    Disclosure
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">15. Height Expand &amp; Collapse</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Interruptible container height animation paired with spring chevron rotation.
+                </p>
+              </div>
+              <button
+                type="button"
+                ref={motionPress()}
+                onClick={toggleExpandPanel}
+                class="rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-500 cursor-pointer"
+              >
+                {panelOpen() ? "Collapse Panel" : "Expand Panel"}
+              </button>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Height Expand"
+                language="ts"
+                showLineNumbers={false}
+                code={`animate(el, { height: ["0px", \`\${el.scrollHeight}px\`], opacity: [0, 1] }, { duration: 0.24 });\nanimate(chevronEl, { rotate: open ? 180 : 0 }, { type: "spring", duration: 0.28 });`}
+              />
+              <div class="flex min-h-[160px] items-center justify-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-6">
+                <div class="w-full max-w-sm overflow-hidden rounded-lg border border-border bg-bg-surface">
+                  <button
+                    type="button"
+                    onClick={toggleExpandPanel}
+                    class="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-medium text-text-primary hover:bg-bg-surface-2/60 cursor-pointer"
+                  >
+                    <span>Release Notes · v2.0</span>
+                    <svg
+                      ref={expandChevronRef}
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      style={{ transform: "rotate(180deg)" }}
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  <div ref={expandPanelRef} class="overflow-hidden">
+                    <div class="border-t border-border-subtle px-3.5 py-3 text-xs leading-relaxed text-text-secondary">
+                      Includes fine-grained signals, WebAssembly hooks, AI Elements, and 99 SSG prerendered routes.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 16. View Transition API */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-2 py-0.5 text-[10px] font-medium text-info-subtle-text">
+                    Web API
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">16. View Transition API (Shared Element Morph)</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Uses native <code class="font-mono text-text-primary">document.startViewTransition()</code> + <code class="font-mono text-text-primary">view-transition-name</code> with Solid 2.0 <code class="font-mono text-text-primary">flush()</code>.
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="rounded-full border border-border-subtle bg-bg-surface-2 px-2.5 py-0.5 font-mono text-[10px] text-text-tertiary">
+                  {supportsViewTransition() ? "Native API Active" : "Graceful Fallback"}
+                </span>
+                <Show when={selectedVtId() !== null}>
+                  <button
+                    type="button"
+                    ref={motionPress()}
+                    onClick={() => toggleVtCard(null)}
+                    class="rounded-md border border-border bg-bg-surface-2 px-3 py-1 text-xs font-medium text-text-primary hover:border-border-strong cursor-pointer"
+                  >
+                    Back to Grid
+                  </button>
+                </Show>
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="View Transition API + Solid 2.0"
+                language="tsx"
+                showLineNumbers={false}
+                code={`import { flush } from "solid-js";
+
+function openDetail(id: string | null) {
+  const update = () => {
+    setSelectedId(id);
+    flush(); // Commit DOM synchronously for snapshot
+  };
+  if ("startViewTransition" in document) {
+    document.startViewTransition(update);
+  } else {
+    update();
+  }
+}
+
+<div style={{ "view-transition-name": "vt-hero-card" }}>...</div>`}
+              />
+
+              <div class="flex min-h-[190px] items-center justify-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-5">
+                <Show
+                  when={selectedVtId()}
+                  fallback={
+                    <div class="grid w-full gap-2.5 sm:grid-cols-3">
+                      <For each={VT_ITEMS}>
+                        {(item) => (
+                          <button
+                            type="button"
+                            onClick={() => toggleVtCard(item.id)}
+                            style={{ "view-transition-name": `vt-card-${item.id}` }}
+                            class="flex flex-col items-start gap-2 rounded-lg border border-border bg-bg-surface p-3 text-left hover:border-border-strong cursor-pointer"
+                          >
+                            <span
+                              style={{ "view-transition-name": `vt-tag-${item.id}` }}
+                              class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 text-[10px] font-medium text-primary-600 dark:text-primary-300"
+                            >
+                              {item.tag}
+                            </span>
+                            <span
+                              style={{ "view-transition-name": `vt-title-${item.id}` }}
+                              class="text-xs font-semibold text-text-primary"
+                            >
+                              {item.title}
+                            </span>
+                            <span class="font-mono text-[10px] text-text-tertiary">Click to morph →</span>
+                          </button>
+                        )}
+                      </For>
+                    </div>
+                  }
+                >
+                  {(id) => {
+                    const item = () => VT_ITEMS.find((x) => x.id === id()) ?? VT_ITEMS[0];
+                    return (
+                      <div
+                        style={{ "view-transition-name": `vt-card-${item().id}` }}
+                        class="w-full rounded-lg border border-border-strong bg-bg-surface p-4"
+                      >
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                          <span
+                            style={{ "view-transition-name": `vt-tag-${item().id}` }}
+                            class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 text-[10px] font-medium text-primary-600 dark:text-primary-300"
+                          >
+                            {item().tag}
+                          </span>
+                          <span class="font-mono text-xs font-semibold text-emerald-500">{item().metric}</span>
+                        </div>
+                        <h3
+                          style={{ "view-transition-name": `vt-title-${item().id}` }}
+                          class="text-sm font-semibold text-text-primary"
+                        >
+                          {item().title}
+                        </h3>
+                        <p class="mt-1 text-xs leading-relaxed text-text-secondary">{item().summary}</p>
+                        <button
+                          type="button"
+                          onClick={() => toggleVtCard(null)}
+                          class="mt-3 rounded-md border border-border bg-bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-text-primary hover:border-border-strong cursor-pointer"
+                        >
+                          ← Collapse
+                        </button>
+                      </div>
+                    );
+                  }}
+                </Show>
+              </div>
+            </div>
+          </section>
+
+          {/* 17. Page Transition */}
+          <section class="rounded-xl border border-border bg-bg-surface p-5">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+              <div>
+                <div class="mb-1 flex items-center gap-2">
+                  <span class="rounded-full border border-success-subtle-border bg-success-subtle-bg px-2 py-0.5 text-[10px] font-medium text-success-subtle-text">
+                    Navigation
+                  </span>
+                  <h2 class="text-base font-semibold text-text-primary">17. Page Transition (View Transition &amp; Motion)</h2>
+                </div>
+                <p class="text-xs text-text-secondary">
+                  Compare native <code class="font-mono text-text-primary">::view-transition-old/new(vt-page)</code> against directional Motion slide transitions.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-1 rounded-md border border-border bg-bg-surface-2 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setPageMode("view-transition")}
+                  class={[
+                    "rounded px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors",
+                    pageMode() === "view-transition"
+                      ? "bg-bg-surface text-text-primary shadow-sm"
+                      : "text-text-tertiary hover:text-text-primary",
+                  ]}
+                >
+                  View Transition API
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPageMode("motion")}
+                  class={[
+                    "rounded px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors",
+                    pageMode() === "motion"
+                      ? "bg-bg-surface text-text-primary shadow-sm"
+                      : "text-text-tertiary hover:text-text-primary",
+                  ]}
+                >
+                  Motion Slide
+                </button>
+              </div>
+            </div>
+
+            <div class="grid gap-5 lg:grid-cols-2">
+              <CodeBlock
+                title="Page Transition Pattern"
+                language="css"
+                showLineNumbers={false}
+                code={`/* App.css */
+::view-transition-old(vt-page) {
+  animation: 180ms cubic-bezier(0.23, 1, 0.32, 1) both vt-page-out;
+}
+::view-transition-new(vt-page) {
+  animation: 220ms cubic-bezier(0.23, 1, 0.32, 1) both vt-page-in;
+}
+
+/* TSX */
+<main style={{ "view-transition-name": "vt-page" }}>
+  {props.children}
+</main>`}
+              />
+
+              <div class="flex flex-col justify-between rounded-lg border border-border-subtle bg-bg-surface-2/40 p-5">
+                <div class="mb-4 flex flex-wrap items-center gap-1.5 border-b border-border-subtle pb-3">
+                  <For each={DEMO_PAGES}>
+                    {(pg, i) => (
+                      <button
+                        type="button"
+                        onClick={() => switchDemoPage(i())}
+                        class={[
+                          "rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors",
+                          activePageIdx() === i()
+                            ? "border-primary-subtle-border bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+                            : "border-border bg-bg-surface text-text-secondary hover:text-text-primary",
+                        ]}
+                      >
+                        {pg.title}
+                      </button>
+                    )}
+                  </For>
+                </div>
+
+                <div
+                  ref={pageStageRef}
+                  style={pageMode() === "view-transition" ? { "view-transition-name": "vt-page" } : undefined}
+                  class="rounded-lg border border-border bg-bg-surface p-4"
+                >
+                  <div class="mb-1.5 flex items-center justify-between">
+                    <span class="text-sm font-semibold text-text-primary">
+                      {DEMO_PAGES[activePageIdx()].title}
+                    </span>
+                    <span class="rounded-full border border-border-subtle bg-bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-text-tertiary">
+                      {DEMO_PAGES[activePageIdx()].badge}
+                    </span>
+                  </div>
+                  <p class="text-xs leading-relaxed text-text-secondary">
+                    {DEMO_PAGES[activePageIdx()].body}
+                  </p>
+                </div>
               </div>
             </div>
           </section>

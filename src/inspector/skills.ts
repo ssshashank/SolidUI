@@ -1,8 +1,10 @@
 import componentsSkillRaw from "../../skills/solidui-components/SKILL.md?raw";
 import formischSkillRaw from "../../skills/solidui-formisch/SKILL.md?raw";
 import interfaceSkillRaw from "../../skills/solidui-interface/SKILL.md?raw";
+import mcpSkillRaw from "../../skills/solidui-mcp/SKILL.md?raw";
 import motionSkillRaw from "../../skills/solidui-motion/SKILL.md?raw";
 import performanceSkillRaw from "../../skills/solidui-performance/SKILL.md?raw";
+import pwaSkillRaw from "../../skills/solidui-pwa/SKILL.md?raw";
 import reactivitySkillRaw from "../../skills/solidui-reactivity/SKILL.md?raw";
 import responsiveSkillRaw from "../../skills/solidui-responsive/SKILL.md?raw";
 import speedLabSkillRaw from "../../skills/solidui-speed-lab/SKILL.md?raw";
@@ -10,6 +12,8 @@ import testingSkillRaw from "../../skills/solidui-testing/SKILL.md?raw";
 import themeSkillRaw from "../../skills/solidui-theme/SKILL.md?raw";
 import typographySkillRaw from "../../skills/solidui-typography/SKILL.md?raw";
 import valibotSkillRaw from "../../skills/solidui-valibot/SKILL.md?raw";
+import wasmSkillRaw from "../../skills/solidui-wasm/SKILL.md?raw";
+import realtimeSkillRaw from "../../skills/solidui-realtime/SKILL.md?raw";
 
 export interface SkillEntry {
   slug: string;
@@ -23,11 +27,14 @@ export interface SkillEntry {
     | "State & Hooks"
     | "Typography"
     | "Interface Craft"
+    | "MCP"
     | "Responsiveness"
     | "Performance"
+    | "PWA"
     | "Speed Lab"
     | "Forms"
-    | "Validation";
+    | "Validation"
+    | "WebAssembly";
   description: string;
   filePath: string;
   rawMarkdown: string;
@@ -82,12 +89,16 @@ export const SKILLS_CATALOG: SkillEntry[] = [
   buildEntry("solidui-theme", "Design System", themeSkillRaw),
   buildEntry("solidui-typography", "Typography", typographySkillRaw),
   buildEntry("solidui-interface", "Interface Craft", interfaceSkillRaw),
+  buildEntry("solidui-mcp", "MCP", mcpSkillRaw),
   buildEntry("solidui-responsive", "Responsiveness", responsiveSkillRaw),
   buildEntry("solidui-motion", "Motion", motionSkillRaw),
   buildEntry("solidui-performance", "Performance", performanceSkillRaw),
+  buildEntry("solidui-pwa", "PWA", pwaSkillRaw),
   buildEntry("solidui-speed-lab", "Speed Lab", speedLabSkillRaw),
   buildEntry("solidui-testing", "Quality & Testing", testingSkillRaw),
   buildEntry("solidui-reactivity", "State & Hooks", reactivitySkillRaw),
+  buildEntry("solidui-wasm", "WebAssembly", wasmSkillRaw),
+  buildEntry("solidui-realtime", "State & Hooks", realtimeSkillRaw),
 ];
 
 const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
@@ -99,12 +110,16 @@ const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
     "border-info-subtle-border bg-info-subtle-bg text-info-subtle-text",
   "Interface Craft":
     "border-pending-subtle-border bg-pending-subtle-bg text-pending-subtle-text",
+  MCP:
+    "border-primary-subtle-border bg-primary-subtle-bg text-primary-600 dark:text-primary-300",
   Responsiveness:
     "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text",
   Motion:
     "border-warning-subtle-border bg-warning-subtle-bg text-warning-subtle-text",
   Performance:
     "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text",
+  PWA:
+    "border-primary-subtle-border bg-primary-subtle-bg text-primary-600 dark:text-primary-300",
   "Speed Lab":
     "border-info-subtle-border bg-info-subtle-bg text-info-subtle-text",
   Forms:
@@ -115,6 +130,8 @@ const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
     "border-danger-subtle-border bg-danger-subtle-bg text-danger-subtle-text",
   "State & Hooks":
     "border-info-subtle-border bg-info-subtle-bg text-info-subtle-text",
+  WebAssembly:
+    "border-pending-subtle-border bg-pending-subtle-bg text-pending-subtle-text",
 };
 
 const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
@@ -122,14 +139,17 @@ const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
   "Design System": "bg-secondary-500",
   Typography: "bg-info-500",
   "Interface Craft": "bg-pending-500",
+  MCP: "bg-primary-500",
   Responsiveness: "bg-success-500",
   Motion: "bg-warning-500",
   Performance: "bg-success-500",
+  PWA: "bg-primary-500",
   "Speed Lab": "bg-info-500",
   Forms: "bg-primary-500",
   Validation: "bg-warning-500",
   "Quality & Testing": "bg-danger-500",
   "State & Hooks": "bg-info-500",
+  WebAssembly: "bg-pending-500",
 };
 
 export function getSkillCategoryBadgeClass(category: SkillEntry["category"]): string {

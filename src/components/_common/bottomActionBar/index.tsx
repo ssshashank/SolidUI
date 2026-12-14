@@ -4,7 +4,7 @@ import { JSX } from "@solidjs/web/jsx-runtime";
 import { As, PolymorphicComponent } from "../../../types";
 import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
-import { motionPress } from "../../../utils/motion";
+import { animateMotionSheet, motionPress } from "../../../utils/motion";
 
 export type BottomActionBarProps = {
   /** Controls visibility of the action bar (animates in/out cleanly). Defaults to true. */
@@ -25,20 +25,31 @@ export const BottomActionBar: ParentComponent<BottomActionBarProps> = (props) =>
   const isFloating = () => props.floating ?? true;
 
   const [mounted, setMounted] = createSignal(false);
-  const [visible, setVisible] = createSignal(false);
+  const [barEl, setBarEl] = createSignal<HTMLElement | undefined>();
 
   createEffect(
     () => isOpen(),
     (open) => {
       if (open) {
         setMounted(true);
-        const frame = requestAnimationFrame(() => setVisible(true));
-        return () => cancelAnimationFrame(frame);
+        return;
       }
-      setVisible(false);
-      const timer = setTimeout(() => setMounted(false), 180);
+      const timer = setTimeout(() => {
+        setMounted(false);
+        setBarEl(undefined);
+      }, 180);
       return () => clearTimeout(timer);
     }
+  );
+
+  createEffect(
+    () => [mounted(), isOpen(), barEl()] as const,
+    ([isMounted, opened, bar]) => {
+      if (!isMounted || !bar || isServer) return;
+      const anim = animateMotionSheet(bar, opened, 16);
+      return () => anim.stop();
+    },
+    { defer: false }
   );
 
   createEffect(
@@ -55,21 +66,20 @@ export const BottomActionBar: ParentComponent<BottomActionBarProps> = (props) =>
 
   const barNode = () => (
     <div
+      ref={(el) => setBarEl(el)}
       role="region"
       aria-label="Action bar"
       data-animated
-      data-state={visible() ? "open" : "closed"}
+      data-state={isOpen() ? "open" : "closed"}
       class={_CN(
-        "flex flex-wrap items-center gap-2.5 rounded-lg border border-border-strong bg-bg-surface px-3 py-2 text-xs text-text-primary",
-        "transition-[opacity,transform] duration-[180ms] ease-[var(--ease-out)]",
-        visible()
-          ? "opacity-100 translate-y-0 scale-100"
-          : "opacity-0 translate-y-3 scale-[0.97] pointer-events-none",
+        "flex flex-wrap items-center gap-2.5 rounded-lg border border-border-strong bg-bg-surface px-3 py-2 text-xs text-text-primary will-change-[transform,opacity]",
+        isOpen() ? "pointer-events-auto" : "pointer-events-none",
         isFloating()
           ? "fixed bottom-5 left-1/2 z-[95] -translate-x-1/2 max-w-[calc(100vw-2rem)]"
           : "w-full justify-between",
         props.class
       )}
+      style={{ opacity: 0 }}
     >
       {props.children}
     </div>

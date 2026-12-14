@@ -94,27 +94,28 @@ function TreeBranch(props: TreeBranchProps) {
   const isExpanded = () => isFolder() && props.expandedSet().has(props.node.id);
   const isSelected = () => props.selectedId() === props.node.id;
 
-  const [mounted, setMounted] = createSignal(false);
-  let hasMounted = false;
+  const [closing, setClosing] = createSignal(false);
+  let wasOpen = false;
 
   onSettled(() => {
     if (rowRef) return attachMotionPress(rowRef);
   });
 
-  // Manage mount state so shrink animation completes before unmounting children
+  // Keep branch mounted during shrink animation before unmounting children
   createEffect(
     () => isExpanded(),
     (open) => {
       if (open) {
-        hasMounted = true;
-        setMounted(true);
+        wasOpen = true;
+        setClosing(false);
         return;
       }
-      if (!hasMounted) return;
+      if (!wasOpen) return;
+      setClosing(true);
       const delay = isReducedMotion() ? 80 : 210;
       const timer = setTimeout(() => {
-        hasMounted = false;
-        setMounted(false);
+        wasOpen = false;
+        setClosing(false);
       }, delay);
       return () => clearTimeout(timer);
     }
@@ -123,9 +124,14 @@ function TreeBranch(props: TreeBranchProps) {
   // Drive Motion expand / shrink animation on folder children container
   let prevOpen: boolean | undefined;
   createEffect(
-    () => [mounted(), isExpanded()] as const,
+    () => [isExpanded() || closing(), isExpanded()] as const,
     ([isMounted, open]) => {
-      if (!isMounted || !groupRef || isServer) return;
+      if (!isMounted || !groupRef || isServer) {
+        if (!isMounted && prevOpen === undefined) {
+          prevOpen = open;
+        }
+        return;
+      }
       // Skip initial animation on first mount if already expanded
       if (prevOpen === undefined) {
         prevOpen = open;
@@ -261,7 +267,7 @@ function TreeBranch(props: TreeBranchProps) {
         </Show>
       </button>
 
-      <Show when={isFolder() && mounted() && (props.node.children?.length ?? 0) > 0}>
+      <Show when={isFolder() && (isExpanded() || closing()) && (props.node.children?.length ?? 0) > 0}>
         <div
           ref={groupRef}
           role="group"

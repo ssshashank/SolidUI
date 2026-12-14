@@ -302,3 +302,75 @@ export function attachMotionAccordion(
     stopPress();
   };
 }
+
+/**
+ * GPU-composited backdrop fade via Motion.
+ */
+export function animateMotionBackdrop(el: Element, opened: boolean) {
+  const reduced = isReducedMotion();
+  return animate(
+    el,
+    { opacity: opened ? [0, 1] : [1, 0] },
+    { duration: reduced ? 0.08 : opened ? 0.2 : 0.16, ease: EASE_OUT }
+  );
+}
+
+/**
+ * GPU-composited spring slide-up/down for bottom sheets and floating bottom bars.
+ */
+export function animateMotionSheet(el: Element, opened: boolean, distance = 28) {
+  if (isReducedMotion()) {
+    return animate(el, { opacity: opened ? [0, 1] : [1, 0] }, { duration: 0.1, ease: EASE_OUT });
+  }
+  return opened
+    ? animate(
+        el,
+        { opacity: [0, 1], y: [distance, 0] },
+        { type: "spring", duration: 0.34, bounce: 0.14 }
+      )
+    : animate(
+        el,
+        { opacity: [1, 0], y: [0, distance] },
+        { duration: 0.18, ease: EASE_OUT }
+      );
+}
+
+/**
+ * GPU-composited spring scale/fade for centered modal dialogs.
+ */
+export function animateMotionModal(el: Element, opened: boolean) {
+  if (isReducedMotion()) {
+    return animate(el, { opacity: opened ? [0, 1] : [1, 0] }, { duration: 0.1, ease: EASE_OUT });
+  }
+  return opened
+    ? animate(
+        el,
+        { opacity: [0, 1], scale: [0.96, 1], y: [8, 0] },
+        { type: "spring", duration: 0.28, bounce: 0.14 }
+      )
+    : animate(
+        el,
+        { opacity: [1, 0], scale: [1, 0.96], y: [0, 6] },
+        { duration: 0.16, ease: EASE_OUT }
+      );
+}
+
+/**
+ * Crisp Motion micro-animation for portaled Popover and Dropdown menus.
+ */
+export function animateMotionPopover(el: Element, opened: boolean) {
+  if (isReducedMotion()) {
+    return animate(el, { opacity: opened ? [0, 1] : [1, 0] }, { duration: 0.08, ease: EASE_OUT });
+  }
+  return opened
+    ? animate(
+        el,
+        { opacity: [0, 1], scale: [0.96, 1], y: [-4, 0] },
+        { duration: 0.16, ease: EASE_OUT }
+      )
+    : animate(
+        el,
+        { opacity: [1, 0], scale: [1, 0.96], y: [0, -4] },
+        { duration: 0.12, ease: EASE_OUT }
+      );
+}

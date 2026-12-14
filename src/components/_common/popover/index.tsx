@@ -1,10 +1,10 @@
 import { createSignal, createEffect, omit, onSettled, ParentComponent, Show } from "solid-js";
-import { Dynamic, Portal } from "@solidjs/web";
+import { Dynamic, isServer, Portal } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { As, PolymorphicComponent } from "../../../types";
 import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
-import { attachMotionPress } from "../../../utils/motion";
+import { animateMotionPopover, attachMotionPress } from "../../../utils/motion";
 import { createOutsideClick } from "../../../reactive/createOutsideClick";
 import { createFloatingPopper, Placement } from "../../../reactive/createFloatingPopper";
 import { PopoverContext, usePopover } from "./context";
@@ -95,23 +95,31 @@ const PopoverContent = (props: PopoverContentProps) => {
   const rest = omit(props, "children", "style", "ref", "as", "placement");
   const ctx = usePopover();
 
-  const [visible, setVisible] = createSignal(false);
   const [mounted, setMounted] = createSignal(false);
+  const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
 
   createEffect(
     () => ctx.isOpen(),
     (open) => {
       if (open) {
         setMounted(true);
-        const frame = requestAnimationFrame(() => setVisible(true));
-        return () => cancelAnimationFrame(frame);
+        return;
       }
-      setVisible(false);
       const timer = setTimeout(() => {
         setMounted(false);
+        setPanelEl(undefined);
         ctx.setContent(undefined);
-      }, 180);
+      }, 140);
       return () => clearTimeout(timer);
+    }
+  );
+
+  createEffect(
+    () => [mounted(), ctx.isOpen(), panelEl()] as const,
+    ([isMounted, opened, panel]) => {
+      if (!isMounted || !panel || isServer) return;
+      const anim = animateMotionPopover(panel, opened);
+      return () => anim.stop();
     }
   );
 
@@ -130,15 +138,13 @@ const PopoverContent = (props: PopoverContentProps) => {
           component={props?.as || "div"}
           data-animated
           class={_CN(
-            "p-2.5 bg-bg-surface text-text-primary border border-border-strong rounded-md origin-top-left transition-[opacity,transform] duration-[160ms] ease-[var(--ease-out)]",
+            "p-2.5 bg-bg-surface text-text-primary border border-border-strong rounded-md origin-top-left will-change-[transform,opacity]",
+            ctx.isOpen() ? "pointer-events-auto" : "pointer-events-none",
             props?.style
           )}
-          style={{
-            opacity: visible() ? "1" : "0",
-            transform: visible() ? "translateY(0) scale(1)" : "translateY(-4px) scale(0.96)",
-            "pointer-events": visible() ? "auto" : "none",
-          }}
+          style={{ opacity: 0 }}
           ref={(node: HTMLElement) => {
+            setPanelEl(node);
             ctx.setContent(node);
             props?.ref?.(node);
           }}

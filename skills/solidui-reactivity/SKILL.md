@@ -18,6 +18,41 @@ description: Use solidUI's reactive hooks, utilities, and testing conventions in
 | `createMediaQuery(query)` | Reactive `matchMedia` boolean accessor |
 | `createPagination(...)` | Page count, clamping, and range helpers |
 | `createSyncSignal(initial)` / `createLocalId()` | Immediate-read signal helper & unique ID generator |
+| `createDebounced(source, delayMs)` | Debounced accessor that settles `delayMs` after `source()` stops changing |
+| `createLocalStorage(key, initial)` | SSR-safe persisted signal synchronized with `window.localStorage` |
+| `createIdle(timeoutMs)` | Reactive idle/active detector across pointer, keyboard, and scroll events |
+| `createInView(ref, options)` | `IntersectionObserver` visibility accessor for scroll-triggered UI |
+| `createKeyCombo(combo, handler)` | Global keyboard shortcut listener (e.g. `"mod+k"`, `"shift+/"`) |
+| `createOTPCountdown(seconds)` | Resend OTP timer with `remaining()`, `running()`, `start()`, `reset()` |
+| `createInitial(name)` / `createBGColorGenerator(text)` | Deterministic 2-letter initials + accessible contrast-matched color pairs |
+
+## Solid 2.0 Rules & Examples
+
+```tsx
+import { createEffect, createMemo, createSignal, onSettled } from "solid-js";
+import { createDebounced } from "../reactive/createDebounced";
+import { createLocalStorage } from "../reactive/createLocalStorage";
+
+export function SearchPanel() {
+  const [query, setQuery] = createLocalStorage("solidui-search", "");
+  const debounced = createDebounced(query, 250);
+  const normalized = createMemo(() => debounced().trim().toLowerCase());
+
+  // Two-argument createEffect: compute (tracks) -> apply (side effect)
+  createEffect(
+    () => normalized(),
+    (q) => {
+      if (q) console.debug("Searching:", q);
+    }
+  );
+
+  onSettled(() => {
+    // Runs after mount/hydration; return cleanup if subscribing
+  });
+
+  return <input value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />;
+}
+```
 
 ## Utilities (`src/utils/`)
 

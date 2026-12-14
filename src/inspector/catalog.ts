@@ -4,7 +4,9 @@ export type InspectorCategory =
   | "Overlays & Floating"
   | "Navigation & Disclosure"
   | "Data & Feedback"
-  | "Icons & Utilities";
+  | "Icons & Utilities"
+  | "Wasm"
+  | "AI";
 
 export interface PropDoc {
   name: string;
@@ -33,6 +35,8 @@ export const INSPECTOR_CATEGORIES: InspectorCategory[] = [
   "Navigation & Disclosure",
   "Data & Feedback",
   "Icons & Utilities",
+  "Wasm",
+  "AI",
 ];
 
 export const COMPONENT_CATALOG: ComponentDocEntry[] = [
@@ -296,40 +300,6 @@ export function InputExample() {
 }`,
   },
   {
-    slug: "calendar",
-    name: "Calendar",
-    category: "Inputs & Controls",
-    summary: "Accessible portaled date picker with month/year dropdowns, min/max date constraints, and keyboard grid.",
-    sourcePath: "src/components/_common/calendar/index.tsx",
-    importStatement: 'import { Calendar } from "../components/_common/calendar";',
-    exports: ["Calendar", "CalendarRootProps"],
-    details: [
-      "Powered by Popover + createFloatingPopper so the calendar grid portals cleanly without clipping.",
-      "Supports controlled (`value`) and uncontrolled (`defaultValue`) modes plus `minDate`/`maxDate`.",
-    ],
-    props: [
-      { name: "value / defaultValue", type: "Date | null", defaultVal: "null", description: "Selected Date value." },
-      { name: "onChange", type: "(date: Date) => void", description: "Fires when a day cell is selected." },
-      { name: "minDate / maxDate", type: "Date", description: "Disables dates outside the allowed window." },
-      { name: "placeholder", type: "string", defaultVal: '"Select date"', description: "Trigger placeholder when no date is selected." },
-    ],
-    usageCode: `import { createSignal } from "solid-js";
-import { Calendar } from "../components/_common/calendar";
-
-export function CalendarExample() {
-  const [date, setDate] = createSignal<Date | null>(new Date());
-
-  return (
-    <Calendar.Root value={date()} onChange={setDate}>
-      <Calendar.Trigger />
-      <Calendar.Body>
-        <Calendar.Panel />
-      </Calendar.Body>
-    </Calendar.Root>
-  );
-}`,
-  },
-  {
     slug: "form-validation",
     name: "FormValidation",
     category: "Inputs & Controls",
@@ -514,7 +484,7 @@ export function TimePickerExample() {
   {
     slug: "prompt-input",
     name: "PromptInput",
-    category: "Inputs & Controls",
+    category: "AI",
     summary: "Composable AI chat prompt composer with auto-growing textarea, file/image attachments, drag-and-drop, action menu, and streaming submit/stop control.",
     sourcePath: "src/components/_common/promptInput/index.tsx",
     importStatement: 'import { PromptInput, PromptInputBody, PromptInputTextarea, PromptInputFooter, PromptInputTools, PromptInputButton, PromptInputAttachments, PromptInputSubmit } from "../components/_common/promptInput";',
@@ -835,6 +805,40 @@ export function ResizableExample() {
         <div class="flex h-full items-center justify-center p-4">Content</div>
       </ResizablePanel>
     </ResizablePanelGroup>
+  );
+}`,
+  },
+  {
+    slug: "footer",
+    name: "Footer",
+    category: "Layout & Surfaces",
+    summary: "Modern multi-column footer with brand slot, tagline, live status badge, link columns, and copyright bar.",
+    sourcePath: "src/components/_common/footer/index.tsx",
+    importStatement: 'import { Footer, type FooterColumn } from "../components/_common/footer";',
+    exports: ["Footer", "FooterProps", "FooterColumn", "FooterLink"],
+    details: [
+      "Responsive 4-area grid (`1.5fr` brand column + 3 link columns) collapsing cleanly on mobile.",
+      "Supports optional `statusLabel` pill, external link `rel='noopener noreferrer'`, and `bottomLeft`/`bottomRight` slots.",
+    ],
+    props: [
+      { name: "brand", type: "JSX.Element", description: "Brand logo and title slot." },
+      { name: "tagline", type: "string", description: "Short description under the brand." },
+      { name: "columns", type: "FooterColumn[]", description: "Link groups with title and `{ label, href, external? }[]`." },
+      { name: "statusLabel", type: "string", description: "Optional live status badge text." },
+      { name: "bottomLeft / bottomRight", type: "JSX.Element | string", description: "Bottom bar copyright and social/action slots." },
+    ],
+    usageCode: `import { Footer } from "../components/_common/footer";
+
+export function FooterExample() {
+  return (
+    <Footer
+      brand={<span>solidUI</span>}
+      tagline="Solid 2.0 component library."
+      statusLabel="All systems operational"
+      columns={[
+        { title: "Docs", links: [{ label: "Guides", href: "/guides" }] },
+      ]}
+    />
   );
 }`,
   },
@@ -1487,6 +1491,81 @@ export function FileTreeExample() {
   return <FileTree nodes={nodes} defaultExpandedIds={["src"]} />;
 }`,
   },
+  {
+    slug: "bottom-navbar",
+    name: "BottomNavbar",
+    category: "Navigation & Disclosure",
+    summary: "Floating or inline bottom navigation dock with icon tabs, active pill state, and optional labels or badges.",
+    sourcePath: "src/components/_common/bottomNavbar/index.tsx",
+    importStatement: 'import { BottomNavbar, type BottomNavbarItem } from "../components/_common/bottomNavbar";',
+    exports: ["BottomNavbar", "BottomNavbarItem", "BottomNavbarProps"],
+    details: [
+      "Supports controlled (`value` / `onChange`) and uncontrolled (`defaultValue`) active tab state.",
+      "Toggle `floating` to portal fixed at the bottom center of the viewport with frosted glass backdrop.",
+      "Toggle `showLabels` for compact icon-only dock vs labeled navigation pills.",
+    ],
+    props: [
+      { name: "items", type: "BottomNavbarItem[]", description: "Navigation items with id, label, icon, and optional badge." },
+      { name: "value / defaultValue", type: "string", description: "Controlled or initial active item ID." },
+      { name: "onChange", type: "(id: string, item: BottomNavbarItem) => void", description: "Called when a dock item is selected." },
+      { name: "floating", type: "boolean", defaultVal: "false", description: "Portals fixed at bottom-center of the viewport." },
+      { name: "showLabels", type: "boolean", defaultVal: "false", description: "Displays text labels beside icons." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { BottomNavbar } from "../components/_common/bottomNavbar";
+import { HomeIcon } from "../components/_icons/home";
+import { LayersIcon } from "../components/_icons/layers";
+
+export function BottomNavbarExample() {
+  const [active, setActive] = createSignal("home");
+
+  return (
+    <BottomNavbar
+      value={active()}
+      onChange={(id) => setActive(id)}
+      items={[
+        { id: "home", label: "Home", icon: <HomeIcon size={17} /> },
+        { id: "layers", label: "Layers", icon: <LayersIcon size={17} /> },
+      ]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "carousel",
+    name: "Carousel",
+    category: "Navigation & Disclosure",
+    summary: "Accessible slide carousel with smooth horizontal transitions, keyboard navigation, optional autoplay, arrows, and pagination dots.",
+    sourcePath: "src/components/_common/carousel/index.tsx",
+    importStatement: 'import { Carousel } from "../components/_common/carousel";',
+    exports: ["Carousel", "CarouselProps"],
+    details: [
+      "Translates slides smoothly via GPU-composited `translate3d(-index * 100%, 0, 0)`.",
+      "Supports `ArrowLeft`/`ArrowRight` keyboard navigation, `loop` wrap-around, and hover-paused `autoPlay`.",
+      "Includes optional prev/next arrow buttons (`showArrows`) and animated pagination dots (`showDots`).",
+    ],
+    props: [
+      { name: "slides", type: "JSX.Element[]", description: "Array of slide elements rendered inside the carousel track." },
+      { name: "defaultIndex", type: "number", defaultVal: "0", description: "Initial active slide index." },
+      { name: "loop", type: "boolean", defaultVal: "true", description: "Wraps around from last slide to first." },
+      { name: "autoPlay / intervalMs", type: "boolean / number", defaultVal: "false / 3500", description: "Auto-advances slides (pauses on pointer hover)." },
+      { name: "showArrows / showDots", type: "boolean", defaultVal: "true", description: "Toggles arrow buttons and pagination dots." },
+      { name: "onSlideChange", type: "(index: number) => void", description: "Fires when the active slide changes." },
+    ],
+    usageCode: `import { Carousel } from "../components/_common/carousel";
+
+export function CarouselExample() {
+  return (
+    <Carousel
+      slides={[
+        <div class="p-8 text-center">Slide 1</div>,
+        <div class="p-8 text-center">Slide 2</div>,
+        <div class="p-8 text-center">Slide 3</div>,
+      ]}
+    />
+  );
+}`,
+  },
 
   // ===========================================================================
   // Data & Feedback
@@ -1724,7 +1803,7 @@ export function LoaderExample() {
   {
     slug: "inline-citation",
     name: "InlineCitation",
-    category: "Data & Feedback",
+    category: "AI",
     summary: "AI prose inline citation pill with Portaled hover/click source card, multi-source carousel, and quote blocks.",
     sourcePath: "src/components/_common/inlineCitation/index.tsx",
     importStatement: 'import { InlineCitation, InlineCitationText, InlineCitationCard, InlineCitationCardTrigger, InlineCitationCardBody, InlineCitationSource } from "../components/_common/inlineCitation";',
@@ -1940,12 +2019,14 @@ export function EmptyStateExample() {
     summary: "User avatar primitives with image error fallback, deterministic initial badges, online status dot, and AvatarGroup.",
     sourcePath: "src/components/_common/avatar/index.tsx",
     importStatement: 'import { Avatar } from "../components/_common/avatar";',
-    exports: ["Avatar", "AvatarType"],
+    exports: ["Avatar", "AvatarType", "AvatarShape"],
     details: [
       "`Avatar.Fallback` combines `createInitial` + `createBGColorGenerator(..., { mode: \"soft-bg\" })` automatically when no image loads.",
       "`Avatar.Group` & `Avatar.GroupCount` stack overlapping avatars cleanly.",
+      "Supports `shape=\"circle\" | \"rounded\" | \"square\"` on `Avatar.Root`, `Avatar.Container`, and `Avatar.GroupCount`.",
     ],
     props: [
+      { name: "shape", type: '"circle" | "rounded" | "square"', defaultVal: '"circle"', description: "Corner radius style applied across Container, Image, Fallback, and GroupCount." },
       { name: "src (Image)", type: "string", description: "Image source URL; triggers Fallback if missing or failed." },
       { name: "text (Fallback)", type: "string | Accessor<string | undefined>", description: "Full name used to derive initials and background tint." },
       { name: "style", type: "string", description: "Additional Tailwind classes merged via _CN." },
@@ -1954,46 +2035,24 @@ export function EmptyStateExample() {
 
 export function AvatarExample() {
   return (
-    <Avatar.Root>
-      <Avatar.Container>
-        <Avatar.Fallback text="Shekhar Sharma" />
-        <Avatar.Badge />
-      </Avatar.Container>
-    </Avatar.Root>
-  );
-}`,
-  },
-  {
-    slug: "initials-avatar",
-    name: "InitialsAvatar",
-    category: "Data & Feedback",
-    summary: "Standalone deterministic initials badge combining createInitials and createBGColorGenerator with contrast-safe text and click-to-copy hex.",
-    sourcePath: "src/components/_common/initialsAvatar/index.tsx",
-    importStatement: 'import { InitialsAvatar } from "../components/_common/initialsAvatar";',
-    exports: ["InitialsAvatar", "InitialsBadge", "InitialsAvatarProps", "InitialsAvatarSize", "InitialsAvatarShape"],
-    details: [
-      "Derives initials (`createInitial`) and a deterministic background + contrast-safe text hex (`createBGColorGenerator`) reactively from `name`.",
-      "Supports `size` (`xs`, `sm`, `md`, `lg`, `xl`), `shape` (`circle`, `rounded`, `square`), `showName`, `showHex`, and `copyHexOnClick`.",
-    ],
-    props: [
-      { name: "name", type: "string", description: "Input name used to derive initials and deterministic color." },
-      { name: "size", type: '"xs" | "sm" | "md" | "lg" | "xl"', defaultVal: '"md"', description: "Badge size preset." },
-      { name: "shape", type: '"circle" | "rounded" | "square"', defaultVal: '"circle"', description: "Badge border radius shape." },
-      { name: "showName / showHex", type: "boolean", defaultVal: "false", description: "Renders the name and generated hex metadata beside the badge." },
-      { name: "copyHexOnClick", type: "boolean", defaultVal: "false", description: "Copies the generated hex color to clipboard with Sooner feedback." },
-    ],
-    usageCode: `import { InitialsAvatar } from "../components/_common/initialsAvatar";
-
-export function InitialsAvatarExample() {
-  return (
-    <InitialsAvatar
-      name="John Doe"
-      size="md"
-      shape="circle"
-      showName
-      showHex
-      copyHexOnClick
-    />
+    <div class="flex items-center gap-3">
+      <Avatar.Root shape="circle">
+        <Avatar.Container>
+          <Avatar.Fallback text="Shekhar Sharma" />
+          <Avatar.Badge />
+        </Avatar.Container>
+      </Avatar.Root>
+      <Avatar.Root shape="rounded">
+        <Avatar.Container>
+          <Avatar.Fallback text="Solid UI" />
+        </Avatar.Container>
+      </Avatar.Root>
+      <Avatar.Root shape="square">
+        <Avatar.Container>
+          <Avatar.Fallback text="Beacon Ops" />
+        </Avatar.Container>
+      </Avatar.Root>
+    </div>
   );
 }`,
   },
@@ -2096,36 +2155,48 @@ export function IconsExample() {
     slug: "reactive",
     name: "Reactive Hooks",
     category: "Icons & Utilities",
-    summary: "12 reusable Solid reactive primitives in src/reactive/ for theme, clipboard, OTP timers, sync signals, and overlays.",
+    summary: "17 reusable Solid 2.0 reactive primitives in src/reactive/ for theme, clipboard, debounce, localStorage, idle, in-view, key combos, Wasm, and PWA.",
     sourcePath: "src/reactive/",
     importStatement: 'import { createClipboard } from "../reactive/createClipboard";',
     exports: [
       "createBGColorGenerator",
       "createBreadcrumb",
       "createClipboard",
+      "createDebounced",
       "createEvent",
       "createFloatingPopper",
+      "createIdle",
       "createInitial (default)",
+      "createInView",
+      "createKeyCombo",
+      "createLocalStorage",
       "createMediaQuery",
       "createOTPCountdown",
       "createOutsideClick",
       "createSyncSignal",
+      "createWasm",
       "restoreOnClient",
+      "usePWA",
       "useTheme",
     ],
     details: [
-      "`createClipboard(timeout)`: reactive copy state with Sooner confirmation.",
-      "`createSyncSignal(initial)`: signal whose reads immediately reflect synchronous writes within the same turn.",
-      "`createOTPCountdown(opts)`: paired expiry & resend-cooldown timer synced on tab visibility.",
-      "`restoreOnClient(fn)`: runs client-only storage restoration after hydration settles.",
-      "`useTheme()`: reactive `theme` (`dark` | `light`) & `preset` (`warm` | `slate` | `sage` | `rose` | `ocean` | `violet` | `ink`).",
-      "`createBGColorGenerator`, `createInitial`, `createMediaQuery`, `createBreadcrumb`, `createFloatingPopper`, `createOutsideClick`.",
+      "`createDebounced(source, delayMs)`: debounces any reactive accessor cleanly with automatic timer cleanup.",
+      "`createLocalStorage(key, initial)`: hydration-safe persistent signal with cross-tab `storage` sync.",
+      "`createIdle(timeoutMs)`: tracks user activity (`pointermove`, `keydown`, `scroll`, `touchstart`) and reports idle state.",
+      "`createInView(options)`: tracks viewport visibility via `IntersectionObserver` (`ref`, `inView`, `entry`).",
+      "`createKeyCombo(combo, handler)`: declarative keyboard shortcut listener (`mod+k`, `shift+/`, `escape`).",
+      "`createWasm(source)` & `usePWA()`: streaming WebAssembly instantiation and PWA install/update lifecycle.",
+      "`createClipboard`, `createSyncSignal`, `createOTPCountdown`, `restoreOnClient`, `useTheme`, `createBGColorGenerator`, `createInitial`, `createMediaQuery`, `createBreadcrumb`, `createFloatingPopper`, `createOutsideClick`.",
     ],
     props: [
+      { name: "createDebounced(src, ms)", type: "Accessor<T>, number => Accessor<T>", description: "Returns a debounced reactive accessor." },
+      { name: "createLocalStorage(key, init)", type: "string, T => { value, setValue, remove }", description: "Hydration-safe persistent storage signal." },
+      { name: "createIdle(timeoutMs)", type: "number => { isIdle, lastActiveAt, reset }", description: "Tracks user inactivity across pointer/key/scroll events." },
+      { name: "createInView(options)", type: "IntersectionObserverInit => { ref, inView, entry }", description: "Tracks whether an element is intersecting the viewport." },
+      { name: "createKeyCombo(combo, fn)", type: "string, (e: KeyboardEvent) => void", description: "Registers a modifier-aware keyboard shortcut." },
       { name: "createClipboard(timeout)", type: "number (default 2000)", description: "Returns { copy, copied, isCopied }." },
       { name: "createBGColorGenerator(name)", type: "string | (() => string)", description: "Returns [hexColor, textColor]." },
       { name: "createMediaQuery(query)", type: "string", description: "Returns Accessor<boolean>." },
-      { name: "createBreadcrumb(path, opts)", type: "string, BreadcrumbOptions", description: "Returns BreadcrumbType[]." },
     ],
     usageCode: `import { createSignal } from "solid-js";
 import { createClipboard } from "../reactive/createClipboard";
@@ -2190,6 +2261,424 @@ import { isSidebarRouteActive } from "../utils/route";
 
 const btnClass = _CN("px-3 py-1.5 rounded bg-primary-500", "bg-primary-600 text-white");
 const active = isSidebarRouteActive("/containers/abc123", "/containers");`,
+  },
+  // ===========================================================================
+  // Wasm
+  // ===========================================================================
+  {
+    slug: "wasm",
+    name: "WasmRunner",
+    category: "Wasm",
+    summary: "Declarative WebAssembly module runner powered by createWasm() with status badges, export & memory inspection, reload, and error fallbacks.",
+    sourcePath: "src/components/_common/wasm/index.tsx",
+    importStatement: 'import { WasmRunner } from "../components/_common/wasm";',
+    exports: ["WasmRunner", "createWasm", "WASM_MODULES", "CreateWasmResult", "WasmSource"],
+    details: [
+      "Supports URL strings (`WebAssembly.instantiateStreaming` with `ArrayBuffer` fallback), raw `Uint8Array`/`ArrayBuffer` bytes, or Vite `*.wasm?init` imports.",
+      "Displays live instantiation status (`Ready`, `Loading`, `Error`), discovered export pills, exported `WebAssembly.Memory` size, and a `Reload` trigger.",
+      "Passes the typed `CreateWasmResult` handle into the `children(wasm)` render-prop once instantiated.",
+    ],
+    props: [
+      { name: "source", type: "WasmSource | Accessor<WasmSource | null | undefined>", description: "Wasm URL, raw bytes, or Vite *.wasm?init loader." },
+      { name: "imports", type: "WebAssembly.Imports", description: "Optional host import object passed to WebAssembly.instantiate." },
+      { name: "title", type: "string", defaultVal: '"WebAssembly Module"', description: "Header title for the module card." },
+      { name: "showStatus / showExports / showMemory / showReload", type: "boolean", defaultVal: "true", description: "Toggles status badge, export pills, memory pill, and reload button." },
+      { name: "children", type: "(wasm: CreateWasmResult) => JSX.Element", description: "Render-prop called with the instantiated Wasm handle." },
+    ],
+    usageCode: `import { WasmRunner, WASM_MODULES } from "../components/_common/wasm";
+
+export function WasmExample() {
+  return (
+    <WasmRunner<{ fib: (n: number) => number }>
+      title="Fibonacci Module"
+      source={WASM_MODULES.fib}
+    >
+      {(wasm) => (
+        <span>fib(10) = {wasm.exports()?.fib(10)}</span>
+      )}
+    </WasmRunner>
+  );
+}`,
+  },
+  {
+    slug: "wasm-primes",
+    name: "WasmPrimeBenchmark",
+    category: "Wasm",
+    summary: "WebAssembly vs JavaScript prime-counting benchmark powered by a 133-byte native trial-division Wasm module.",
+    sourcePath: "src/components/_common/wasm/components.tsx",
+    importStatement: 'import { WasmPrimeBenchmark } from "../components/_common/wasm";',
+    exports: ["WasmPrimeBenchmark", "WasmPrimeBenchmarkProps"],
+    details: [
+      "Runs `countPrimes(limit)` inside WebAssembly and compares execution time against an equivalent JavaScript implementation.",
+      "Supports configurable `defaultLimit` and preset buttons (`10,000`, `50,000`, `100,000`).",
+    ],
+    props: [
+      { name: "defaultLimit", type: "number", defaultVal: "50000", description: "Initial upper bound for prime counting." },
+      { name: "presets", type: "number[]", defaultVal: "[10000, 50000, 100000]", description: "Quick limit preset buttons." },
+      { name: "style", type: "string", description: "Optional extra container classes." },
+    ],
+    usageCode: `import { WasmPrimeBenchmark } from "../components/_common/wasm";
+
+export function PrimeBenchExample() {
+  return <WasmPrimeBenchmark defaultLimit={50000} />;
+}`,
+  },
+  {
+    slug: "wasm-hasher",
+    name: "WasmHasher",
+    category: "Wasm",
+    summary: "Real-time UTF-8 string hasher computing 32-bit FNV-1a digests inside Wasm linear memory.",
+    sourcePath: "src/components/_common/wasm/components.tsx",
+    importStatement: 'import { WasmHasher } from "../components/_common/wasm";',
+    exports: ["WasmHasher", "WasmHasherProps"],
+    details: [
+      "Encodes input strings as UTF-8 bytes into shared `WebAssembly.Memory` and computes `fnv1a(len)` in Wasm.",
+      "Displays byte length, hex digest (`0x...`), and a one-click Copy button.",
+    ],
+    props: [
+      { name: "defaultValue", type: "string", defaultVal: '"solidUI"', description: "Initial input text to hash." },
+      { name: "placeholder", type: "string", defaultVal: '"Type text to hash in Wasm..."', description: "Input placeholder text." },
+      { name: "style", type: "string", description: "Optional extra container classes." },
+    ],
+    usageCode: `import { WasmHasher } from "../components/_common/wasm";
+
+export function HasherExample() {
+  return <WasmHasher defaultValue="solidUI" />;
+}`,
+  },
+  {
+    slug: "wasm-memory",
+    name: "WasmMemoryInspector",
+    category: "Wasm",
+    summary: "Interactive shared WebAssembly.Memory buffer editor with live hex readout and Wasm sum(len) computation.",
+    sourcePath: "src/components/_common/wasm/components.tsx",
+    importStatement: 'import { WasmMemoryInspector } from "../components/_common/wasm";',
+    exports: ["WasmMemoryInspector", "WasmMemoryInspectorProps"],
+    details: [
+      "Writes byte values (`0-255`) directly into `new Uint8Array(memory.buffer)` and reads back the computed sum from Wasm.",
+      "Displays live hexadecimal representation alongside the exported `Memory: 64 KB (1 page)` badge.",
+    ],
+    props: [
+      { name: "initialBytes", type: "number[]", defaultVal: "[10, 20, 30, 40, 50]", description: "Initial byte array written into linear memory." },
+      { name: "style", type: "string", description: "Optional extra container classes." },
+    ],
+    usageCode: `import { WasmMemoryInspector } from "../components/_common/wasm";
+
+export function MemoryExample() {
+  return <WasmMemoryInspector initialBytes={[10, 20, 30, 40, 50]} />;
+}`,
+  },
+  {
+    slug: "wasm-bridge",
+    name: "WasmHostBridge",
+    category: "Wasm",
+    summary: "Bidirectional WebAssembly <-> SolidJS host-import bridge logging env.onResult(i32) callbacks.",
+    sourcePath: "src/components/_common/wasm/components.tsx",
+    importStatement: 'import { WasmHostBridge } from "../components/_common/wasm";',
+    exports: ["WasmHostBridge", "WasmHostBridgeProps"],
+    details: [
+      "Passes a SolidJS callback via `imports.env.onResult` to an 80-byte Wasm module.",
+      "Invoking `addAndNotify(a, b)` in Wasm computes `a + b` and calls back into SolidJS state.",
+    ],
+    props: [
+      { name: "defaultA", type: "number", defaultVal: "19", description: "Initial first operand." },
+      { name: "defaultB", type: "number", defaultVal: "23", description: "Initial second operand." },
+      { name: "style", type: "string", description: "Optional extra container classes." },
+    ],
+    usageCode: `import { WasmHostBridge } from "../components/_common/wasm";
+
+export function BridgeExample() {
+  return <WasmHostBridge defaultA={19} defaultB={23} />;
+}`,
+  },
+  // ===========================================================================
+  // AI
+  // ===========================================================================
+  {
+    slug: "ai-message",
+    name: "AIMessage",
+    category: "AI",
+    summary: "Chat message bubble for user, assistant, and system turns with streaming cursor, copy button, and regenerate action.",
+    sourcePath: "src/components/_common/ai/index.tsx",
+    importStatement: 'import { AIMessage } from "../components/_common/ai";',
+    exports: ["AIMessage", "AIMessageProps", "AIMessageRole"],
+    details: [
+      "Supports `user`, `assistant`, and `system` roles with distinct border and badge styling.",
+      "Includes optional `streaming` pulse cursor, `showCopy` clipboard button, `onRegenerate` hook, and `footer` slot.",
+    ],
+    props: [
+      { name: "role", type: '"user" | "assistant" | "system"', description: "Message author role." },
+      { name: "content", type: "string", description: "Message text content." },
+      { name: "streaming", type: "boolean", defaultVal: "false", description: "Displays live streaming badge and cursor." },
+      { name: "onRegenerate", type: "() => void", description: "Optional callback rendering a Regenerate button." },
+    ],
+    usageCode: `import { AIMessage } from "../components/_common/ai";
+
+export function MessageExample() {
+  return (
+    <AIMessage
+      role="assistant"
+      timestamp="02:06"
+      content="Hello! How can I help you build with Solid 2.0?"
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-thinking",
+    name: "AIThinking",
+    category: "AI",
+    summary: "Collapsible chain-of-thought and reasoning disclosure panel with live streaming indicator.",
+    sourcePath: "src/components/_common/ai/index.tsx",
+    importStatement: 'import { AIThinking } from "../components/_common/ai";',
+    exports: ["AIThinking", "AIThinkingProps"],
+    details: [
+      "Displays an expandable reasoning summary with optional `durationLabel` and ordered `steps`.",
+      "Pulses while `streaming` is true and supports `defaultOpen`.",
+    ],
+    props: [
+      { name: "title", type: "string", defaultVal: '"Thought process"', description: "Summary header label." },
+      { name: "durationLabel", type: "string", description: "Optional elapsed duration badge (e.g. '1.4s')." },
+      { name: "streaming", type: "boolean", defaultVal: "false", description: "Pulses the status dot while thinking." },
+      { name: "steps", type: "string[]", description: "Ordered list of reasoning steps." },
+    ],
+    usageCode: `import { AIThinking } from "../components/_common/ai";
+
+export function ThinkingExample() {
+  return (
+    <AIThinking
+      title="Analyzed 3 files"
+      durationLabel="1.4s"
+      defaultOpen
+      steps={["Checked reactive signals", "Verified bundle chunks"]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-tool-call",
+    name: "AIToolCall",
+    category: "AI",
+    summary: "Structured agent tool-invocation card displaying running/success/error status, duration, arguments, and result payload.",
+    sourcePath: "src/components/_common/ai/index.tsx",
+    importStatement: 'import { AIToolCall } from "../components/_common/ai";',
+    exports: ["AIToolCall", "AIToolCallProps", "AIToolStatus"],
+    details: [
+      "Formats object or string `args` and `result` payloads inside a collapsible monospace inspector.",
+      "Supports `running`, `success`, and `error` status badges with optional `durationMs`.",
+    ],
+    props: [
+      { name: "toolName", type: "string", description: "Name of the invoked tool." },
+      { name: "status", type: '"running" | "success" | "error"', description: "Execution status badge." },
+      { name: "args / result", type: "Record<string, unknown> | string", description: "Tool input arguments and output payload." },
+      { name: "durationMs", type: "number", description: "Execution time in milliseconds." },
+    ],
+    usageCode: `import { AIToolCall } from "../components/_common/ai";
+
+export function ToolCallExample() {
+  return (
+    <AIToolCall
+      toolName="run_command"
+      status="success"
+      durationMs={214}
+      args={{ command: "oxlint src" }}
+      result={{ errors: 0 }}
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-model-selector",
+    name: "AIModelSelector",
+    category: "AI",
+    summary: "Interactive AI model picker grid showing provider, context window size, and capability badge.",
+    sourcePath: "src/components/_common/ai/index.tsx",
+    importStatement: 'import { AIModelSelector } from "../components/_common/ai";',
+    exports: ["AIModelSelector", "AIModelSelectorProps", "AIModelOption"],
+    details: [
+      "Renders a responsive 2-column grid of selectable model cards with `aria-pressed` state.",
+      "Displays model name, provider, context window, and optional capability badge.",
+    ],
+    props: [
+      { name: "models", type: "AIModelOption[]", description: "Available AI model options." },
+      { name: "value", type: "string", description: "Currently selected model ID." },
+      { name: "onChange", type: "(modelId: string) => void", description: "Called when a model card is selected." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { AIModelSelector } from "../components/_common/ai";
+
+export function ModelSelectorExample() {
+  const [model, setModel] = createSignal("gemini-pro");
+  return (
+    <AIModelSelector
+      value={model()}
+      onChange={setModel}
+      models={[
+        { id: "gemini-pro", name: "Gemini 2.5 Pro", provider: "Google", contextWindow: "1M", badge: "Reasoning" },
+        { id: "gemini-flash", name: "Gemini 2.5 Flash", provider: "Google", contextWindow: "1M", badge: "Fast" },
+      ]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-suggestions",
+    name: "AISuggestions",
+    category: "AI",
+    summary: "Clickable starter prompt chips and follow-up suggestion pills for AI chat interfaces.",
+    sourcePath: "src/components/_common/ai/index.tsx",
+    importStatement: 'import { AISuggestions } from "../components/_common/ai";',
+    exports: ["AISuggestions", "AISuggestionsProps", "AISuggestionItem"],
+    details: [
+      "Renders wrapped pill buttons with subtle primary hover highlights and `motionPress` tactile feedback.",
+      "Emits the selected `{ label, prompt }` item via `onSelect`.",
+    ],
+    props: [
+      { name: "items", type: "AISuggestionItem[]", description: "Array of `{ label, prompt }` chips." },
+      { name: "onSelect", type: "(item: AISuggestionItem) => void", description: "Callback fired when a suggestion chip is clicked." },
+      { name: "style", type: "string", description: "Optional extra container classes." },
+    ],
+    usageCode: `import { AISuggestions } from "../components/_common/ai";
+
+export function SuggestionsExample() {
+  return (
+    <AISuggestions
+      items={[{ label: "Explain signals", prompt: "Explain Solid 2.0 signals" }]}
+      onSelect={(item) => console.log(item.prompt)}
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-sources",
+    name: "AISources",
+    category: "AI",
+    summary: "Collapsible RAG & web-search citation sources list ('Used N sources') with domain badges and snippets.",
+    sourcePath: "src/components/_common/ai/elements.tsx",
+    importStatement: 'import { AISources } from "../components/_common/ai";',
+    exports: ["AISources", "AISourcesProps", "AISourceItem"],
+    details: [
+      "Displays a collapsible 'Used N sources' trigger that expands into a responsive 2-column grid of source cards.",
+      "Each card shows title, extracted domain, and optional snippet.",
+    ],
+    props: [
+      { name: "sources", type: "AISourceItem[]", description: "Array of `{ title, url, domain?, snippet? }`." },
+      { name: "defaultOpen", type: "boolean", defaultVal: "false", description: "Expands the sources grid initially." },
+    ],
+    usageCode: `import { AISources } from "../components/_common/ai";
+
+export function SourcesExample() {
+  return (
+    <AISources
+      sources={[{ title: "Solid 2.0 Docs", url: "https://v2.solidjs.com", snippet: "Reactive primitives." }]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-plan",
+    name: "AIPlan",
+    category: "AI",
+    summary: "Agentic execution plan checklist with step status indicators (done, in_progress, pending, error) and progress bar.",
+    sourcePath: "src/components/_common/ai/elements.tsx",
+    importStatement: 'import { AIPlan } from "../components/_common/ai";',
+    exports: ["AIPlan", "AIPlanProps", "AIPlanStep", "AIPlanStepStatus"],
+    details: [
+      "Computes completion percentage automatically from `done` steps.",
+      "Supports collapsible step list and per-step descriptions.",
+    ],
+    props: [
+      { name: "title", type: "string", defaultVal: '"Execution Plan"', description: "Plan header title." },
+      { name: "steps", type: "AIPlanStep[]", description: "Ordered plan steps with status." },
+      { name: "defaultOpen", type: "boolean", defaultVal: "true", description: "Initial expanded state." },
+    ],
+    usageCode: `import { AIPlan } from "../components/_common/ai";
+
+export function PlanExample() {
+  return (
+    <AIPlan
+      steps={[
+        { title: "Analyze codebase", status: "done" },
+        { title: "Generate components", status: "in_progress" },
+      ]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-confirmation",
+    name: "AIConfirmation",
+    category: "AI",
+    summary: "Human-in-the-loop tool approval card for confirming or denying sensitive agent actions.",
+    sourcePath: "src/components/_common/ai/elements.tsx",
+    importStatement: 'import { AIConfirmation } from "../components/_common/ai";',
+    exports: ["AIConfirmation", "AIConfirmationProps", "AIConfirmationState"],
+    details: [
+      "Renders Approve/Deny buttons when `state` is `pending`, transitioning to `Approved` or `Denied` badges.",
+      "Optionally displays the exact `command` preview in a monospace block.",
+    ],
+    props: [
+      { name: "title / description", type: "string", description: "Action summary and explanation." },
+      { name: "command", type: "string", description: "Optional command or payload preview." },
+      { name: "state", type: '"pending" | "approved" | "denied"', defaultVal: '"pending"', description: "Approval state." },
+      { name: "onApprove / onDeny", type: "() => void", description: "Decision callbacks." },
+    ],
+    usageCode: `import { AIConfirmation } from "../components/_common/ai";
+
+export function ConfirmationExample() {
+  return (
+    <AIConfirmation
+      title="Run production build?"
+      description="Executes vite build in workspace."
+      command="vite build"
+    />
+  );
+}`,
+  },
+  {
+    slug: "ai-context",
+    name: "AIContext",
+    category: "AI",
+    summary: "Context window and token budget meter showing utilization percentage, input/output, and cached tokens.",
+    sourcePath: "src/components/_common/ai/elements.tsx",
+    importStatement: 'import { AIContext } from "../components/_common/ai";',
+    exports: ["AIContext", "AIContextProps"],
+    details: [
+      "Color-shifts the progress bar at 65% (warning) and 85% (danger) utilization.",
+      "Displays optional `inputTokens`, `outputTokens`, and `cachedTokens` breakdown.",
+    ],
+    props: [
+      { name: "usedTokens / maxTokens", type: "number", description: "Current and maximum context window tokens." },
+      { name: "inputTokens / outputTokens / cachedTokens", type: "number", description: "Optional token breakdown." },
+      { name: "modelName", type: "string", description: "Optional model label." },
+    ],
+    usageCode: `import { AIContext } from "../components/_common/ai";
+
+export function ContextExample() {
+  return <AIContext modelName="Gemini 2.5 Pro" usedTokens={42800} maxTokens={128000} />;
+}`,
+  },
+  {
+    slug: "ai-artifact",
+    name: "AIArtifact",
+    category: "AI",
+    summary: "Standalone artifact panel for generated code, documents, or live component previews with Preview/Code toggle.",
+    sourcePath: "src/components/_common/ai/elements.tsx",
+    importStatement: 'import { AIArtifact } from "../components/_common/ai";',
+    exports: ["AIArtifact", "AIArtifactProps"],
+    details: [
+      "Switches between a live `preview` JSX slot and monospace `code` view with one-click Copy.",
+    ],
+    props: [
+      { name: "title / subtitle", type: "string", description: "Artifact title and metadata." },
+      { name: "code", type: "string", description: "Generated source code." },
+      { name: "preview", type: "JSX.Element", description: "Optional live preview element." },
+    ],
+    usageCode: `import { AIArtifact } from "../components/_common/ai";
+
+export function ArtifactExample() {
+  return <AIArtifact title="Example.tsx" code="export const x = 1;" />;
+}`,
   },
 ];
 

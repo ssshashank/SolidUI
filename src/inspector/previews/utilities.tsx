@@ -1,4 +1,6 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web/jsx-runtime";
+import { CodeBlock } from "../CodeBlock";
 import { motionPress } from "../../utils/motion";
 import { BoxIcons } from "../../components/_icons/box";
 import { ChevronDownIcon } from "../../components/_icons/chevronDown";
@@ -37,6 +39,11 @@ import { createClipboard } from "../../reactive/createClipboard";
 import createInitial from "../../reactive/createInitials";
 import { createMediaQuery } from "../../reactive/createMediaQuery";
 import { createOTPCountdown } from "../../reactive/createOTPCountdown";
+import { createDebounced } from "../../reactive/createDebounced";
+import { createIdle } from "../../reactive/createIdle";
+import { createInView } from "../../reactive/createInView";
+import { createKeyCombo } from "../../reactive/createKeyCombo";
+import { createLocalStorage } from "../../reactive/createLocalStorage";
 import { createSyncSignal } from "../../reactive/createSyncSignal";
 import { useTheme } from "../../reactive/createTheme";
 import { notifyThemeChange } from "../sooner";
@@ -225,6 +232,68 @@ export function IconsPreview() {
   );
 }
 
+function HookCard(props: {
+  title: string;
+  subtitle: string;
+  code: string;
+  children: JSX.Element;
+}) {
+  const [tab, setTab] = createSignal<"preview" | "code">("preview");
+
+  return (
+    <div class="overflow-hidden rounded-xl border border-border bg-bg-base">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-bg-surface-2/50 px-4 py-2.5">
+        <div class="min-w-0">
+          <h3 class="truncate font-mono text-xs font-semibold text-text-primary">
+            {props.title}
+          </h3>
+          <p class="truncate text-[11px] text-text-tertiary">{props.subtitle}</p>
+        </div>
+
+        <div class="inline-flex rounded-md border border-border bg-bg-surface p-0.5 text-[11px]">
+          <button
+            type="button"
+            ref={motionPress()}
+            onClick={() => setTab("preview")}
+            class={[
+              "rounded px-2.5 py-0.5 font-medium transition-colors cursor-pointer",
+              tab() === "preview"
+                ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+                : "text-text-secondary hover:text-text-primary",
+            ]}
+          >
+            Preview
+          </button>
+          <button
+            type="button"
+            ref={motionPress()}
+            onClick={() => setTab("code")}
+            class={[
+              "rounded px-2.5 py-0.5 font-medium transition-colors cursor-pointer",
+              tab() === "code"
+                ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+                : "text-text-secondary hover:text-text-primary",
+            ]}
+          >
+            Code
+          </button>
+        </div>
+      </div>
+
+      <Show
+        when={tab() === "preview"}
+        fallback={
+          <div class="p-3">
+            <CodeBlock title={props.title} language="tsx" showLineNumbers={false} code={props.code} />
+          </div>
+        }
+      >
+        <div class="p-4">{props.children}</div>
+      </Show>
+    </div>
+  );
+}
+
 export function ReactivePreview() {
   const [name, setName] = createSignal("Solid UI");
   const [bg, text] = createBGColorGenerator(() => name());
@@ -233,6 +302,12 @@ export function ReactivePreview() {
   const { copy, copied } = createClipboard(1500);
   const { theme, toggleTheme } = useTheme();
   const [syncVal, setSyncVal] = createSyncSignal("idle");
+  const debouncedName = createDebounced(() => name(), 350);
+  const idle = createIdle(4000);
+  const inViewState = createInView({ threshold: 0.2 });
+  const storedNote = createLocalStorage("solidui-reactive-note", "Persisted note");
+  const [shortcutHits, setShortcutHits] = createSignal(0);
+  createKeyCombo("shift+/", () => setShortcutHits((n) => n + 1));
   const otp = createOTPCountdown({
     fetchStatus: async () => ({
       expiresInSeconds: 180,
@@ -243,75 +318,161 @@ export function ReactivePreview() {
 
   return (
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2 rounded-lg border border-border bg-bg-base p-3.5">
-        <label class="text-xs text-text-secondary" for="reactive-name">
-          createBGColorGenerator &amp; createInitials
-        </label>
-        <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
-            style={{ "background-color": bg(), color: text() }}
-          >
-            {initials() || "?"}
+      <HookCard
+        title="createBGColorGenerator & createInitial"
+        subtitle="Deterministic hex color pair and initials derived from any name"
+        code={`const [bg, text] = createBGColorGenerator(() => name());\nconst initials = createInitial(() => name());`}
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-3">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+              style={{ "background-color": bg(), color: text() }}
+            >
+              {initials() || "?"}
+            </div>
+            <input
+              id="reactive-name"
+              type="text"
+              value={name()}
+              onInput={(e) => setName(e.currentTarget.value)}
+              class="w-full rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-sm text-text-primary outline-none focus:border-primary-500"
+            />
           </div>
-          <input
-            id="reactive-name"
-            type="text"
-            value={name()}
-            onInput={(e) => setName(e.currentTarget.value)}
-            class="w-full rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-sm text-text-primary outline-none"
-          />
+          <p class="font-mono text-[11px] text-text-tertiary">
+            hex: {bg()} · text: {text()}
+          </p>
         </div>
-        <p class="font-mono text-[11px] text-text-tertiary">
-          hex: {bg()} · text: {text()}
+      </HookCard>
+
+      <HookCard
+        title="useTheme, createMediaQuery & createClipboard"
+        subtitle="Theme switching, responsive breakpoint tracking, and copy feedback"
+        code={`const { theme, toggleTheme } = useTheme();\nconst isDesktop = createMediaQuery("(min-width: 768px)");\nconst { copy, copied } = createClipboard(1500);`}
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-text-secondary">
+            useTheme(): <span class="font-mono text-text-primary">{theme()}</span> ·
+            createMediaQuery: <span class="font-mono text-text-primary">{isDesktop() ? "true" : "false"}</span>
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => notifyThemeChange(toggleTheme())}
+              class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
+            >
+              Toggle Theme
+            </button>
+            <button
+              type="button"
+              onClick={() => copy(name())}
+              class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
+            >
+              {copied() ? "Copied!" : "Test createClipboard"}
+            </button>
+          </div>
+        </div>
+      </HookCard>
+
+      <HookCard
+        title="createOTPCountdown & createSyncSignal"
+        subtitle="Expiry/resend countdown timer and synchronous-read signal"
+        code={`const [syncVal, setSyncVal] = createSyncSignal("idle");\nconst otp = createOTPCountdown({ fetchStatus });`}
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-text-secondary">
+            OTP: <span class="font-mono text-text-primary">{otp.expiresInLabel()}</span> ·
+            SyncSignal: <span class="font-mono text-text-primary">{syncVal()}</span>
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSyncVal((v) => (v === "idle" ? "busy" : "idle"))}
+              class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
+            >
+              Flip SyncSignal
+            </button>
+            <button
+              type="button"
+              onClick={() => void otp.refresh()}
+              class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
+            >
+              Reset OTP
+            </button>
+          </div>
+        </div>
+      </HookCard>
+
+      <HookCard
+        title="createDebounced"
+        subtitle="Debounces any reactive accessor with automatic timer cleanup"
+        code={`const debouncedName = createDebounced(() => name(), 350);`}
+      >
+        <p class="font-mono text-xs text-text-secondary">
+          Live: <span class="text-text-primary">{name()}</span> · Debounced (350ms):{" "}
+          <span class="text-primary-500">{debouncedName()}</span>
         </p>
-      </div>
+      </HookCard>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-bg-base p-3.5 text-xs">
-        <span class="text-text-secondary">
-          useTheme(): <span class="font-mono text-text-primary">{theme()}</span> ·
-          createMediaQuery: <span class="font-mono text-text-primary">{isDesktop() ? "true" : "false"}</span>
-        </span>
+      <HookCard
+        title="createIdle"
+        subtitle="Detects pointer, keyboard, scroll, and touch inactivity"
+        code={`const idle = createIdle(4000);\n// idle.isIdle() -> boolean`}
+      >
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="text-text-tertiary">Stop moving pointer for 4s to trigger idle state.</span>
+          <span
+            class={[
+              "rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium",
+              idle.isIdle()
+                ? "border-warning-subtle-border bg-warning-subtle-bg text-warning-subtle-text"
+                : "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text",
+            ]}
+          >
+            {idle.isIdle() ? "Idle" : "Active"}
+          </span>
+        </div>
+      </HookCard>
+
+      <HookCard
+        title="createLocalStorage"
+        subtitle="Hydration-safe persistent storage signal with cross-tab sync"
+        code={`const note = createLocalStorage("solidui-reactive-note", "Persisted note");\nnote.setValue("Updated");`}
+      >
         <div class="flex items-center gap-2">
+          <input
+            type="text"
+            value={storedNote.value()}
+            onInput={(e) => storedNote.setValue(e.currentTarget.value)}
+            class="min-w-0 flex-1 rounded border border-border bg-bg-surface-2 px-2.5 py-1.5 font-mono text-xs text-text-primary outline-none focus:border-primary-500"
+          />
           <button
             type="button"
-            onClick={() => notifyThemeChange(toggleTheme())}
-            class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
+            onClick={() => storedNote.remove()}
+            class="shrink-0 rounded border border-border bg-bg-surface-2 px-2.5 py-1.5 text-xs text-text-secondary hover:border-border-strong hover:text-text-primary cursor-pointer"
           >
-            Toggle Theme
-          </button>
-          <button
-            type="button"
-            onClick={() => copy(name())}
-            class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
-          >
-            {copied() ? "Copied!" : "Test createClipboard"}
+            Reset
           </button>
         </div>
-      </div>
+      </HookCard>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-bg-base p-3.5 text-xs">
-        <span class="text-text-secondary">
-          createOTPCountdown: <span class="font-mono text-text-primary">{otp.expiresInLabel()}</span> ·
-          createSyncSignal: <span class="font-mono text-text-primary">{syncVal()}</span>
-        </span>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSyncVal((v) => (v === "idle" ? "busy" : "idle"))}
-            class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
-          >
-            Flip SyncSignal
-          </button>
-          <button
-            type="button"
-            onClick={() => void otp.refresh()}
-            class="rounded border border-border bg-bg-surface-2 px-2.5 py-1 text-text-primary hover:border-border-strong cursor-pointer"
-          >
-            Reset OTP
-          </button>
+      <HookCard
+        title="createInView & createKeyCombo"
+        subtitle="IntersectionObserver visibility and modifier-aware keyboard shortcuts"
+        code={`const { ref, inView } = createInView({ threshold: 0.2 });\ncreateKeyCombo("shift+/", () => setHits((n) => n + 1));`}
+      >
+        <div
+          ref={inViewState.ref}
+          class="flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <span class="text-text-secondary">
+            createInView: <span class="font-mono text-text-primary">{inViewState.inView() ? "visible" : "hidden"}</span>
+          </span>
+          <span class="text-text-secondary">
+            createKeyCombo("shift+/"): <span class="font-mono text-primary-500">{shortcutHits()} hits</span>
+          </span>
         </div>
-      </div>
+      </HookCard>
     </div>
   );
 }

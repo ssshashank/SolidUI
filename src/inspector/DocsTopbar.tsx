@@ -5,6 +5,8 @@ import { FileIcon } from "../components/_icons/file";
 import { GithubIcon } from "../components/_icons/github";
 import { HomeIcon } from "../components/_icons/home";
 import { motionPress } from "../utils/motion";
+import { usePWA } from "../reactive/createPWA";
+import { createOnlinePresence } from "../reactive/createRealtime";
 import { COMPONENT_CATALOG, getComponentBySlug } from "./catalog";
 import { ThemeControls } from "./ThemeControls";
 
@@ -34,6 +36,9 @@ function PanelExpandIcon() {
 
 export function DocsTopbar(props: DocsTopbarProps) {
   const location = useLocation();
+  const { canInstall, needRefresh, promptInstall, applyUpdate } = usePWA();
+  const { onlineCount } = createOnlinePresence();
+  const isRealtimeRoute = () => location.pathname.startsWith("/realtime");
 
   const activeComponent = createMemo(() => {
     const match = location.pathname.match(/^\/components\/([^/]+)/);
@@ -121,6 +126,42 @@ export function DocsTopbar(props: DocsTopbarProps) {
               <span class="truncate">{doc().sourcePath}</span>
             </span>
           )}
+        </Show>
+
+        <Show when={isRealtimeRoute()}>
+          <span
+            title="Active realtime tabs connected"
+            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-600 dark:text-emerald-300"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span>{onlineCount()} online</span>
+          </span>
+        </Show>
+
+        <Show when={needRefresh()}>
+          <button
+            type="button"
+            ref={motionPress()}
+            onClick={() => applyUpdate()}
+            aria-label="Update app"
+            title="New version available — click to update"
+            class="inline-flex h-8 items-center gap-1.5 rounded-md border border-primary-subtle-border bg-primary-subtle-bg px-2.5 text-xs font-medium text-primary-600 dark:text-primary-300 transition-colors hover:bg-primary-500/15 cursor-pointer"
+          >
+            Update
+          </button>
+        </Show>
+
+        <Show when={canInstall()}>
+          <button
+            type="button"
+            ref={motionPress()}
+            onClick={() => void promptInstall()}
+            aria-label="Install app"
+            title="Install solidUI app"
+            class="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-bg-surface px-2.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary cursor-pointer"
+          >
+            Install
+          </button>
         </Show>
 
         <ThemeControls />

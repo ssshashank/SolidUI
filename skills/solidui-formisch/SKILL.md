@@ -76,3 +76,23 @@ Custom components (`MultiSelect`, `Select`, `DatePicker`, `TimePicker`, `Switch`
 1. **Always pass array paths** (`path={["email"]}` or `path={["address", "city"]}`)—Formisch validates paths at compile time against `v.InferInput<TSchema>`.
 2. **Call `field.setValue(next)` for custom components** instead of mutating local signals so `isDirty`, `isTouched`, and Valibot re-validation stay synchronized.
 3. **Never destructure `field` in `<Field>` render props.** Read `field.input`, `field.errors`, `field.isTouched` inside JSX or derived getters.
+
+## Programmatic Reset, Prefill & Submission State
+
+```tsx
+import { reset, setInput, validate } from "../components/_common/form";
+
+// Prefill from server or draft
+setInput(form, { fullName: "Shekhar Sharma", email: "team@solidui.dev" });
+
+// Run manual validation before custom action
+const result = await validate(form);
+if (!result.success) {
+  console.warn("Validation errors:", result.issues);
+}
+
+// Reset back to initialInput
+reset(form);
+```
+
+- Read `form.isSubmitting`, `form.isDirty`, and `form.isValid` inside JSX or `createMemo` to disable submit buttons and show inline status badges.

@@ -29,3 +29,43 @@ solidUI favors **quiet precision**: crisp 1px borders instead of heavy drop shad
 | **Scroll Locking** | Lock `document.body.style.overflow` on full-viewport overlays (`Modal`, `Drawer`) and restore in cleanup |
 | **Viewport Clamping** | Clamp fixed coordinates (`ContextMenu`, `createFloatingPopper`) with at least `8px` edge padding |
 | **Empty & Error States** | Always provide `EmptyState`, `DetailEmptyState`, or `<Image fallback={...}>` instead of blank containers |
+
+## Surface & Elevation Tokens
+
+```tsx
+// Page canvas -> Card -> Nested control
+<div class="bg-bg-base text-text-primary">
+  <section class="rounded-xl border border-border bg-bg-surface p-5">
+    <div class="rounded-lg border border-border-subtle bg-bg-surface-2 p-3.5">
+      Flat, border-driven depth with zero drop-shadow clutter
+    </div>
+  </section>
+</div>
+```
+
+## Zero-CLS Async & Media Pattern
+
+```tsx
+import { Loading } from "solid-js";
+import { Image } from "../components/_common/image";
+import { TableSkeleton } from "../components/_common/skeleton";
+
+export function MediaAndDataPanel() {
+  return (
+    <div class="space-y-4">
+      {/* Aspect ratio reserves exact box before image loads */}
+      <Image src="/preview.png" alt="Preview" aspectRatio="16/9" radius="lg" />
+
+      {/* Skeleton matches final table height */}
+      <Loading fallback={<TableSkeleton rows={5} />}>
+        <AsyncMetricsTable />
+      </Loading>
+    </div>
+  );
+}
+```
+
+## Interactive Feedback Pattern
+
+- Trigger `notifyCopy("Snippet")` or `createClipboard()` for every copy action.
+- Show `isPending` / `disabled` states on async buttons and prevent double-submission during transitions.

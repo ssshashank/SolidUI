@@ -11,11 +11,6 @@ import {
   type ImageFit,
 } from "../../components/_common/image";
 import {
-  InitialsAvatar,
-  type InitialsAvatarShape,
-  type InitialsAvatarSize,
-} from "../../components/_common/initialsAvatar";
-import {
   InlineCitation,
   InlineCitationCard,
   InlineCitationCardBody,
@@ -281,23 +276,44 @@ export function EmptyStatePreview() {
 }
 
 export function AvatarPreview() {
+  const [shape, setShape] = createSignal<"circle" | "rounded" | "square">("circle");
+  const shapes: { value: "circle" | "rounded" | "square"; label: string }[] = [
+    { value: "circle", label: "Circle" },
+    { value: "rounded", label: "Rounded" },
+    { value: "square", label: "Square" },
+  ];
+
   return (
-    <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <For each={shapes}>
+          {(item) => (
+            <Button
+              size="sm"
+              variant={shape() === item.value ? "secondary" : "ghost"}
+              onClick={() => setShape(item.value)}
+            >
+              {item.label}
+            </Button>
+          )}
+        </For>
+      </div>
+
       <div class="flex flex-wrap items-center gap-4">
-        <Avatar.Root>
+        <Avatar.Root shape={shape()}>
           <Avatar.Container>
             <Avatar.Fallback text="Shekhar Sharma" />
             <Avatar.Badge />
           </Avatar.Container>
         </Avatar.Root>
 
-        <Avatar.Root>
+        <Avatar.Root shape={shape()}>
           <Avatar.Container>
             <Avatar.Fallback text="Solid UI" />
           </Avatar.Container>
         </Avatar.Root>
 
-        <Avatar.Root>
+        <Avatar.Root shape={shape()}>
           <Avatar.Container>
             <Avatar.Fallback text="Beacon Ops" />
             <Avatar.Badge />
@@ -306,23 +322,50 @@ export function AvatarPreview() {
       </div>
 
       <Avatar.Group>
-        <Avatar.Root>
+        <Avatar.Root shape={shape()}>
           <Avatar.Container style="ring-2 ring-bg-surface">
             <Avatar.Fallback text="Alex Chen" />
           </Avatar.Container>
         </Avatar.Root>
-        <Avatar.Root>
+        <Avatar.Root shape={shape()}>
           <Avatar.Container style="ring-2 ring-bg-surface">
             <Avatar.Fallback text="Maya Rao" />
           </Avatar.Container>
         </Avatar.Root>
-        <Avatar.Root>
+        <Avatar.Root shape={shape()}>
           <Avatar.Container style="ring-2 ring-bg-surface">
             <Avatar.Fallback text="Liam Kim" />
           </Avatar.Container>
         </Avatar.Root>
-        <Avatar.GroupCount>+4</Avatar.GroupCount>
+        <Avatar.GroupCount shape={shape()}>+4</Avatar.GroupCount>
       </Avatar.Group>
+
+      <div class="flex flex-wrap items-center gap-4 border-t border-border/60 pt-4">
+        <div class="flex items-center gap-2">
+          <Avatar.Root shape="circle">
+            <Avatar.Container>
+              <Avatar.Fallback text="Circle" />
+            </Avatar.Container>
+          </Avatar.Root>
+          <span class="text-xs text-text-secondary">circle</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <Avatar.Root shape="rounded">
+            <Avatar.Container>
+              <Avatar.Fallback text="Rounded" />
+            </Avatar.Container>
+          </Avatar.Root>
+          <span class="text-xs text-text-secondary">rounded</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <Avatar.Root shape="square">
+            <Avatar.Container>
+              <Avatar.Fallback text="Square" />
+            </Avatar.Container>
+          </Avatar.Root>
+          <span class="text-xs text-text-secondary">square</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -454,7 +497,71 @@ export function InlineCitationPreview() {
             </InlineCitationCardBody>
           </InlineCitationCard>
         </InlineCitation>
-        . Hover or click any citation pill to inspect sources.
+        {" "}to deliver responsive, zero-jank interfaces across desktop and mobile viewports. By isolating state reads inside{" "}
+        <InlineCitation>
+          <InlineCitationText>fine-grained JSX expressions</InlineCitationText>
+          <InlineCitationCard>
+            <InlineCitationCardTrigger sources={["https://v2.solidjs.com/concepts/reactivity"]} />
+            <InlineCitationCardBody>
+              <div class="p-3.5 space-y-2">
+                <InlineCitationSource
+                  title="Solid 2.0 Reactivity"
+                  url="https://v2.solidjs.com/concepts/reactivity"
+                  description="Only the exact text nodes and attributes reading a signal update."
+                />
+                <InlineCitationQuote>
+                  Components run once during setup; reactive expressions track dependencies directly at the DOM binding site.
+                </InlineCitationQuote>
+              </div>
+            </InlineCitationCardBody>
+          </InlineCitationCard>
+        </InlineCitation>{" "}
+        and avoiding layout-thrashing measurements during mount, applications maintain{" "}
+        <InlineCitation>
+          <InlineCitationText>sub-millisecond interaction latency</InlineCitationText>
+          <InlineCitationCard>
+            <InlineCitationCardTrigger
+              sources={["https://web.dev/articles/inp", "https://developer.chrome.com/docs/lighthouse"]}
+            />
+            <InlineCitationCardBody>
+              <div class="p-3.5 space-y-2">
+                <InlineCitationSource
+                  title="Interaction to Next Paint (INP)"
+                  url="https://web.dev/articles/inp"
+                  description="Core Web Vital measuring visual responsiveness after user input."
+                />
+                <InlineCitationQuote>
+                  Good responsiveness means keeping main-thread input processing and layout recalculation well under 200ms.
+                </InlineCitationQuote>
+              </div>
+            </InlineCitationCardBody>
+          </InlineCitationCard>
+        </InlineCitation>{" "}
+        even when rendering thousands of rows or streaming live AI responses. Furthermore, pairing deterministic design tokens with{" "}
+        <InlineCitation>
+          <InlineCitationText>progressive offline caching</InlineCitationText>
+          <InlineCitationCard>
+            <InlineCitationCardTrigger
+              sources={[
+                "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API",
+                "https://developer.mozilla.org/en-US/docs/WebAssembly",
+              ]}
+            />
+            <InlineCitationCardBody>
+              <div class="p-3.5 space-y-2">
+                <InlineCitationSource
+                  title="Service Worker & PWA Caching"
+                  url="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API"
+                  description="Network-first navigation and stale-while-revalidate static assets."
+                />
+                <InlineCitationQuote>
+                  Pre-cached app shells, fonts, and Wasm binaries load reliably even on flaky or offline connections.
+                </InlineCitationQuote>
+              </div>
+            </InlineCitationCardBody>
+          </InlineCitationCard>
+        </InlineCitation>{" "}
+        ensures that typography, icons, and interactive controls remain consistent and immediately available across light and dark themes. Hover or click any citation pill above to inspect its underlying sources and excerpts.
       </p>
     </div>
   );
@@ -629,59 +736,6 @@ export function ImagePreview() {
           </div>
         }
       />
-    </div>
-  );
-}
-
-export function InitialsAvatarPreview() {
-  const [name, setName] = createSignal("John Doe");
-  const [size, setSize] = createSignal<InitialsAvatarSize>("md");
-  const [shape, setShape] = createSignal<InitialsAvatarShape>("circle");
-
-  return (
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <For each={["xs", "sm", "md", "lg", "xl"] as InitialsAvatarSize[]}>
-          {(s) => (
-            <Button
-              variant={size() === s ? "primary" : "secondary"}
-              size="sm"
-              onClick={() => setSize(s)}
-            >
-              {s}
-            </Button>
-          )}
-        </For>
-        <For each={["circle", "rounded", "square"] as InitialsAvatarShape[]}>
-          {(sh) => (
-            <Button
-              variant={shape() === sh ? "primary" : "secondary"}
-              size="sm"
-              onClick={() => setShape(sh)}
-            >
-              {sh}
-            </Button>
-          )}
-        </For>
-      </div>
-
-      <div class="rounded-lg border border-border bg-bg-surface-2 p-4 flex flex-col gap-3">
-        <input
-          type="text"
-          value={name()}
-          onInput={(e) => setName(e.currentTarget.value)}
-          placeholder="Type any name..."
-          class="w-full rounded-md border border-border bg-bg-surface px-3 py-1.5 text-xs text-text-primary placeholder:text-text-tertiary outline-none focus:border-primary-500"
-        />
-        <InitialsAvatar
-          name={name()}
-          size={size()}
-          shape={shape()}
-          showName
-          showHex
-          copyHexOnClick
-        />
-      </div>
     </div>
   );
 }

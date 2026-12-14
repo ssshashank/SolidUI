@@ -2,6 +2,9 @@ import { createSignal } from "solid-js";
 import { Button } from "../../components/_common/button";
 import { Card, CardSubtitle, SectionCard } from "../../components/_common/card";
 import Container from "../../components/_common/container";
+import { Footer } from "../../components/_common/footer";
+import { GithubIcon } from "../../components/_icons/github";
+import { SolidUILogo } from "../../components/_icons/solidUILogo";
 import {
   ResizableHandle,
   ResizablePanel,
@@ -405,5 +408,59 @@ export function ResizablePreview() {
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>
+  );
+}
+
+export function FooterPreview() {
+  return (
+    <Footer
+      brand={
+        <>
+          <SolidUILogo size={22} />
+          <span>solidUI</span>
+        </>
+      }
+      tagline="Fine-grained Solid 2.0 components, Motion micro-interactions, WebAssembly, and AI Elements."
+      statusLabel="All systems operational"
+      columns={[
+        {
+          title: "Components",
+          links: [
+            { label: "Inputs & Controls", href: "/components/button" },
+            { label: "AI Elements", href: "/components/ai-message" },
+            { label: "WebAssembly", href: "/components/wasm" },
+          ],
+        },
+        {
+          title: "Resources",
+          links: [
+            { label: "Content Guides", href: "/guides" },
+            { label: "Motion Playground", href: "/motion" },
+            { label: "Speed Lab", href: "/performance" },
+          ],
+        },
+        {
+          title: "Ecosystem",
+          links: [
+            { label: "MCP Configurator", href: "/mcp" },
+            { label: "Agent Skills", href: "/skills" },
+            { label: "GitHub", href: "https://github.com/ssshashank/SolidUI", external: true },
+          ],
+        },
+      ]}
+      bottomLeft="© 2026 solidUI · MIT License"
+      bottomRight={
+        <a
+          href="https://github.com/ssshashank/SolidUI"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          class="inline-flex items-center gap-1.5 text-text-secondary no-underline hover:text-text-primary hover:no-underline"
+        >
+          <GithubIcon size={14} />
+          <span>GitHub</span>
+        </a>
+      }
+    />
   );
 }

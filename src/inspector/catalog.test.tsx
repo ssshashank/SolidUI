@@ -4,7 +4,6 @@ import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Avatar } from "../components/_common/avatar";
 import { DeleteConfirmBottomSheet } from "../components/_common/bottomSheet";
-import { Calendar } from "../components/_common/calendar";
 import { Input } from "../components/_common/inputField";
 import { Skeleton, TableSkeleton } from "../components/_common/skeleton";
 import { createSyncSignal } from "../reactive/createSyncSignal";
@@ -30,12 +29,11 @@ describe("inspector catalog and newly ported modules", () => {
     expect(a).not.toBe(b);
   });
 
-  it("renders Avatar, Input, Skeleton, DeleteConfirmBottomSheet, and interactive Calendar without diagnostics", async () => {
+  it("renders Avatar, Input, Skeleton, and DeleteConfirmBottomSheet without diagnostics", async () => {
     const { artifact } = await captureArtifact(() => {
       const host = document.createElement("div");
       document.body.appendChild(host);
 
-      const [selectedDate, setSelectedDate] = createSignal<Date | null>(null);
       const [sheetOpen, setSheetOpen] = createSignal(false);
 
       const dispose = render(
@@ -56,12 +54,6 @@ describe("inspector catalog and newly ported modules", () => {
               <Skeleton.Text lines={2} width="1/2" />
             </Skeleton.Root>
             <TableSkeleton rows={2} columns={2} />
-            <Calendar.Root value={selectedDate()} onChange={setSelectedDate}>
-              <Calendar.Trigger />
-              <Calendar.Body>
-                <Calendar.Panel />
-              </Calendar.Body>
-            </Calendar.Root>
             <DeleteConfirmBottomSheet
               open={sheetOpen()}
               onOpenChange={setSheetOpen}
@@ -77,20 +69,6 @@ describe("inspector catalog and newly ported modules", () => {
 
       expect(host.textContent).toContain("SS");
       expect(host.querySelector("[data-form-error]")?.textContent).toBe("Invalid email");
-
-      // Open Calendar trigger and pick day 15
-      const calTrigger = host.querySelector('[role="combobox"]') as HTMLButtonElement | null;
-      expect(calTrigger).not.toBeNull();
-      calTrigger!.click();
-      flush();
-
-      const gridCell = Array.from(document.body.querySelectorAll('[role="gridcell"]')).find(
-        (el) => el.textContent?.trim() === "15"
-      ) as HTMLButtonElement | undefined;
-      expect(gridCell).toBeDefined();
-      gridCell!.click();
-      flush();
-      expect(selectedDate()?.getDate()).toBe(15);
 
       dispose();
       host.remove();

@@ -1,6 +1,8 @@
 import { createSignal, For } from "solid-js";
 import { Accordion, AccordionItem } from "../../components/_common/accordion";
+import { BottomNavbar, type BottomNavbarItem } from "../../components/_common/bottomNavbar";
 import { Breadcrumb } from "../../components/_common/breadcrumb";
+import { Carousel } from "../../components/_common/carousel";
 import { Expand, ExpandContent, ExpandTrigger } from "../../components/_common/expand";
 import { FileTree, type FileTreeNode } from "../../components/_common/fileTree";
 import { HorizontalSlider } from "../../components/_common/horizontalSlider";
@@ -20,6 +22,8 @@ import {
 import { ContainerIcon } from "../../components/_icons/container";
 import { HomeIcon } from "../../components/_icons/home";
 import { LayersIcon } from "../../components/_icons/layers";
+import { NetworkIcons } from "../../components/_icons/network";
+import { VolumeIcon } from "../../components/_icons/volume";
 import { notifySooner } from "../sooner";
 
 export function TabsPreview() {
@@ -304,6 +308,201 @@ export function FileTreePreview() {
         onExpandedChange={setExpanded}
         defaultSelectedId="fileTree"
         onSelect={(node) => setSelectedName(node.name)}
+      />
+    </div>
+  );
+}
+
+export function BottomNavbarPreview() {
+  const [active, setActive] = createSignal<"containers" | "images" | "volumes" | "networks">(
+    "containers"
+  );
+  const [showLabels, setShowLabels] = createSignal(false);
+  const [floating, setFloating] = createSignal(false);
+
+  const items: BottomNavbarItem[] = [
+    { id: "containers", label: "Containers", icon: <ContainerIcon size={17} /> },
+    { id: "images", label: "Images", icon: <LayersIcon size={17} /> },
+    { id: "volumes", label: "Volumes", icon: <VolumeIcon size={17} /> },
+    { id: "networks", label: "Networks", icon: <NetworkIcons size={17} /> },
+  ];
+
+  const tabData: Record<
+    "containers" | "images" | "volumes" | "networks",
+    { title: string; subtitle: string; rows: { name: string; meta: string; status: string }[] }
+  > = {
+    containers: {
+      title: "Containers",
+      subtitle: "3 running workloads",
+      rows: [
+        { name: "solidui-web", meta: "port 3000 · 42 MB", status: "Running" },
+        { name: "mcp-server", meta: "stdio · 18 MB", status: "Running" },
+        { name: "wasm-worker", meta: "64 KB linear", status: "Idle" },
+      ],
+    },
+    images: {
+      title: "Images",
+      subtitle: "Local OCI registry",
+      rows: [
+        { name: "oven/bun:1.2", meta: "98 MB · arm64", status: "Cached" },
+        { name: "node:22-alpine", meta: "52 MB · arm64", status: "Cached" },
+        { name: "nginx:1.27", meta: "19 MB · arm64", status: "Ready" },
+      ],
+    },
+    volumes: {
+      title: "Volumes",
+      subtitle: "Persistent mounts",
+      rows: [
+        { name: "solidui_dist", meta: "/dist/client · 94 routes", status: "Mounted" },
+        { name: "pwa_cache_v2", meta: "/sw.js · offline", status: "Active" },
+      ],
+    },
+    networks: {
+      title: "Networks",
+      subtitle: "Virtual bridges",
+      rows: [
+        { name: "solidui_net", meta: "172.18.0.0/16", status: "Bridge" },
+        { name: "host_loopback", meta: "127.0.0.1", status: "Local" },
+      ],
+    },
+  };
+
+  const currentTab = () => tabData[active()];
+
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowLabels((v) => !v)}
+            class="rounded-md border border-border bg-bg-surface-2 px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
+          >
+            {showLabels() ? "Icon-Only Dock" : "Show Labels"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setFloating((v) => !v)}
+            class={[
+              "rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer",
+              floating()
+                ? "border-primary-subtle-border bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+                : "border-border bg-bg-surface-2 text-text-secondary hover:text-text-primary",
+            ]}
+          >
+            {floating() ? "Floating (Portaled)" : "Pin to Viewport Bottom"}
+          </button>
+        </div>
+        <span class="font-mono text-xs text-text-secondary">
+          Active: <span class="text-text-primary">{active()}</span>
+        </span>
+      </div>
+
+      {/* Mobile Device Viewport Frame */}
+      <div class="mx-auto flex h-[580px] w-full max-w-[340px] flex-col justify-between overflow-hidden rounded-2xl border border-border-strong bg-bg-base shadow-lg">
+        <div class="flex items-center justify-between border-b border-border-subtle bg-bg-surface px-4 py-2.5">
+          <div>
+            <div class="text-xs font-semibold text-text-primary">{currentTab().title}</div>
+            <div class="text-[10px] text-text-tertiary">{currentTab().subtitle}</div>
+          </div>
+          <span class="rounded-full border border-border-subtle bg-bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-text-secondary">
+            {currentTab().rows.length}
+          </span>
+        </div>
+
+        <div class="flex-1 space-y-2 overflow-y-auto p-3.5">
+          <For each={currentTab().rows}>
+            {(row) => (
+              <div class="flex items-center justify-between gap-2 rounded-lg border border-border-subtle bg-bg-surface p-2.5">
+                <div class="min-w-0">
+                  <div class="truncate font-mono text-xs font-medium text-text-primary">
+                    {row.name}
+                  </div>
+                  <div class="truncate text-[10px] text-text-tertiary">{row.meta}</div>
+                </div>
+                <span class="shrink-0 rounded-full border border-success-subtle-border bg-success-subtle-bg px-2 py-0.5 font-mono text-[9px] font-medium text-success-subtle-text">
+                  {row.status}
+                </span>
+              </div>
+            )}
+          </For>
+        </div>
+
+        <div class="flex justify-center border-t border-border-subtle bg-bg-surface/60 px-3 py-3">
+          <BottomNavbar
+            items={items}
+            value={active()}
+            onChange={(id) =>
+              setActive(id as "containers" | "images" | "volumes" | "networks")
+            }
+            showLabels={showLabels()}
+            floating={floating()}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CarouselPreview() {
+  const [autoPlay, setAutoPlay] = createSignal(false);
+  const [slideIdx, setSlideIdx] = createSignal(0);
+
+  const slides = [
+    <div class="flex h-48 flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-primary-500/15 via-bg-surface to-bg-surface-2 p-6 text-center">
+      <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2.5 py-0.5 font-mono text-[10px] font-semibold text-primary-600 dark:text-primary-300">
+        Slide 01
+      </span>
+      <h3 class="mt-1 text-base font-semibold text-text-primary">Fine-Grained Solid 2.0</h3>
+      <p class="max-w-xs text-xs text-text-secondary">
+        Zero virtual DOM diffing with microtask-batched reactive signals.
+      </p>
+    </div>,
+    <div class="flex h-48 flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-success-500/15 via-bg-surface to-bg-surface-2 p-6 text-center">
+      <span class="rounded-full border border-success-subtle-border bg-success-subtle-bg px-2.5 py-0.5 font-mono text-[10px] font-semibold text-success-subtle-text">
+        Slide 02
+      </span>
+      <h3 class="mt-1 text-base font-semibold text-text-primary">Native WebAssembly &amp; AI</h3>
+      <p class="max-w-xs text-xs text-text-secondary">
+        Streaming Wasm compute modules paired with composable AI UI elements.
+      </p>
+    </div>,
+    <div class="flex h-48 flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-info-500/15 via-bg-surface to-bg-surface-2 p-6 text-center">
+      <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-2.5 py-0.5 font-mono text-[10px] font-semibold text-info-subtle-text">
+        Slide 03
+      </span>
+      <h3 class="mt-1 text-base font-semibold text-text-primary">Static Markdown &amp; SSG</h3>
+      <p class="max-w-xs text-xs text-text-secondary">
+        Prerendered HTML routes for instant FCP, LCP, and offline PWA caching.
+      </p>
+    </div>,
+  ];
+
+  return (
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setAutoPlay((v) => !v)}
+          class={[
+            "rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer",
+            autoPlay()
+              ? "border-primary-subtle-border bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+              : "border-border bg-bg-surface-2 text-text-secondary hover:text-text-primary",
+          ]}
+        >
+          {autoPlay() ? "AutoPlay: On" : "Enable AutoPlay"}
+        </button>
+        <span class="font-mono text-xs text-text-secondary">
+          Slide {slideIdx() + 1} / {slides.length}
+        </span>
+      </div>
+
+      <Carousel
+        slides={slides}
+        autoPlay={autoPlay()}
+        intervalMs={2600}
+        onSlideChange={setSlideIdx}
       />
     </div>
   );

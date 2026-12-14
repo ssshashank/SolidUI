@@ -5,7 +5,13 @@ import { createBGColorGenerator } from "../../../reactive/createBgColor";
 import { As, PolymorphicComponent } from "../../../types";
 import { PrimitiveImageProps, PrimitiveSpanProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
-import { AvatarContext } from "./context";
+import { AvatarContext, type AvatarShape } from "./context";
+
+const AVATAR_SHAPE_CLASSES: Record<AvatarShape, string> = {
+  circle: "rounded-full",
+  rounded: "rounded-lg",
+  square: "rounded-none",
+};
 
 const useOptionalAvatarContext = () => {
   try {
@@ -17,6 +23,7 @@ const useOptionalAvatarContext = () => {
 
 type AvatarType = {
   children?: JSX.Element;
+  shape?: AvatarShape;
 };
 
 const AvatarRoot: ParentComponent<AvatarType> = (props) => {
@@ -24,7 +31,7 @@ const AvatarRoot: ParentComponent<AvatarType> = (props) => {
   const [hasImage, setHasImage] = createSignal<boolean>(false);
 
   return (
-    <AvatarContext value={{ isError, setError, hasImage, setHasImage }}>
+    <AvatarContext value={{ isError, setError, hasImage, setHasImage, shape: () => props.shape ?? "circle" }}>
       {props.children}
     </AvatarContext>
   );
@@ -34,17 +41,23 @@ interface AvatarContainerBaseProps extends PrimitiveSpanProps, As {
   children?: JSX.Element;
   ref?: (el: HTMLElement) => void;
   style?: string;
+  shape?: AvatarShape;
 }
 type AvatarContainerProps = PolymorphicComponent<AvatarContainerBaseProps, "span">;
 
 const AvatarContainer = (props: AvatarContainerProps) => {
-  const rest = omit(props, "children", "ref", "style", "as");
+  const rest = omit(props, "children", "ref", "style", "as", "shape");
+  const ctx = useOptionalAvatarContext();
 
   return (
     <Dynamic
       component={props.as || "span"}
       ref={props.ref}
-      class={_CN("relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full", props.style)}
+      class={_CN(
+        "relative inline-flex h-8 w-8 shrink-0 items-center justify-center",
+        AVATAR_SHAPE_CLASSES[props.shape ?? ctx?.shape() ?? "circle"],
+        props.style
+      )}
       {...rest}
     >
       {props.children}
@@ -77,7 +90,12 @@ const AvatarImage = (props: AvatarImageProps) => {
   return (
     <Show when={ctx?.hasImage() && !ctx?.isError()}>
       <img
-        class={_CN("h-full w-full rounded-full object-cover", props.style, props.class)}
+        class={_CN(
+          "h-full w-full object-cover",
+          AVATAR_SHAPE_CLASSES[ctx?.shape() ?? "circle"],
+          props.style,
+          props.class
+        )}
         onError={() => ctx?.setError(true)}
         src={props.src}
         {...rest}
@@ -143,7 +161,8 @@ const AvatarFallback = (props: AvatarFallbackType) => {
       <div
         data-av-badge="true"
         class={_CN(
-          "flex h-full w-full items-center justify-center rounded-full text-xs font-semibold select-none",
+          "flex h-full w-full items-center justify-center text-xs font-semibold select-none",
+          AVATAR_SHAPE_CLASSES[ctx?.shape() ?? "circle"],
           props.style,
           props.class
         )}
@@ -162,16 +181,18 @@ const AvatarFallback = (props: AvatarFallbackType) => {
 type AvatarGroupCountType = {
   style?: string;
   class?: string;
+  shape?: AvatarShape;
   children?: JSX.Element;
 };
 
 const AvatarGroupCount = (props: AvatarGroupCountType) => {
-  const rest = omit(props, "style", "class", "children");
+  const rest = omit(props, "style", "class", "shape", "children");
 
   return (
     <div
       class={_CN(
-        "flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg-surface-2 font-mono text-[11px] font-medium text-text-secondary",
+        "flex h-8 w-8 items-center justify-center border border-border bg-bg-surface-2 font-mono text-[11px] font-medium text-text-secondary",
+        AVATAR_SHAPE_CLASSES[props.shape ?? "circle"],
         props.style,
         props.class
       )}
@@ -194,4 +215,4 @@ const Avatar = {
 };
 
 export { Avatar };
-export type { AvatarType };
+export type { AvatarType, AvatarShape };

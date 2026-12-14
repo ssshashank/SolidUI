@@ -26,3 +26,32 @@ Every screen and component in solidUI must work seamlessly from `375px` mobile v
 | **Inspector Grid (`ComponentInspector`)** | Single-column stacked (`Code` then `Preview`) | Balanced split layout inside `max-w-[1440px]` |
 | **Floating Overlays (`Popover`, `ContextMenu`, `InlineCitation`)** | Viewport-clamped with `max-w-[calc(100vw-24px)]` | Anchored via `createFloatingPopper` with flip/shift |
 | **Multi-column Grids (`Overview`, `Skills`)** | `grid-cols-1` | `sm:grid-cols-2` / `lg:grid-cols-3` |
+
+## Responsive Hook & Breakpoint Example
+
+```tsx
+import { Show } from "solid-js";
+import { createMediaQuery } from "../reactive/createMediaQuery";
+
+export function ResponsiveShell(props: { children: any }) {
+  const isDesktop = createMediaQuery("(min-width: 768px)");
+
+  return (
+    <div class="flex min-h-screen w-full flex-col md:flex-row">
+      <Show when={isDesktop()} fallback={<MobileBottomDock />}>
+        <aside class="w-64 shrink-0 border-r border-border-subtle">Sidebar</aside>
+      </Show>
+      <main class="min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+        {props.children}
+      </main>
+    </div>
+  );
+}
+```
+
+## Overflow & Touch Checklist
+
+1. **Flex & Grid Children**: Always add `min-w-0` on flex items containing `truncate` text, code blocks, or tables so they shrink instead of pushing the viewport wide.
+2. **Safe Touch Targets**: Minimum `36px × 36px` (`h-9 w-9` or `min-h-9`) for mobile tap targets; pair `1px` visual dividers with `-inset-1.5` invisible hit areas.
+3. **Scroll Isolation**: Use `overscroll-contain` on sidebars, drawers, and modals so scrolling inside a panel never scrolls the underlying page body.
+4. **Viewport Testing**: Verify `375px` (iPhone SE), `768px` (tablet), and `1280px+` (desktop) with zero horizontal document scroll (`document.documentElement.scrollWidth <= window.innerWidth`).

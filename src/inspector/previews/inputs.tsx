@@ -1,6 +1,5 @@
 import { createSignal, For, Show } from "solid-js";
 import { Button } from "../../components/_common/button";
-import { Calendar } from "../../components/_common/calendar";
 import { DatePicker, type DateRangeValue } from "../../components/_common/datePicker";
 import {
   createForm,
@@ -375,52 +374,6 @@ export function InputPreview() {
         </Button>
       </div>
     </form>
-  );
-}
-
-export function CalendarPreview() {
-  const [date, setDate] = createSignal<Date | null>(new Date());
-
-  return (
-    <div class="flex flex-col gap-5">
-      <div class="max-w-xs">
-        <Calendar.Root
-          value={date()}
-          onChange={(next) => {
-            setDate(next);
-            notifySooner(`Selected ${next.toLocaleDateString()}`, "info", 1800);
-          }}
-        >
-          <Calendar.Label class="mb-1.5 block text-xs font-medium text-text-secondary">
-            Portaled Date Picker Trigger
-          </Calendar.Label>
-          <Calendar.Trigger />
-          <Calendar.Body>
-            <Calendar.Panel />
-          </Calendar.Body>
-        </Calendar.Root>
-      </div>
-
-      <div>
-        <p class="mb-2 text-xs font-medium text-text-secondary">
-          Inline Calendar Panel · Selected:{" "}
-          <span class="font-mono text-text-primary">
-            {date() ? date()!.toLocaleDateString(undefined, { dateStyle: "medium" }) : "None"}
-          </span>
-        </p>
-        <div class="max-w-[292px] rounded-lg border border-border bg-bg-surface p-3">
-          <Calendar.Root
-            value={date()}
-            onChange={(next) => {
-              setDate(next);
-              notifySooner(`Selected ${next.toLocaleDateString()}`, "info", 1800);
-            }}
-          >
-            <Calendar.Panel />
-          </Calendar.Root>
-        </div>
-      </div>
-    </div>
   );
 }
 

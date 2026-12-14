@@ -9,8 +9,15 @@ export default function Document(props: ParentProps) {
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#fcfaf5" media="(prefers-color-scheme: light)" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="solidUI" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
         <link rel="alternate icon" href="/favicon.ico?v=2" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="preload" as="font" type="font/woff2" crossorigin="" href="/fonts/allo-variable-friendly-latin.woff2" />
         <link rel="preload" as="font" type="font/woff2" crossorigin="" href="/fonts/PaperMono-Variable.woff2" />
         <title>solidUI — Component Inspector</title>

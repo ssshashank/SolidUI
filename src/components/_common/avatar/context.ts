@@ -1,10 +1,13 @@
 import { Accessor, createContext, Setter, useContext } from "solid-js";
 
+type AvatarShape = "circle" | "rounded" | "square";
+
 type AvatarContextType = {
   isError: Accessor<boolean>;
   setError: Setter<boolean>;
   hasImage: Accessor<boolean>;
   setHasImage: Setter<boolean>;
+  shape: Accessor<AvatarShape>;
 };
 
 const AvatarContext = createContext<AvatarContextType>();
@@ -16,4 +19,4 @@ const useAvatar = () => {
 };
 
 export { useAvatar, AvatarContext };
-export type { AvatarContextType };
+export type { AvatarContextType, AvatarShape };

@@ -82,3 +82,10 @@ bunx lighthouse http://localhost:3000 --only-categories=performance --output=jso
 - [ ] **Virtualized lists** used for 100+ row tables or log streams
 - [ ] **Portals mounted lazily** for `Modal`, `Drawer`, `Dropdown`, `Popover`, `ContextMenu`
 - [ ] **Production chunks inspected** via `vite build` with no accidental barrel-import bloat
+
+## SSG Prerendering (`bun run build:ssg`)
+
+solidUI prerenders all static routes (`/`, `/motion`, `/performance`, `/mcp`, `/graphs`, `/realtime/*`, `/skills/*`, `/guides/*`, `/components/*`) via `scripts/prerender.mjs` into `dist/client/**/index.html`:
+
+- Keep module-level code SSR-safe (`isServer` / `typeof window !== "undefined"` guards).
+- Run `bun run build:ssg` whenever adding a new route or markdown guide/skill to verify zero SSR hydration or prerender errors.

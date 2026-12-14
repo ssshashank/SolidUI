@@ -48,14 +48,15 @@ const PillsLabel = (props: PillsLabelProps) => {
       {...rest}
       style={{
         "background-color": bg() + "28",
-        padding: "4px 10px",
+        padding: "2px 8px",
         "border-width": "1px",
         "border-color": bg() + "66",
-        "border-radius": "4px",
+        "border-radius": "9999px",
         "margin-right": "5px",
-        "font-size": "12px",
+        "font-size": "11px",
+        "line-height": "1.2",
       }}
-      class={_CN("text-text-primary", props?.style)}>
+      class={_CN("inline-flex items-center text-text-primary", props?.style)}>
       {props.title}
     </span>
   );

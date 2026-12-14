@@ -66,3 +66,32 @@ export const UserOnboardingSchema = v.pipe(
 1. **Always put `v.trim()` before `v.nonEmpty()`** so whitespace-only inputs are rejected cleanly.
 2. **Use `v.forward(v.partialCheck(...), ["targetField"])`** for cross-field rules like password confirmation or date ranges so the error attaches to the exact field.
 3. **Prefer `v.InferOutput<typeof Schema>`** for submit handler payloads so TypeScript guarantees post-transform types.
+
+## File, Date Range & Async Validation Recipes
+
+```ts
+import * as v from "valibot";
+
+// File upload validation (UploadMedia)
+export const AssetSchema = v.pipe(
+  v.file("Please upload a file"),
+  v.mimeType(["image/png", "image/jpeg", "image/webp"], "Only PNG/JPG/WebP allowed"),
+  v.maxSize(5 * 1024 * 1024, "Max file size is 5 MB")
+);
+
+// Date range validation (DatePicker mode="range")
+export const DateRangeSchema = v.pipe(
+  v.object({
+    start: v.date("Start date is required"),
+    end: v.date("End date is required"),
+  }),
+  v.forward(
+    v.partialCheck(
+      [["start"], ["end"]],
+      (i) => i.end >= i.start,
+      "End date must be on or after start date"
+    ),
+    ["end"]
+  )
+);
+```

@@ -1,5 +1,5 @@
 import { isServer } from "@solidjs/web";
-import { createSignal } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 export type ThemeMode = "dark" | "light";
 export type ThemePreset = "warm" | "slate" | "sage" | "rose" | "ocean" | "violet" | "ink";
@@ -80,18 +80,37 @@ function applyThemeToDom(next: ThemeMode, nextPreset: ThemePreset) {
   }
 }
 
-const initialTheme = getInitialTheme();
-const initialPreset = getInitialPreset();
-const [theme, setThemeSignal] = createSignal<ThemeMode>(initialTheme);
-const [preset, setPresetSignal] = createSignal<ThemePreset>(initialPreset);
+// Start with SSR-matching defaults so hydration never mismatches;
+// `onSettled` below syncs the persisted localStorage/DOM theme immediately after mount.
+const [theme, setThemeSignal] = createSignal<ThemeMode>("dark");
+const [preset, setPresetSignal] = createSignal<ThemePreset>("warm");
 
-let initialized = false;
+let synced = false;
+
+function syncThemeFromStorage() {
+  if (isServer || typeof window === "undefined") return;
+  const savedTheme = getInitialTheme();
+  const savedPreset = getInitialPreset();
+  setThemeSignal(savedTheme);
+  setPresetSignal(savedPreset);
+  applyThemeToDom(savedTheme, savedPreset);
+}
 
 export function useTheme() {
-  if (!initialized && !isServer) {
-    initialized = true;
-    applyThemeToDom(initialTheme, initialPreset);
-  }
+  onSettled(() => {
+    if (isServer || typeof window === "undefined") return;
+    if (!synced) {
+      synced = true;
+      syncThemeFromStorage();
+    }
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY || e.key === PRESET_STORAGE_KEY) {
+        syncThemeFromStorage();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  });
 
   const setTheme = (next: ThemeMode) => {
     applyThemeToDom(next, preset());

@@ -1,13 +1,12 @@
 import { useLocation } from "@solidjs/router";
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
-import { ChevronDownIcon } from "../components/_icons/chevronDown";
 import { GithubIcon } from "../components/_icons/github";
 import { HomeIcon } from "../components/_icons/home";
 import { LayersIcon } from "../components/_icons/layers";
 import { SolidUILogo } from "../components/_icons/solidUILogo";
 import { motionNavItem, motionPress } from "../utils/motion";
 import { COMPONENT_CATALOG, INSPECTOR_CATEGORIES } from "./catalog";
-import { getSkillDotClass, SKILLS_CATALOG } from "./skills";
+import { SKILLS_CATALOG } from "./skills";
 import { ThemeControls } from "./ThemeControls";
 
 export interface DocsSidebarProps {
@@ -30,7 +29,6 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const [mobileOpen, setMobileOpen] = createSignal(false);
   const [drawerMounted, setDrawerMounted] = createSignal(false);
   const [drawerVisible, setDrawerVisible] = createSignal(false);
-  const [skillsOpen, setSkillsOpen] = createSignal(location.pathname.startsWith("/skills"));
 
   let desktopSearchRef: HTMLInputElement | undefined;
   let mobileSearchRef: HTMLInputElement | undefined;
@@ -105,28 +103,12 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isOverviewActive = () => location.pathname === "/";
   const isMotionActive = () => location.pathname === "/motion";
   const isPerformanceActive = () => location.pathname === "/performance";
+  const isMcpActive = () => location.pathname === "/mcp";
+  const isGuidesActive = () => location.pathname.startsWith("/guides");
+  const isGraphsActive = () => location.pathname === "/graphs";
+  const isRealtimeActive = () => location.pathname === "/realtime";
+  const isSkillsActive = () => location.pathname.startsWith("/skills");
   const isItemActive = (slug: string) => location.pathname === `/components/${slug}`;
-  const isSkillActive = (slug: string) => location.pathname === `/skills/${slug}`;
-
-  createEffect(
-    () => location.pathname.startsWith("/skills"),
-    (onSkills) => {
-      if (onSkills) setSkillsOpen(true);
-    }
-  );
-
-  const isSkillsExpanded = createMemo(() => skillsOpen() || query().trim().length > 0);
-
-  const filteredSkills = createMemo(() => {
-    const q = query().trim().toLowerCase();
-    if (!q) return SKILLS_CATALOG;
-    return SKILLS_CATALOG.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        s.title.toLowerCase().includes(q) ||
-        s.description.toLowerCase().includes(q)
-    );
-  });
 
   const sidebarContent = (isMobile = false) => (
     <div class="flex h-full flex-col">
@@ -193,19 +175,52 @@ export function DocsSidebar(props: DocsSidebarProps) {
             aria-label="Search components (⌘K)"
             class="w-full rounded-md border border-border bg-bg-surface py-1.5 pr-11 pl-2.5 text-xs text-text-primary placeholder:text-text-tertiary outline-none focus:border-primary-500"
           />
-          <kbd
-            aria-hidden="true"
-            class="pointer-events-none absolute right-2 rounded border border-border bg-bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] leading-none text-text-tertiary"
+          <Show
+            when={query().length > 0}
+            fallback={
+              <kbd
+                aria-hidden="true"
+                class="pointer-events-none absolute right-2 rounded border border-border bg-bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] leading-none text-text-tertiary"
+              >
+                ⌘K
+              </kbd>
+            }
           >
-            ⌘K
-          </kbd>
+            <button
+              type="button"
+              ref={motionPress()}
+              onClick={() => {
+                setQuery("");
+                if (isMobile) mobileSearchRef?.focus();
+                else desktopSearchRef?.focus();
+              }}
+              aria-label="Clear search"
+              title="Clear search"
+              class="absolute right-2 inline-flex h-5 w-5 items-center justify-center rounded border border-border-subtle bg-bg-surface-2 text-text-tertiary transition-colors hover:border-border-strong hover:text-text-primary cursor-pointer"
+            >
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </Show>
         </div>
       </div>
 
       {/* Nav List */}
       <nav
         aria-label="Component navigation"
-        class={["flex-1 overflow-y-auto px-2.5 py-3", !isMobile && "md:pb-14"]}
+        class={["flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 py-3", !isMobile && "md:pb-14"]}
       >
         <a
           ref={motionNavItem()}
@@ -270,68 +285,129 @@ export function DocsSidebar(props: DocsSidebarProps) {
           </span>
         </a>
 
-        {/* Agent Skills Section (Accordion) */}
-        <Show when={filteredSkills().length > 0}>
-          <div class="mb-4">
-            <button
-              type="button"
-              onClick={() => setSkillsOpen((v) => !v)}
-              aria-expanded={isSkillsExpanded() ? "true" : "false"}
-              class="mb-1.5 flex w-full items-center justify-between border-b border-border-subtle px-2.5 pb-1.5 text-left transition-colors duration-[150ms] hover:text-text-primary cursor-pointer"
-            >
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-primary-600 dark:text-primary-400">
-                SKILLS &amp; GUIDES
-              </span>
-              <span class="flex items-center gap-1.5">
-                <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-1.5 py-0.5 font-mono text-[10px] font-medium text-primary-600 dark:text-primary-300">
-                  {filteredSkills().length}
-                </span>
-                <ChevronDownIcon
-                  size={13}
-                  class={[
-                    "text-text-tertiary transition-transform duration-[200ms] ease-[var(--ease-out)]",
-                    isSkillsExpanded() ? "rotate-180" : "",
-                  ]}
-                />
-              </span>
-            </button>
-            <div
-              class={[
-                "grid transition-[grid-template-rows,opacity] duration-[200ms] ease-[var(--ease-out)]",
-                isSkillsExpanded() ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-              ]}
-            >
-              <ul class="min-h-0 overflow-hidden space-y-0.5">
-                <For each={filteredSkills()}>
-                  {(skill) => (
-                    <li>
-                      <a
-                        ref={motionNavItem()}
-                        href={`/skills/${skill.slug}`}
-                        tabindex={isSkillsExpanded() ? undefined : -1}
-                        onClick={() => setMobileOpen(false)}
-                        class={[
-                          "flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs no-underline transition-[background-color,color,border-color] duration-[150ms] ease-[var(--ease-out)] hover:no-underline",
-                          isSkillActive(skill.slug)
-                            ? "bg-primary-subtle-bg font-medium text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
-                            : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
-                        ]}
-                      >
-                        <span class="flex min-w-0 items-center gap-2">
-                          <span
-                            class={["h-1.5 w-1.5 shrink-0 rounded-full", getSkillDotClass(skill.category)]}
-                            aria-hidden="true"
-                          />
-                          <span class="truncate">{skill.name}</span>
-                        </span>
-                      </a>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </div>
-          </div>
-        </Show>
+        <a
+          ref={motionNavItem()}
+          href="/mcp"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isMcpActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4" />
+              <path d="M12 18v4" />
+              <path d="m4.93 4.93 2.83 2.83" />
+              <path d="m16.24 16.24 2.83 2.83" />
+              <path d="M2 12h4" />
+              <path d="M18 12h4" />
+              <path d="m4.93 19.07 2.83-2.83" />
+              <path d="m16.24 7.76 2.83-2.83" />
+            </svg>
+            <span>MCP Configurator</span>
+          </span>
+          <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-primary-600 dark:text-primary-300">
+            MCP
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/guides"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isGuidesActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+            </svg>
+            <span>Content Guides</span>
+          </span>
+          <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-info-subtle-text">
+            SSG
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/graphs"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isGraphsActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="m19 9-5 5-4-4-3 3" />
+            </svg>
+            <span>Graphs &amp; Charts</span>
+          </span>
+          <span class="rounded-full border border-success-subtle-border bg-success-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-success-subtle-text">
+            13
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/realtime"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isRealtimeActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <circle cx="12" cy="20" r="1" />
+            </svg>
+            <span>Solid Realtime</span>
+          </span>
+          <span class="rounded-full border border-warning-subtle-border bg-warning-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-warning-subtle-text">
+            WS
+          </span>
+        </a>
+
+        {/* Agent Skills Link (opens /skills card page) */}
+        <a
+          ref={motionNavItem()}
+          href="/skills"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-4 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isSkillsActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+              <path d="m2 17 10 5 10-5" />
+              <path d="m2 12 10 5 10-5" />
+            </svg>
+            <span>Skills &amp; Guides</span>
+          </span>
+          <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-primary-600 dark:text-primary-300">
+            {SKILLS_CATALOG.length}
+          </span>
+        </a>
 
         <Show
           when={grouped().length > 0}

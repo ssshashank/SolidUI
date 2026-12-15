@@ -8,6 +8,7 @@ import Container from "../container";
 import { Label } from "../label";
 import { Text } from "../text";
 import { MediaRecord, UploadMediaContext, useUploadMedia } from "./context";
+import { FileUpload, type FileUploadItem, type FileUploadProps } from "./fileUpload";
 
 type UploadMediaRootProps = {
   children?: JSX.Element;
@@ -178,7 +179,8 @@ const UploadMedia = {
   Error: UploadMediaError,
   Text,
   Preview: UploadMediaPreview,
+  FileUpload,
 };
 
-export { UploadMedia };
-export type { UploadMediaRootProps };
+export { UploadMedia, FileUpload };
+export type { UploadMediaRootProps, FileUploadItem, FileUploadProps };

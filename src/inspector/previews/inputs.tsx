@@ -34,7 +34,12 @@ import {
   type PromptInputStatus,
 } from "../../components/_common/promptInput";
 import { formatTimeValue, TimePicker, type TimeRangeValue, type TimeValue } from "../../components/_common/timePicker";
-import { UploadMedia } from "../../components/_common/uploadMedia";
+import { TextEditor, type TextEditorAttachment } from "../../components/_common/textEditor";
+import { Signature, type SignaturePoint } from "../../components/_common/signature";
+import { VoiceRecorder } from "../../components/_common/voiceRecorder";
+import { VideoPlayer } from "../../components/_common/videoPlayer";
+import { OTPInput } from "../../components/_common/otpInput";
+import { FileUpload, UploadMedia, type FileUploadItem } from "../../components/_common/uploadMedia";
 import { notifySooner } from "../sooner";
 import {
   Checkbox,
@@ -377,40 +382,55 @@ export function InputPreview() {
   );
 }
 
+const INITIAL_UPLOAD_FILES: FileUploadItem[] = [
+  {
+    id: "f-1",
+    name: "Product Catalog.pdf",
+    badge: "PDF",
+    sizeBytes: 20 * 1024 * 1024,
+    status: "done",
+  },
+  {
+    id: "f-2",
+    name: "Cinema 4D Project File.zip",
+    badge: "ZIP",
+    sizeBytes: 20 * 1024 * 1024,
+    status: "done",
+  },
+  {
+    id: "f-3",
+    name: "Blender Project File.zip",
+    badge: "ZIP",
+    sizeBytes: 300 * 1024 * 1024,
+    uploadedBytes: 150 * 1024 * 1024,
+    progress: 50,
+    status: "uploading",
+  },
+];
+
 export function UploadMediaPreview() {
-  let fileInputRef: HTMLInputElement | undefined;
-  const [count, setCount] = createSignal(0);
+  const [files, setFiles] = createSignal<FileUploadItem[]>(INITIAL_UPLOAD_FILES);
 
   return (
-    <UploadMedia.Root
-      isMultiple
-      onRecordsChange={(records) => setCount(records.length)}
-    >
-      <div class="flex flex-col gap-3">
-        <UploadMedia.Label class="text-xs font-medium text-text-secondary">
-          Attachments ({count()})
-        </UploadMedia.Label>
-        <div class="flex flex-wrap items-center gap-2">
-          <UploadMedia.Input
-            ref={(el) => {
-              fileInputRef = el;
-            }}
-            accept="image/*"
-          />
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => fileInputRef?.click()}
-          >
-            Select Images
-          </Button>
-          <span class="text-xs text-text-tertiary">
-            Supports single or multiple previews with automatic object URL cleanup.
-          </span>
-        </div>
-        <UploadMedia.Preview />
-      </div>
-    </UploadMedia.Root>
+    <div class="w-full flex justify-center">
+      <FileUpload
+        title="Upload Files"
+        subtitle="Upload your user-downloadable files."
+        maxSizeLabel="Max file size up to 1 GB"
+        files={files()}
+        onFilesAdded={(incoming) => {
+          const added: FileUploadItem[] = incoming.map((file, idx) => ({
+            id: `up-${Date.now()}-${idx}`,
+            name: file.name,
+            sizeBytes: file.size || 2 * 1024 * 1024,
+            status: "done",
+          }));
+          setFiles((prev) => [...prev, ...added]);
+        }}
+        onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+        onCancelFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+      />
+    </div>
   );
 }
 
@@ -487,8 +507,8 @@ export function DatePickerPreview() {
   const [multiDates, setMultiDates] = createSignal<Date[]>([new Date()]);
 
   return (
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-wrap gap-1.5">
+    <div class="flex flex-col items-center gap-4">
+      <div class="flex flex-wrap justify-center gap-1.5">
         <For each={["single", "range", "multiple", "month", "datetime"] as const}>
           {(m) => (
             <Button
@@ -502,7 +522,7 @@ export function DatePickerPreview() {
         </For>
       </div>
 
-      <div class="flex flex-wrap gap-2">
+      <div class="flex flex-wrap justify-center gap-2">
         <Button variant="secondary" size="sm" onClick={() => setInline((v) => !v)}>
           Display: {inline() ? "Inline" : "Popover"}
         </Button>
@@ -549,8 +569,8 @@ export function TimePickerPreview() {
   });
 
   return (
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-wrap gap-1.5">
+    <div class="flex flex-col items-center gap-4">
+      <div class="flex flex-wrap justify-center gap-1.5">
         <Button
           variant={mode() === "single" ? "primary" : "secondary"}
           size="sm"
@@ -911,6 +931,169 @@ export function FormValidationPreview() {
           </pre>
         )}
       </Show>
+    </div>
+  );
+}
+
+const SAMPLE_ATTACHMENTS: TextEditorAttachment[] = [
+  {
+    id: "att-1",
+    name: "dashboard-v2.png",
+    url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=120&h=120&fit=crop",
+    status: "uploading",
+  },
+  {
+    id: "att-2",
+    name: "wireframe.png",
+    url: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=120&h=120&fit=crop",
+    status: "uploading",
+  },
+  {
+    id: "att-3",
+    name: "mobile-screens.png",
+    url: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=120&h=120&fit=crop",
+    status: "done",
+  },
+];
+
+export function TextEditorPreview() {
+  const [attachments, setAttachments] = createSignal<TextEditorAttachment[]>(SAMPLE_ATTACHMENTS);
+
+  return (
+    <div class="w-full">
+      <TextEditor
+        initialFormats={["bold"]}
+        initialHtml='These are the files you asked for <span data-mention="oliviarox" contenteditable="false" class="inline-flex items-center rounded-md bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 text-[0.92em] font-medium mx-0.5 select-all">@oliviarox</span> 😃'
+        attachments={attachments()}
+        onAttachFiles={(files) => {
+          const added: TextEditorAttachment[] = files.map((file, idx) => ({
+            id: `upload-${Date.now()}-${idx}`,
+            name: file.name,
+            url: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+            status: "done",
+          }));
+          setAttachments((prev) => [...prev, ...added]);
+        }}
+        onRemoveAttachment={(id) => {
+          setAttachments((prev) => prev.filter((item) => item.id !== id));
+        }}
+        onClear={() => setAttachments([])}
+        onSend={(payload) => {
+          notifySooner(
+            `${payload.blockStyle} • ${payload.text.trim() || "Empty"} (${payload.attachments.length} attachments)`,
+            "success",
+            2200
+          );
+        }}
+        onAiAssist={() => {
+          notifySooner("Polishing draft tone and formatting...", "info", 2000);
+        }}
+      />
+    </div>
+  );
+}
+
+const SAMPLE_SIGNATURE_STROKES: SignaturePoint[][] = [
+  [
+    { x: 0.36, y: 0.62 },
+    { x: 0.41, y: 0.36 },
+    { x: 0.44, y: 0.27 },
+    { x: 0.45, y: 0.56 },
+    { x: 0.38, y: 0.62 },
+    { x: 0.34, y: 0.64 },
+    { x: 0.42, y: 0.52 },
+    { x: 0.48, y: 0.44 },
+  ],
+  [
+    { x: 0.49, y: 0.59 },
+    { x: 0.5, y: 0.59 },
+  ],
+  [
+    { x: 0.52, y: 0.32 },
+    { x: 0.65, y: 0.3 },
+  ],
+  [
+    { x: 0.58, y: 0.31 },
+    { x: 0.54, y: 0.67 },
+  ],
+  [
+    { x: 0.56, y: 0.56 },
+    { x: 0.6, y: 0.53 },
+    { x: 0.61, y: 0.61 },
+    { x: 0.64, y: 0.52 },
+    { x: 0.66, y: 0.61 },
+    { x: 0.71, y: 0.55 },
+  ],
+];
+
+export function SignaturePreview() {
+  return (
+    <div class="w-full flex justify-center">
+      <Signature
+        initialStrokes={SAMPLE_SIGNATURE_STROKES}
+        initialShowError
+        onSaveSignature={() =>
+          notifySooner("Your signature was saved to your profile.", "success", 2000)
+        }
+        onSign={() =>
+          notifySooner("Contract signed and sent to the subsequent signee.", "success", 2400)
+        }
+        onManageSignatures={() =>
+          notifySooner("Opening saved signatures manager...", "info", 1800)
+        }
+        onCancel={() =>
+          notifySooner("Signature dialog dismissed.", "info", 1800)
+        }
+      />
+    </div>
+  );
+}
+
+const SAMPLE_WAVEFORM_BARS = [
+  0.55, 0.25, 0.14, 0.35, 0.72, 0.38, 0.62, 0.85, 0.45, 0.32, 0.75, 0.58,
+  0.28, 0.66, 0.88, 0.44, 0.36, 0.54, 0.22, 0.68, 0.82, 0.48, 0.24, 0.62,
+  0.42, 0.76, 0.34, 0.52,
+];
+
+export function VoiceRecorderPreview() {
+  return (
+    <div class="w-full flex justify-center">
+      <VoiceRecorder
+        initialElapsedMs={23040}
+        initialSamples={SAMPLE_WAVEFORM_BARS}
+        onStop={({ elapsedMs }) =>
+          notifySooner(`Captured ${(elapsedMs / 1000).toFixed(2)}s of audio.`, "success", 2200)
+        }
+        onBookmark={(bm) =>
+          notifySooner(`Bookmarked at ${bm.label}`, "info", 1800)
+        }
+      />
+    </div>
+  );
+}
+
+export function VideoPlayerPreview() {
+  return (
+    <div class="w-full">
+      <VideoPlayer
+        src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+        poster="https://images.unsplash.com/photo-1536240478700-b869070f9279?w=1200&h=675&fit=crop"
+        title="SolidUI Motion & Workflow Demo"
+        onPlay={() => notifySooner("Playing video", "info", 1400)}
+        onPause={() => notifySooner("Video paused", "info", 1400)}
+      />
+    </div>
+  );
+}
+
+export function OTPInputPreview() {
+  return (
+    <div class="w-full flex justify-center">
+      <OTPInput
+        initialValue="123"
+        onComplete={(code) => notifySooner(`Code entered: ${code}`, "info", 1800)}
+        onVerify={(code) => notifySooner(`Verified account with code ${code}`, "success", 2200)}
+      />
     </div>
   );
 }

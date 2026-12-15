@@ -443,7 +443,12 @@ export function TimePicker(props: TimePickerProps) {
         </div>
       </Show>
 
-      <div class="flex items-center justify-between gap-1.5 border-t border-border-subtle pt-2">
+      <div
+        class={_CN(
+          "flex items-center gap-1.5 border-t border-border-subtle pt-2",
+          props.inline ? "justify-center" : "justify-between"
+        )}
+      >
         <div class="flex flex-wrap gap-1">
           <button
             type="button"

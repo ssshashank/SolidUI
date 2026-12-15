@@ -152,10 +152,10 @@ const DropdownContent = (props: DropdownContentProps) => {
   );
 
   createEffect(
-    () => [ctx.isOpen(), ctx.trigger(), ctx.content()] as const,
-    ([open, triggerEl, contentEl]) => {
+    () => [ctx.isOpen(), ctx.trigger(), ctx.content(), props.placement, props.alignEnd] as const,
+    ([open, triggerEl, contentEl, placementProp, alignEnd]) => {
       if (!open || !triggerEl || !contentEl) return;
-      const placement = props.placement ?? (props.alignEnd ? "bottom-end" : "bottom-start");
+      const placement = placementProp ?? (alignEnd ? "bottom-end" : "bottom-start");
       return createFloatingPopper(() => triggerEl, () => contentEl, placement, 8);
     }
   );

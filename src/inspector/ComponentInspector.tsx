@@ -37,6 +37,11 @@ export function ComponentInspector(props: ComponentInspectorProps) {
   const componentJsonCode = createMemo(() => {
     const doc = entry();
     if (!doc) return "{}";
+    if (doc.jsonCode !== undefined) {
+      return typeof doc.jsonCode === "string"
+        ? doc.jsonCode
+        : JSON.stringify(doc.jsonCode, null, 2);
+    }
     const sampleProps: Record<string, unknown> = {};
     for (const p of doc.props.slice(0, 5)) {
       if (p.defaultVal !== undefined) {
@@ -250,7 +255,7 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       <div class="flex min-h-[220px] flex-col justify-center p-5 sm:p-6">
                         <Show when={doc()} keyed>
                           {(activeDoc) => (
-                            <div ref={motionEnter()}>
+                            <div ref={motionEnter()} class="w-full">
                               <Show
                                 when={PreviewComponent()}
                                 fallback={

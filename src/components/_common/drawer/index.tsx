@@ -191,6 +191,8 @@ interface DrawerContentBaseProps extends PrimitiveDivProps, As {
   size?: DrawerSize;
   closeOnBackdropClick?: boolean;
   showCloseButton?: boolean;
+  /** Enable hold-and-drag gesture to slide the drawer closed (defaults to true). */
+  swipeToClose?: boolean;
   style?: string;
 }
 type DrawerContentProps = PolymorphicComponent<DrawerContentBaseProps, "div">;
@@ -205,6 +207,7 @@ export function DrawerContent(props: DrawerContentProps) {
     "size",
     "closeOnBackdropClick",
     "showCloseButton",
+    "swipeToClose",
     "style",
     "class"
   );
@@ -290,6 +293,116 @@ export function DrawerContent(props: DrawerContentProps) {
 
   createFocusTrap(panelEl, () => mounted() && ctx.isOpen(), ctx.trigger);
 
+  const swipeEnabled = () => props.swipeToClose ?? true;
+  let dragStart = { x: 0, y: 0, time: 0, active: false, offset: 0 };
+
+  const computeDragOffset = (dx: number, dy: number, side: DrawerSide): number => {
+    switch (side) {
+      case "right":
+        return dx >= 0 ? dx : dx * 0.15;
+      case "left":
+        return dx <= 0 ? dx : dx * 0.15;
+      case "bottom":
+        return dy >= 0 ? dy : dy * 0.15;
+      case "top":
+        return dy <= 0 ? dy : dy * 0.15;
+    }
+  };
+
+  const applyDragTransform = (panel: HTMLElement, side: DrawerSide, offset: number) => {
+    const isHorizontal = side === "left" || side === "right";
+    panel.style.transform = isHorizontal
+      ? `translate3d(${offset}px, 0, 0)`
+      : `translate3d(0, ${offset}px, 0)`;
+
+    const backdrop = backdropEl();
+    if (backdrop) {
+      const rect = panel.getBoundingClientRect();
+      const span = isHorizontal ? rect.width || 360 : rect.height || 360;
+      const ratio = Math.min(1, Math.abs(offset) / span);
+      backdrop.style.opacity = String(Math.max(0.15, 1 - ratio * 0.85));
+    }
+  };
+
+  const handlePointerDown = (e: PointerEvent) => {
+    if (!swipeEnabled() || !ctx.isOpen()) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target?.closest("button, a, input, textarea, select, [role='slider'], [data-no-drag]")
+    ) {
+      return;
+    }
+    const panel = panelEl();
+    if (!panel) return;
+    dragStart = { x: e.clientX, y: e.clientY, time: Date.now(), active: true, offset: 0 };
+    if (typeof panel.setPointerCapture === "function") {
+      try {
+        panel.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore in synthetic test environments
+      }
+    }
+  };
+
+  const handlePointerMove = (e: PointerEvent) => {
+    if (!dragStart.active) return;
+    const panel = panelEl();
+    if (!panel) return;
+    const side = activeSide();
+    const dx = e.clientX - dragStart.x;
+    const dy = e.clientY - dragStart.y;
+    const offset = computeDragOffset(dx, dy, side);
+    dragStart.offset = offset;
+    applyDragTransform(panel, side, offset);
+  };
+
+  const handlePointerEnd = () => {
+    if (!dragStart.active) return;
+    dragStart.active = false;
+    const panel = panelEl();
+    const backdrop = backdropEl();
+    if (!panel) return;
+
+    const side = activeSide();
+    const isHorizontal = side === "left" || side === "right";
+    const rect = panel.getBoundingClientRect();
+    const span = isHorizontal ? rect.width || 360 : rect.height || 360;
+    const elapsed = Math.max(1, Date.now() - dragStart.time);
+    const velocity = Math.abs(dragStart.offset) / elapsed;
+    const outward =
+      (side === "right" && dragStart.offset > 0) ||
+      (side === "left" && dragStart.offset < 0) ||
+      (side === "bottom" && dragStart.offset > 0) ||
+      (side === "top" && dragStart.offset < 0);
+
+    const shouldClose =
+      outward && (Math.abs(dragStart.offset) > Math.min(110, span * 0.28) || velocity > 0.45);
+
+    if (shouldClose) {
+      ctx.close();
+      return;
+    }
+
+    animate(panel, { transform: "translate3d(0px, 0px, 0px)" }, { duration: 0.22, ease: EASE_DRAWER });
+    if (backdrop) {
+      animate(backdrop, { opacity: 1 }, { duration: 0.2, ease: EASE_OUT });
+    }
+  };
+
+  const grabHandleClass = () => {
+    switch (activeSide()) {
+      case "left":
+        return "right-1.5 top-1/2 -translate-y-1/2 h-10 w-1";
+      case "top":
+        return "bottom-1.5 left-1/2 -translate-x-1/2 h-1 w-10";
+      case "bottom":
+        return "top-1.5 left-1/2 -translate-x-1/2 h-1 w-10";
+      case "right":
+      default:
+        return "left-1.5 top-1/2 -translate-y-1/2 h-10 w-1";
+    }
+  };
+
   return (
     <Show when={mounted() && !isServer && typeof document !== "undefined"}>
       <Portal mount={document.body}>
@@ -321,14 +434,27 @@ export function DrawerContent(props: DrawerContentProps) {
             ctx.setContent(node);
             props.ref?.(node);
           }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
           class={_CN(
-            "fixed z-[106] flex flex-col border-border-strong bg-bg-surface text-text-primary will-change-transform",
+            "fixed z-[106] flex flex-col border-border-strong bg-bg-surface text-text-primary will-change-transform touch-pan-y",
             getPanelPlacementClass(activeSide(), activeSize()),
             props.style,
             props.class
           )}
           {...rest}
         >
+          <Show when={swipeEnabled()}>
+            <span
+              aria-hidden="true"
+              class={_CN(
+                "pointer-events-none absolute z-10 rounded-full bg-border-strong/80",
+                grabHandleClass()
+              )}
+            />
+          </Show>
           <Show when={props.showCloseButton ?? true}>
             <button
               ref={closeBtnRef}

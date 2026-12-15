@@ -261,9 +261,9 @@ export function DatePicker(props: DatePickerProps) {
   createOutsideClick(isOpen, triggerEl, contentEl, () => setIsOpen(false));
 
   const pickerPanel = () => (
-    <div class="flex flex-col gap-3 text-xs text-text-primary sm:flex-row">
+    <div class="flex flex-col gap-3 text-xs text-text-primary sm:flex-row sm:items-stretch">
       <Show when={props.presets && (mode() === "single" || mode() === "range" || mode() === "datetime")}>
-        <div class="flex flex-row flex-wrap gap-1 border-b border-border-subtle pb-2 sm:w-32 sm:flex-col sm:border-b-0 sm:border-r sm:pb-0 sm:pr-2.5">
+        <div class="flex flex-row flex-wrap gap-1 border-b border-border-subtle pb-2 sm:w-32 sm:shrink-0 sm:flex-col sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
           <span class="hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-tertiary sm:block">
             Quick Select
           </span>
@@ -367,14 +367,16 @@ export function DatePicker(props: DatePickerProps) {
                 </button>
               </div>
 
-              <div class="mb-1 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-text-tertiary">
-                <For each={WEEKDAYS}>{(dayLabel) => <span>{dayLabel}</span>}</For>
+              <div class="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-text-tertiary">
+                <For each={WEEKDAYS}>
+                  {(dayLabel) => <span class="flex h-7 w-full items-center justify-center">{dayLabel}</span>}
+                </For>
               </div>
 
               <div role="grid" class="grid grid-cols-7 gap-1">
                 <For each={cells()}>
                   {(cell) => (
-                    <Show when={cell} fallback={<span class="aspect-square" aria-hidden="true" />}>
+                    <Show when={cell} fallback={<span class="w-full aspect-square" aria-hidden="true" />}>
                       {(day) => {
                         const selected = () => isDaySelected(day());
                         const inRange = () => isDayInRange(day());
@@ -391,7 +393,7 @@ export function DatePicker(props: DatePickerProps) {
                             onClick={() => handleDayClick(day())}
                             aria-selected={selected() ? "true" : "false"}
                             class={_CN(
-                              "flex aspect-square items-center justify-center rounded-md text-xs transition-colors duration-[110ms]",
+                              "flex w-full aspect-square items-center justify-center rounded-md text-xs tabular-nums transition-colors duration-[110ms]",
                               disabled()
                                 ? "cursor-not-allowed text-text-disabled"
                                 : selected()

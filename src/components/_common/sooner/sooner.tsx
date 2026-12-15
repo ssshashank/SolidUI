@@ -57,27 +57,54 @@ const SoonerItemCard = (props: SoonerItemCardProps) => {
   const [visible, setVisible] = createSignal<boolean>(false);
 
   onSettled(() => {
-    requestAnimationFrame(() => setVisible(true));
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setVisible(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
   });
 
   const variantStyle = () => _soonerVariantStyle[props.sooner.variant ?? "default"];
   const hiddenTransform = () =>
-    props.isBottom ? "opacity-0 translate-y-4 scale-[0.97]" : "opacity-0 -translate-y-4 scale-[0.97]";
+    props.isBottom
+      ? "opacity-0 translate-y-5 scale-[0.94] blur-[2px]"
+      : "opacity-0 -translate-y-5 scale-[0.94] blur-[2px]";
+
+  const dotColor = () => {
+    switch (props.sooner.variant) {
+      case "success":
+        return "bg-emerald-500";
+      case "error":
+        return "bg-red-500";
+      case "warning":
+        return "bg-amber-500";
+      case "info":
+        return "bg-sky-500";
+      default:
+        return "bg-text-tertiary";
+    }
+  };
 
   return (
     <div
       data-animated
       class={_CN(
-        "relative flex items-center justify-between gap-3 px-4 py-2.5 rounded-md border text-xs font-medium",
-        "min-w-[240px] max-w-sm w-full",
-        "transition-[opacity,transform] duration-[350ms] ease",
+        "relative flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs font-medium shadow-lg backdrop-blur-sm",
+        "min-w-[260px] max-w-sm w-full",
+        "transition-[opacity,transform,filter] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity]",
         variantStyle(),
-        visible() ? "opacity-100 translate-y-0 scale-100" : hiddenTransform()
+        visible() ? "opacity-100 translate-y-0 scale-100 blur-0" : hiddenTransform()
       )}
       role="status"
       aria-live="polite">
-      <div class="flex-1 min-w-0">
-        {typeof props.sooner.content === "string" ? <span>{props.sooner.content}</span> : props.sooner.content}
+      <div class="flex items-center gap-2.5 flex-1 min-w-0">
+        <span class={_CN("h-2 w-2 shrink-0 rounded-full", dotColor())} aria-hidden="true" />
+        <div class="flex-1 min-w-0">
+          {typeof props.sooner.content === "string" ? <span>{props.sooner.content}</span> : props.sooner.content}
+        </div>
       </div>
     </div>
   );

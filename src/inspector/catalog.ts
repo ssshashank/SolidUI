@@ -28,6 +28,7 @@ export interface ComponentDocEntry {
   details: string[];
   props: PropDoc[];
   usageCode: string;
+  jsonCode?: Record<string, unknown> | string;
 }
 
 export const INSPECTOR_CATEGORIES: InspectorCategory[] = [
@@ -349,8 +350,8 @@ export function ValidatedExample() {
     category: "Inputs & Controls",
     summary: "Single or multi-file upload primitives with live thumbnail previews and automatic blob URL revocation.",
     sourcePath: "src/components/_common/uploadMedia/index.tsx",
-    importStatement: 'import { UploadMedia } from "../components/_common/uploadMedia";',
-    exports: ["UploadMedia", "UploadMediaRootProps"],
+    importStatement: 'import { UploadMedia, FileUpload } from "../components/_common/uploadMedia";',
+    exports: ["UploadMedia", "UploadMediaRootProps", "FileUpload", "FileUploadProps", "FileUploadItem"],
     details: [
       "Supports controlled (`records`, `setRecords`) or uncontrolled state with `isMultiple` flag.",
       "Automatically calls `URL.revokeObjectURL` when attachments are replaced or removed.",
@@ -360,19 +361,49 @@ export function ValidatedExample() {
       { name: "onRecordsChange", type: "(records: MediaRecord[]) => void", description: "Called whenever selected files change." },
       { name: "records / setRecords", type: "Accessor<MediaRecord[]> / Setter", description: "Optional controlled records state." },
     ],
-    usageCode: `import { UploadMedia } from "../components/_common/uploadMedia";
+    usageCode: `import { createSignal } from "solid-js";
+import { FileUpload, type FileUploadItem } from "../components/_common/uploadMedia";
 
-export function UploadExample() {
-  let inputEl: HTMLInputElement | undefined;
+export function UploadFilesExample() {
+  const [files, setFiles] = createSignal<FileUploadItem[]>([
+    { id: "f-1", name: "Product Catalog.pdf", badge: "PDF", sizeBytes: 20 * 1024 * 1024, status: "done" },
+    { id: "f-2", name: "Cinema 4D Project File.zip", badge: "ZIP", sizeBytes: 20 * 1024 * 1024, status: "done" },
+    {
+      id: "f-3",
+      name: "Blender Project File.zip",
+      badge: "ZIP",
+      sizeBytes: 300 * 1024 * 1024,
+      uploadedBytes: 150 * 1024 * 1024,
+      progress: 50,
+      status: "uploading",
+    },
+  ]);
 
   return (
-    <UploadMedia.Root isMultiple>
-      <UploadMedia.Input ref={(el) => (inputEl = el)} accept="image/*" />
-      <button onClick={() => inputEl?.click()}>Choose Files</button>
-      <UploadMedia.Preview />
-    </UploadMedia.Root>
+    <FileUpload
+      title="Upload Files"
+      subtitle="Upload your user-downloadable files."
+      maxSizeLabel="Max file size up to 1 GB"
+      files={files()}
+      onRemoveFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+      onCancelFile={(id) => setFiles((prev) => prev.filter((f) => f.id !== id))}
+    />
   );
 }`,
+    jsonCode: {
+      type: "FileUpload",
+      props: {
+        title: "Upload Files",
+        subtitle: "Upload your user-downloadable files.",
+        maxSizeLabel: "Max file size up to 1 GB",
+        multiple: true,
+        files: [
+          { id: "f-1", name: "Product Catalog.pdf", badge: "PDF", sizeBytes: 20971520, status: "done" },
+          { id: "f-2", name: "Cinema 4D Project File.zip", badge: "ZIP", sizeBytes: 20971520, status: "done" },
+          { id: "f-3", name: "Blender Project File.zip", badge: "ZIP", sizeBytes: 314572800, uploadedBytes: 157286400, progress: 50, status: "uploading" },
+        ],
+      },
+    },
   },
   {
     slug: "multi-select",
@@ -486,6 +517,238 @@ export function TimePickerExample() {
 }`,
   },
   {
+    slug: "text-editor",
+    name: "TextEditor",
+    category: "Inputs & Controls",
+    summary: "Rich message & document composer with block-style selector, inline formatting toolbar, @mention autocomplete, emoji picker, attachment upload badges, and split send action.",
+    sourcePath: "src/components/_common/textEditor/index.tsx",
+    importStatement: 'import { TextEditor } from "../components/_common/textEditor";',
+    exports: [
+      "TextEditor",
+      "TextEditorProps",
+      "TextEditorAttachment",
+      "TextEditorMention",
+      "TextEditorBlockStyle",
+      "TextEditorFormat",
+      "TextEditorSubmitPayload",
+    ],
+    details: [
+      "Top toolbar groups a block-style dropdown (`Body 1`, `Heading 1–3`, `Quote`, `Code`), inline formatting (`B`, `I`, `U`), lists, quote/code/link actions, and a destructive clear button.",
+      "Editable surface supports inline `@mention` pills (typing `@` opens suggestions), quick emoji picker, and `Cmd/Ctrl+B/I/U/Enter` shortcuts.",
+      "Attachment strip renders square media thumbnails with top-left `uploading` spinner, `done` checkmark, and `error` badges.",
+      "Bottom action bar includes file attachment (`+`), voice, video, AI assist, overflow menu, and a split send button with delivery mode dropdown.",
+    ],
+    props: [
+      { name: "initialHtml", type: "string", description: "Initial HTML rendered inside the editable surface." },
+      { name: "placeholder", type: "string", defaultVal: '"Write a message..."', description: "Placeholder text shown when the editor is empty." },
+      { name: "initialBlockStyle", type: "TextEditorBlockStyle", defaultVal: '"Body 1"', description: "Initial block typography style." },
+      { name: "attachments", type: "TextEditorAttachment[]", description: "Controlled attachment thumbnails with uploading/done/error status badges." },
+      { name: "mentions", type: "TextEditorMention[]", description: "Custom mention suggestions list shown when typing `@`." },
+      { name: "onSend", type: "(payload: TextEditorSubmitPayload) => void", description: "Called when clicking Send or pressing Cmd/Ctrl+Enter." },
+      { name: "onClear", type: "() => void", description: "Called when clicking the trash/clear button." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { TextEditor, type TextEditorAttachment } from "../components/_common/textEditor";
+
+export function MessageComposer() {
+  const [attachments, setAttachments] = createSignal<TextEditorAttachment[]>([
+    { id: "att-1", name: "dashboard-v2.png", url: "/dashboard-v2.png", status: "uploading" },
+    { id: "att-2", name: "wireframe.png", url: "/wireframe.png", status: "uploading" },
+    { id: "att-3", name: "mobile-screens.png", url: "/mobile-screens.png", status: "done" },
+  ]);
+
+  return (
+    <TextEditor
+      initialFormats={["bold"]}
+      initialHtml='These are the files you asked for <span data-mention="oliviarox">@oliviarox</span> 😃'
+      attachments={attachments()}
+      onRemoveAttachment={(id) => setAttachments((prev) => prev.filter((a) => a.id !== id))}
+      onClear={() => setAttachments([])}
+      onSend={(payload) => console.log(payload)}
+    />
+  );
+}`,
+    jsonCode: {
+      type: "TextEditor",
+      props: {
+        initialBlockStyle: "Body 1",
+        initialFormats: ["bold"],
+        placeholder: "Write a message...",
+        attachments: [
+          { id: "att-1", name: "dashboard-v2.png", status: "uploading" },
+          { id: "att-2", name: "wireframe.png", status: "uploading" },
+          { id: "att-3", name: "mobile-screens.png", status: "done" },
+        ],
+      },
+    },
+  },
+  {
+    slug: "otp-input",
+    name: "OTPInput",
+    category: "Inputs & Controls",
+    summary: "6-digit verification code input card with auto-advancing focus, paste distribution, keyboard arrow/backspace navigation, and inline validation.",
+    sourcePath: "src/components/_common/otpInput/index.tsx",
+    importStatement: 'import { OTPInput } from "../components/_common/otpInput";',
+    exports: ["OTPInput", "OTPInputProps"],
+    details: [
+      "Auto-advances focus on digit entry, supports `Backspace` backward clearing, `ArrowLeft`/`ArrowRight` navigation, and full clipboard paste.",
+      "Includes `autocomplete=\"one-time-code\"` for OS SMS autofill and numeric/alphanumeric validation.",
+      "Displays an inline `role=\"alert\"` message when submitting an incomplete code.",
+    ],
+    props: [
+      { name: "length", type: "number", defaultVal: "6", description: "Number of OTP digit cells." },
+      { name: "initialValue", type: "string", description: "Optional pre-filled OTP digits." },
+      { name: "mode", type: '"numeric" | "alphanumeric"', defaultVal: '"numeric"', description: "Allowed character set." },
+      { name: "onComplete", type: "(code: string) => void", description: "Called automatically when all cells are filled." },
+      { name: "onVerify", type: "(code: string) => void", description: "Called when clicking Verify Account with a complete code." },
+    ],
+    usageCode: `import { OTPInput } from "../components/_common/otpInput";
+
+export function VerifyCodeCard() {
+  return (
+    <OTPInput
+      initialValue="123"
+      onComplete={(code) => console.log("Complete:", code)}
+      onVerify={(code) => console.log("Verified:", code)}
+    />
+  );
+}`,
+    jsonCode: {
+      type: "OTPInput",
+      props: {
+        title: "Verification Code",
+        description: "We sent a 6-digit code to your device.",
+        length: 6,
+        initialValue: "123",
+        submitLabel: "Verify Account",
+      },
+    },
+  },
+  {
+    slug: "video-player",
+    name: "VideoPlayer",
+    category: "Inputs & Controls",
+    summary: "Custom HTML5 video player with buffered seek bar, skip ±10s, volume slider, playback speed menu, Picture-in-Picture, fullscreen, and keyboard shortcuts.",
+    sourcePath: "src/components/_common/videoPlayer/index.tsx",
+    importStatement: 'import { VideoPlayer } from "../components/_common/videoPlayer";',
+    exports: ["VideoPlayer", "VideoPlayerProps", "formatVideoTime"],
+    details: [
+      "Interactive seek slider shows buffered percentage and played progress, plus hover scrubber thumb.",
+      "Includes Play/Pause, ±10s skip, Mute/Volume slider, playback speed selector (`0.5x`–`2x`), Picture-in-Picture, and Fullscreen.",
+      "Supports keyboard shortcuts when focused: `Space`/`k` (play/pause), `m` (mute), `f` (fullscreen), and `ArrowLeft`/`ArrowRight` (±5s).",
+    ],
+    props: [
+      { name: "src", type: "string", description: "Video source URL." },
+      { name: "poster", type: "string", description: "Optional poster image URL." },
+      { name: "title", type: "string", description: "Optional title overlay in the top-left corner." },
+      { name: "playbackRates", type: "number[]", defaultVal: "[0.5, 1, 1.25, 1.5, 2]", description: "Available playback speed options." },
+      { name: "muted / loop / autoPlay", type: "boolean", defaultVal: "false", description: "Standard HTML5 media playback flags." },
+    ],
+    usageCode: `import { VideoPlayer } from "../components/_common/videoPlayer";
+
+export function DemoVideo() {
+  return (
+    <VideoPlayer
+      src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+      poster="https://images.unsplash.com/photo-1536240478700-b869070f9279?w=1200&h=675&fit=crop"
+      title="SolidUI Motion & Workflow Demo"
+    />
+  );
+}`,
+    jsonCode: {
+      type: "VideoPlayer",
+      props: {
+        title: "SolidUI Motion & Workflow Demo",
+        src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        poster: "https://images.unsplash.com/photo-1536240478700-b869070f9279?w=1200&h=675&fit=crop",
+        playbackRates: [0.5, 1, 1.25, 1.5, 2],
+      },
+    },
+  },
+  {
+    slug: "voice-recorder",
+    name: "VoiceRecorder",
+    category: "Inputs & Controls",
+    summary: "Live audio & voice-note recorder with real-time waveform bars, centered red playhead timer, pause/stop/reset controls, and timestamp bookmarking.",
+    sourcePath: "src/components/_common/voiceRecorder/index.tsx",
+    importStatement: 'import { VoiceRecorder } from "../components/_common/voiceRecorder";',
+    exports: ["VoiceRecorder", "VoiceRecorderProps", "VoiceRecorderStatus", "VoiceRecorderBookmark", "formatVoiceTimestamp"],
+    details: [
+      "Captures microphone audio via `MediaDevices.getUserMedia` + `AudioContext` `AnalyserNode` (with smooth simulated waveform fallback when mic permission is unavailable).",
+      "Centered red playhead displays `m:ss:cs` tabular elapsed time above the live amplitude bars and unrecorded baseline.",
+      "Includes Play/Record, Pause, Stop (returning `{ elapsedMs, samples, blob }`), and Bookmark timestamp controls.",
+    ],
+    props: [
+      { name: "initialSamples", type: "number[]", description: "Initial normalized amplitude bars (0..1) shown on the left half." },
+      { name: "initialElapsedMs", type: "number", defaultVal: "0", description: "Initial elapsed time in milliseconds." },
+      { name: "onStop", type: "(payload: { elapsedMs: number; samples: number[]; blob?: Blob }) => void", description: "Called when stopping a recording." },
+      { name: "onBookmark", type: "(bookmark: VoiceRecorderBookmark) => void", description: "Called when clicking the bookmark button." },
+    ],
+    usageCode: `import { VoiceRecorder } from "../components/_common/voiceRecorder";
+
+export function VoiceNoteExample() {
+  return (
+    <VoiceRecorder
+      initialElapsedMs={23040}
+      initialSamples={[0.55, 0.25, 0.14, 0.35, 0.72, 0.38, 0.62, 0.85, 0.45]}
+      onBookmark={(bm) => console.log("Bookmarked:", bm.label)}
+    />
+  );
+}`,
+    jsonCode: {
+      type: "VoiceRecorder",
+      props: {
+        initialElapsedMs: 23040,
+        initialStatus: "paused",
+        initialSamples: [0.55, 0.25, 0.14, 0.35, 0.72, 0.38, 0.62, 0.85, 0.45],
+      },
+    },
+  },
+  {
+    slug: "signature",
+    name: "Signature",
+    category: "Inputs & Controls",
+    summary: "Interactive contract signature pad with canvas stroke drawing, undo/clear, save signature, legal terms toggle with inline validation, and action footer.",
+    sourcePath: "src/components/_common/signature/index.tsx",
+    importStatement: 'import { Signature } from "../components/_common/signature";',
+    exports: ["Signature", "SignatureProps", "SignaturePoint"],
+    details: [
+      "HTML5 `<canvas>` drawing pad with pointer capture, HiDPI scaling, `Back` (undo last stroke), `Clear`, and `Save signature` PNG export.",
+      "Includes a legal terms switch with inline `role=\"alert\"` validation banner when submitting without confirmation.",
+      "Header displays an `ESC` hint and close button; footer includes `Manage signatures`, `Cancel`, and `Sign the contract`.",
+    ],
+    props: [
+      { name: "title", type: "string", defaultVal: '"Sign the contract"', description: "Dialog/card heading." },
+      { name: "initialStrokes", type: "SignaturePoint[][]", description: "Optional normalized strokes to pre-populate the canvas." },
+      { name: "initialAgreed", type: "boolean", defaultVal: "false", description: "Initial state of the agreement switch." },
+      { name: "onSign", type: "(payload: { dataUrl: string; agreed: boolean }) => void", description: "Called when submitted while agreed." },
+      { name: "onSaveSignature", type: "(dataUrl: string) => void", description: "Called with PNG data URL when clicking Save signature." },
+    ],
+    usageCode: `import { Signature } from "../components/_common/signature";
+
+export function ContractSignModal() {
+  return (
+    <Signature
+      title="Sign the contract"
+      initialShowError
+      onSaveSignature={(dataUrl) => console.log("Saved:", dataUrl)}
+      onSign={({ dataUrl }) => console.log("Signed:", dataUrl)}
+      onCancel={() => console.log("Cancelled")}
+    />
+  );
+}`,
+    jsonCode: {
+      type: "Signature",
+      props: {
+        title: "Sign the contract",
+        description: "This contract will be signed by and sent to the subsequent signee",
+        initialAgreed: false,
+        initialShowError: true,
+        showEscHint: true,
+      },
+    },
+  },
+  {
     slug: "prompt-input",
     name: "PromptInput",
     category: "AI",
@@ -571,8 +834,8 @@ export function ChatPromptExample() {
     category: "Layout & Surfaces",
     summary: "Surface wrappers including Card primitives and the dark SectionCard container.",
     sourcePath: "src/components/_common/card/index.tsx",
-    importStatement: 'import { Card, CardSubtitle, CardImage, SectionCard } from "../components/_common/card";',
-    exports: ["Card", "CardSubtitle", "CardImage", "SectionCard", "SectionCardProps"],
+    importStatement: 'import { Card, CardSubtitle, CardImage, SectionCard, EventCard } from "../components/_common/card";',
+    exports: ["Card", "CardSubtitle", "CardImage", "SectionCard", "SectionCardProps", "EventCard", "EventCardProps"],
     details: [
       "`SectionCard` provides a dark `#151619` card with an icon, title, optional `headerAction`, and optional divider.",
       "`Card`, `CardSubtitle`, and `CardImage` provide composable light card primitives.",
@@ -584,23 +847,74 @@ export function ChatPromptExample() {
       { name: "divided (SectionCard)", type: "boolean", defaultVal: "true", description: "Toggles bottom border on the card header." },
       { name: "class / bodyClass", type: "string", description: "Extra classes for outer card and body." },
     ],
-    usageCode: `import { SectionCard } from "../components/_common/card";
-import { LayersIcon } from "../components/_icons/layers";
-import { Button } from "../components/_common/button";
+    usageCode: `import { EventCard } from "../components/_common/card";
 
-export function CardExample() {
+export function EventCardsExample() {
   return (
-    <SectionCard
-      title="Deployment Spec"
-      icon={<LayersIcon size={16} class="text-primary-400" />}
-      headerAction={<Button variant="secondary" size="sm">Edit</Button>}
-    >
-      <p class="text-sm text-text-secondary">
-        Dark section card with header action and optional divider.
-      </p>
-    </SectionCard>
+    <div class="flex flex-col gap-4">
+      <EventCard
+        date="April 27"
+        time="5:00 PM"
+        title="Poolside Party"
+        location="Los Angeles, CA"
+        amount="$5,790.00"
+        trendLabel="Today"
+        trendValue="6.5%"
+        trendDirection="up"
+        extraAttendeesLabel="+45 more"
+        attendeeSuffix="are down"
+      />
+      <EventCard
+        date="June 4"
+        time="7:00 PM"
+        title="Rave"
+        location="Miami, FL"
+        amount="$0.00"
+        trendLabel="Today"
+        trendValue="0.0%"
+        trendDirection="flat"
+        statusLabel="Draft"
+        showPublish
+      />
+    </div>
   );
 }`,
+    jsonCode: {
+      type: "Stack",
+      props: { gap: 16 },
+      children: [
+        {
+          type: "EventCard",
+          props: {
+            date: "April 27",
+            time: "5:00 PM",
+            title: "Poolside Party",
+            location: "Los Angeles, CA",
+            amount: "$5,790.00",
+            trendLabel: "Today",
+            trendValue: "6.5%",
+            trendDirection: "up",
+            extraAttendeesLabel: "+45 more",
+            attendeeSuffix: "are down",
+          },
+        },
+        {
+          type: "EventCard",
+          props: {
+            date: "June 4",
+            time: "7:00 PM",
+            title: "Rave",
+            location: "Miami, FL",
+            amount: "$0.00",
+            trendLabel: "Today",
+            trendValue: "0.0%",
+            trendDirection: "flat",
+            statusLabel: "Draft",
+            showPublish: true,
+          },
+        },
+      ],
+    },
   },
   {
     slug: "container",
@@ -876,21 +1190,41 @@ export function ModalExample() {
       <Modal.Trigger class="rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-xs text-text-primary">
         Open Modal
       </Modal.Trigger>
-      <Modal.Body class="w-[380px] rounded-lg bg-bg-surface border border-border p-4 text-text-primary">
-        <Modal.Header class="mb-2">
-          <Modal.Title class="text-base font-semibold">Confirm Action</Modal.Title>
-          <Modal.Subtitle class="text-xs text-text-secondary">
-            This runs inside a Portal with Escape support.
-          </Modal.Subtitle>
+      <Modal.Body placement="center" class="w-full max-w-md rounded-2xl border border-border bg-bg-surface p-0 overflow-hidden">
+        <Modal.Header class="flex items-center gap-2 border-b border-border-subtle px-3.5 py-2.5">
+          <Input.Root>
+            <Input.Field placeholder="Search..." class="border-0 bg-transparent px-0 py-0 text-sm" />
+          </Input.Root>
         </Modal.Header>
-        <Modal.Footer class="mt-4 flex justify-end gap-2">
-          <Modal.Close class="px-3 py-1.5 text-xs text-text-secondary">Cancel</Modal.Close>
-          <Modal.Close class="rounded-md bg-primary-600 px-3 py-1.5 text-xs text-white">Confirm</Modal.Close>
+        <Modal.Content class="px-3.5 py-2.5 space-y-3">
+          <p class="text-[11px] font-medium text-text-tertiary">Quick Actions</p>
+          <Modal.Close as="button" class="w-full text-left text-xs py-1.5">Product Analytics</Modal.Close>
+        </Modal.Content>
+        <Modal.Footer class="flex items-center gap-3.5 border-t border-border-subtle px-3.5 py-2 text-[11px] text-text-tertiary">
+          <span>Move</span>
+          <span>Select</span>
+          <Modal.Close as="button">ESC Quit</Modal.Close>
         </Modal.Footer>
       </Modal.Body>
     </Modal.Root>
   );
 }`,
+    jsonCode: {
+      type: "Modal",
+      props: { placement: "center", maxWidth: "md" },
+      children: [
+        { type: "ModalHeader", props: { placeholder: "Search..." } },
+        {
+          type: "ModalContent",
+          props: {
+            tags: ["Analytics", "Shop", "Watchlist"],
+            recent: ["Adventure Time BMO Nintendo Original", "NorteDesignGo", "MoonSpirit", "Purpleheartstore"],
+            quickActions: ["Product Analytics", "Shop Analyzer", "Keyword Research"],
+          },
+        },
+        { type: "ModalFooter", props: { hints: ["Move", "Select", "ESC Quit"] } },
+      ],
+    },
   },
   {
     slug: "dropdown",
@@ -913,20 +1247,39 @@ export function ModalExample() {
     ],
     usageCode: `import { Dropdown, DropdownTrigger, DropdownContent, DropdownItem } from "../components/_common/dropdown";
 
-export function DropdownExample() {
+export function ProfileDropdownExample() {
   return (
     <Dropdown>
-      <DropdownTrigger style="w-auto" class="rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-xs text-text-primary">
-        Actions
+      <DropdownTrigger style="w-auto" class="rounded-xl border border-border bg-bg-surface px-3 py-2 text-xs font-medium">
+        Wei Chan ▾
       </DropdownTrigger>
-      <DropdownContent class="min-w-[160px]">
-        <DropdownItem>Inspect</DropdownItem>
-        <DropdownItem>Restart</DropdownItem>
-        <DropdownItem class="text-danger-subtle-text">Remove</DropdownItem>
+      <DropdownContent placement="bottom-start" class="w-[272px] rounded-2xl border border-border bg-bg-surface p-2">
+        <div class="px-2 py-2 text-xs font-semibold">Wei Chan @weichan · PRO</div>
+        <DropdownItem>Activity</DropdownItem>
+        <DropdownItem>Integrations</DropdownItem>
+        <DropdownItem>Settings</DropdownItem>
+        <DropdownItem>Add Account</DropdownItem>
+        <DropdownItem>Logout</DropdownItem>
       </DropdownContent>
     </Dropdown>
   );
 }`,
+    jsonCode: {
+      type: "Dropdown",
+      props: { placement: "bottom-start" },
+      children: [
+        { type: "DropdownTrigger", props: { label: "Wei Chan" } },
+        {
+          type: "DropdownContent",
+          props: {
+            profile: { name: "Wei Chan", handle: "@weichan", email: "wei@alignui.com", badge: "PRO" },
+            darkModeToggle: true,
+            items: ["Activity", "Integrations", "Settings", "Add Account", "Logout"],
+            footer: "v.1.5.69 · Terms & Conditions",
+          },
+        },
+      ],
+    },
   },
   {
     slug: "popover",
@@ -948,18 +1301,40 @@ export function DropdownExample() {
     ],
     usageCode: `import { Popover, PopoverTrigger, PopoverContent } from "../components/_common/popover";
 
-export function PopoverExample() {
+export function InvitePopoverExample() {
   return (
     <Popover>
-      <PopoverTrigger style="w-auto rounded-md border border-border bg-bg-surface-2 px-3 py-1.5 text-xs text-text-primary">
-        Quick Info
+      <PopoverTrigger style="w-auto rounded-xl border border-border bg-bg-surface px-3.5 py-2 text-xs font-medium">
+        Invite Teammates
       </PopoverTrigger>
-      <PopoverContent style="w-60 rounded-lg border border-border bg-bg-surface-2 p-3 text-xs text-text-primary">
-        Anchored floating popover content.
+      <PopoverContent placement="bottom-start" style="w-[390px] rounded-2xl border border-border bg-bg-surface p-4 text-xs">
+        <h3 class="text-sm font-semibold">Invite Teammates</h3>
+        <p class="mt-2 text-text-secondary">Shareable Link is now Live!</p>
       </PopoverContent>
     </Popover>
   );
 }`,
+    jsonCode: {
+      type: "Popover",
+      props: { placement: "bottom-start" },
+      children: [
+        { type: "PopoverTrigger", props: { label: "Invite Teammates" } },
+        {
+          type: "PopoverContent",
+          props: {
+            title: "Invite Teammates",
+            chips: ["Richard Winson"],
+            shareBanner: { title: "Shareable Link is now Live!", action: "Get Link" },
+            teammates: [
+              { name: "Arlo Finch", status: "Online" },
+              { name: "Juniper Lane", status: "Away (2 mins)" },
+              { name: "Rowan Sage", status: "Away (2 days)" },
+              { name: "Finnian York", status: "Inactive (1 year)" },
+            ],
+          },
+        },
+      ],
+    },
   },
   {
     slug: "tooltip",
@@ -2156,6 +2531,99 @@ export function LoaderWrapperExample(props: { busy: boolean }) {
   );
 }`,
   },
+  {
+    slug: "activity",
+    name: "Activity",
+    category: "Data & Feedback",
+    summary: "Vertical activity feed timeline with colored type icons, comment bubbles with Reply/Dismiss actions, and file attachment rows.",
+    sourcePath: "src/components/_common/activity/index.tsx",
+    importStatement: 'import { Activity } from "../components/_common/activity";',
+    exports: ["Activity", "ActivityProps", "ActivityItem", "ActivityItemType", "ActivityFile", "ActivityIconTone"],
+    details: [
+      "Each entry shows a tone-colored icon (green `add`/`file`, pink `comment`, blue `mention`, amber `status`, red `reaction`), author, relative timestamp, and description, connected by a vertical timeline line.",
+      "Comment-style entries render a message bubble with optional `Replay`/`Dismiss` actions via `showActions`.",
+      "File entries render an attachment row with name, size, and an overflow `onFileMenu` button.",
+      "An `unread` flag shows a small blue dot next to the entry header.",
+    ],
+    props: [
+      { name: "items", type: "ActivityItem[]", description: "Ordered list of activity entries, newest first." },
+      { name: "replyLabel / dismissLabel", type: "string", defaultVal: '"Replay" / "Dismiss"', description: "Labels for the comment action buttons." },
+      { name: "onReply", type: "(item: ActivityItem) => void", description: "Called when the reply action is clicked." },
+      { name: "onDismiss", type: "(item: ActivityItem) => void", description: "Called when the dismiss action is clicked." },
+      { name: "onFileMenu", type: "(item: ActivityItem) => void", description: "Called when a file row's overflow menu is clicked." },
+    ],
+    usageCode: `import { Activity } from "../components/_common/activity";
+
+export function ActivityFeedExample() {
+  return (
+    <Activity
+      items={[
+        {
+          id: "1",
+          type: "add",
+          author: "John Traveller",
+          timestamp: "2 min ago",
+          description: "has commented on your video",
+          unread: true,
+        },
+        {
+          id: "2",
+          type: "comment",
+          author: "John Traveller",
+          timestamp: "2 min ago",
+          description: "has commented on your video",
+          message: "Awesome video! A well-crafted UI truly enhances the overall user experience.",
+          showActions: true,
+          unread: true,
+        },
+        {
+          id: "3",
+          type: "file",
+          author: "John Traveller",
+          timestamp: "2 min ago",
+          description: "Add File",
+          file: { name: "File Name", size: "24MB" },
+        },
+      ]}
+      onReply={(item) => console.log("Reply:", item.id)}
+      onDismiss={(item) => console.log("Dismiss:", item.id)}
+    />
+  );
+}`,
+    jsonCode: {
+      type: "Activity",
+      props: {
+        items: [
+          {
+            id: "1",
+            type: "add",
+            author: "John Traveller",
+            timestamp: "2 min ago",
+            description: "has commented on your video",
+            unread: true,
+          },
+          {
+            id: "2",
+            type: "comment",
+            author: "John Traveller",
+            timestamp: "2 min ago",
+            description: "has commented on your video",
+            message: "Awesome video! A well-crafted UI truly enhances the overall user experience.",
+            showActions: true,
+            unread: true,
+          },
+          {
+            id: "3",
+            type: "file",
+            author: "John Traveller",
+            timestamp: "2 min ago",
+            description: "Add File",
+            file: { name: "File Name", size: "24MB" },
+          },
+        ],
+      },
+    },
+  },
 
   // ===========================================================================
   // Icons & Utilities
@@ -2995,6 +3463,116 @@ export function SprintBoard() {
     />
   );
 }`,
+  },
+  {
+    slug: "highlighter",
+    name: "Highlighter",
+    category: "Icons & Utilities",
+    summary: "Floating pill text-formatting & highlight toolbar with Ask AI trigger, font/size selectors, color swatch highlighter, shortcut tooltips, and alignment controls.",
+    sourcePath: "src/components/_common/highlighter/index.tsx",
+    importStatement: 'import { Highlighter } from "../components/_common/highlighter";',
+    exports: ["Highlighter", "HighlighterProps", "HighlighterAlign", "HighlighterColor", "HighlighterFormat"],
+    details: [
+      "Floating pill toolbar includes an `Ask AI` gradient button, `Inter · Regular` font selector, `14px` size selector, and 5-color highlight swatch.",
+      "Hovering `B`, `I`, or `U` displays shortcut tooltips (`Bold: ⌘ + B`, etc.), and alignment controls toggle left/center/right.",
+      "Selecting any text in the editable paragraph lets you apply live `<mark>` highlights in the chosen color.",
+    ],
+    props: [
+      { name: "initialHtml", type: "string", description: "Initial HTML rendered inside the highlightable paragraph." },
+      { name: "alwaysShowToolbar", type: "boolean", defaultVal: "false", description: "Keep the pill toolbar visible even when no text is selected." },
+      { name: "initialColor", type: "HighlighterColor", defaultVal: '"blue"', description: "Active highlight color swatch." },
+      { name: "onAskAi", type: "(selectedText: string) => void", description: "Called when clicking the Ask AI button." },
+    ],
+    usageCode: `import { Highlighter } from "../components/_common/highlighter";
+
+export function TextHighlighterExample() {
+  return (
+    <Highlighter
+      alwaysShowToolbar
+      initialHtml='Kree8 is led by a <mark>passionate team Satya,</mark> a brand strategist and creative mind.'
+      onAskAi={(selected) => console.log("Ask AI:", selected)}
+    />
+  );
+}`,
+    jsonCode: {
+      type: "Highlighter",
+      props: {
+        alwaysShowToolbar: true,
+        initialFont: "Inter · Regular",
+        initialSize: "14px",
+        initialColor: "blue",
+        initialAlign: "left",
+      },
+    },
+  },
+  {
+    slug: "sticky-notes",
+    name: "StickyNotes",
+    category: "Icons & Utilities",
+    summary: "Click-anywhere spatial annotation layer that drops numbered sticky note pins at any UI coordinate and reveals a detailed card on hover.",
+    sourcePath: "src/components/_common/stickyNotes/index.tsx",
+    importStatement: 'import { StickyNotes, type StickyNoteItem } from "../components/_common/stickyNotes";',
+    exports: ["StickyNotes", "StickyNotesProps", "StickyNoteItem", "StickyNoteColor"],
+    details: [
+      "Click anywhere on the wrapped UI surface to open an inline note composer at that exact `(x%, y%)` coordinate.",
+      "Hovering or focusing a numbered pin reveals the detailed note card with title, body, author, timestamp, resolve toggle, and delete action.",
+      "Includes a toolbar to toggle click-to-pin mode and show/hide all pins.",
+    ],
+    props: [
+      { name: "notes", type: "StickyNoteItem[]", description: "Controlled or initial array of spatial notes." },
+      { name: "addOnClick", type: "boolean", defaultVal: "true", description: "Enable clicking anywhere on the canvas to drop a new note." },
+      { name: "showToolbar", type: "boolean", defaultVal: "true", description: "Show the top annotation toolbar." },
+      { name: "onChange", type: "(notes: StickyNoteItem[]) => void", description: "Called whenever notes are added, resolved, or deleted." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import { StickyNotes, type StickyNoteItem } from "../components/_common/stickyNotes";
+
+export function AnnotatedSurface() {
+  const [notes, setNotes] = createSignal<StickyNoteItem[]>([
+    {
+      id: "sn-1",
+      x: 24,
+      y: 34,
+      title: "Conversion KPI",
+      content: "Let's highlight the +14.2% MoM growth badge in emerald.",
+      author: "Olivia",
+      color: "amber",
+    },
+  ]);
+
+  return (
+    <StickyNotes notes={notes()} onChange={setNotes}>
+      <div class="p-6">Click anywhere to drop a sticky note!</div>
+    </StickyNotes>
+  );
+}`,
+    jsonCode: {
+      type: "StickyNotes",
+      props: {
+        addOnClick: true,
+        showToolbar: true,
+        notes: [
+          {
+            id: "sn-1",
+            x: 24,
+            y: 34,
+            title: "Conversion KPI",
+            content: "Let's highlight the +14.2% MoM growth badge in emerald.",
+            author: "Olivia",
+            color: "amber",
+          },
+          {
+            id: "sn-2",
+            x: 74,
+            y: 62,
+            title: "CTA Contrast",
+            content: "Button contrast looks great — ready for production.",
+            author: "Shekhar",
+            color: "sky",
+          },
+        ],
+      },
+    },
   },
   {
     slug: "diff-viewer",

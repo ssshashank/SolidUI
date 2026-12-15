@@ -9,6 +9,8 @@ export type CanvasTool =
   | "select"
   | "hand"
   | "pen"
+  | "marker"
+  | "pencil"
   | "eraser"
   | "rect"
   | "circle"
@@ -43,6 +45,7 @@ export interface CanvasStroke {
   points: { x: number; y: number }[];
   color: string;
   width: number;
+  opacity?: number;
 }
 
 export interface CanvasSnapshot {
@@ -352,9 +355,10 @@ export function Canvas(props: CanvasProps) {
   const [flowScriptSource, setFlowScriptSource] = createSignal(
     `flowchart LR\n  Client[Browser Client] --> Gate{JWT Auth Gate}\n  Gate -.-> Session[Active Session]\n  Gate --> Reject((401 Rejected))`
   );
-  const [tool, setTool] = createSignal<CanvasTool>("select");
-  const [activeColor, setActiveColor] = createSignal("#10b981");
+  const [tool, setTool] = createSignal<CanvasTool>("pen");
+  const [activeColor, setActiveColor] = createSignal("#18181b");
   const [strokeWidth, setStrokeWidth] = createSignal(3);
+  const [rulerVisible, setRulerVisible] = createSignal(false);
   const [bgVariant, setBgVariant] = createSignal<CanvasBackground>(() =>
     props.showGrid === false ? "none" : "dots"
   );
@@ -699,12 +703,19 @@ export function Canvas(props: CanvasProps) {
     const pt = toWorldPoint(e.clientX, e.clientY);
     const activeTool = tool();
 
-    if (activeTool === "pen") {
+    if (activeTool === "pen" || activeTool === "marker" || activeTool === "pencil") {
       pushHistory();
       const id = `stroke_${Date.now().toString(36)}`;
+      const width =
+        activeTool === "marker"
+          ? Math.max(12, strokeWidth() * 3.5)
+          : activeTool === "pencil"
+            ? Math.max(1.5, strokeWidth() * 0.65)
+            : strokeWidth();
+      const opacity = activeTool === "marker" ? 0.4 : activeTool === "pencil" ? 0.85 : 1;
       setStrokes((prev) => [
         ...prev,
-        { id, points: [pt], color: activeColor(), width: strokeWidth() },
+        { id, points: [pt], color: activeColor(), width, opacity },
       ]);
       dragState = { mode: "pen", id };
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -980,7 +991,7 @@ export function Canvas(props: CanvasProps) {
           "relative w-full overflow-hidden select-none touch-none transition-colors duration-200",
           canvasDark() ? "bg-[#111317] text-zinc-100" : "bg-bg-base text-text-primary",
           isFullscreen() ? "rounded-none border-0" : "rounded-2xl border border-border shadow-sm",
-          tool() === "pen" || tool() === "eraser"
+          tool() === "pen" || tool() === "marker" || tool() === "pencil" || tool() === "eraser"
             ? "cursor-crosshair"
             : tool() === "hand"
               ? "cursor-grab active:cursor-grabbing"
@@ -1122,7 +1133,7 @@ export function Canvas(props: CanvasProps) {
             size="none"
             onClick={() => {
               setMode("flow");
-              if (tool() === "pen" || tool() === "eraser") setTool("select");
+              if (tool() === "pen" || tool() === "marker" || tool() === "pencil" || tool() === "eraser") setTool("select");
             }}
             class={_CN(
               "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer",
@@ -1581,12 +1592,30 @@ export function Canvas(props: CanvasProps) {
                   fill="none"
                   stroke={stroke.color}
                   stroke-width={stroke.width}
+                  stroke-opacity={stroke.opacity ?? 1}
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 />
               )}
             </For>
           </svg>
+
+          {/* Straight-Edge Ruler Overlay */}
+          <Show when={rulerVisible()}>
+            <div
+              aria-label="Canvas ruler guide"
+              class="pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-11 w-[72%] -translate-x-1/2 -translate-y-1/2 -rotate-6 items-end justify-between rounded-md border border-border-strong/70 bg-bg-surface/75 px-3 pb-1 shadow-md backdrop-blur-xs"
+            >
+              <For each={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}>
+                {(tick) => (
+                  <div class="flex flex-col items-center gap-0.5">
+                    <span class="font-mono text-[8px] text-text-tertiary">{tick * 50}</span>
+                    <span class={tick % 2 === 0 ? "h-2.5 w-px bg-text-secondary" : "h-1.5 w-px bg-text-tertiary"} />
+                  </div>
+                )}
+              </For>
+            </div>
+          </Show>
 
           {/* FlowScript Branch Labels (e.g. "Is True" / "If False") */}
           <Show when={mode() === "flow"}>
@@ -1851,8 +1880,255 @@ export function Canvas(props: CanvasProps) {
           </Show>
         </div>
 
-        {/* Bottom-Center 2-Tier Minimal Freehand Dock (hidden in FlowScript mode) */}
-        <Show when={mode() !== "script"}>
+        {/* Bottom-Center Floating Dock */}
+        <Show when={mode() === "canvas"}>
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            class="pointer-events-auto absolute bottom-3 left-1/2 z-20 -translate-x-1/2"
+          >
+            <div class="relative flex items-center gap-3 rounded-full border border-border/80 bg-bg-surface/95 px-4 pt-3 pb-2 shadow-[0_14px_38px_-8px_rgba(15,23,42,0.2)] ring-1 ring-black/[0.04] backdrop-blur-md dark:ring-white/[0.08]">
+              {/* Top pill grab indicator */}
+              <span
+                aria-hidden="true"
+                class="absolute left-1/2 top-1.5 h-1 w-8 -translate-x-1/2 rounded-full bg-border-strong/60"
+              />
+
+              {/* Undo & Redo circular buttons */}
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  aria-label="Undo (⌘Z)"
+                  disabled={past().length === 0}
+                  onClick={undo}
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-bg-surface-2 text-text-secondary hover:bg-bg-surface-3 hover:text-text-primary disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 14 4 9l5-5" />
+                    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Redo (⌘⇧Z)"
+                  disabled={future().length === 0}
+                  onClick={redo}
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-bg-surface-2 text-text-secondary hover:bg-bg-surface-3 hover:text-text-primary disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 14 5-5-5-5" />
+                    <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* Stylized Vertical Drawing Instruments */}
+              <div class="flex items-end gap-2.5 px-1">
+                {/* 1. Fine Pen */}
+                <button
+                  type="button"
+                  title="Pen (D)"
+                  aria-label="Pen tool"
+                  aria-pressed={tool() === "pen" ? "true" : "false"}
+                  onClick={() => setTool("pen")}
+                  class={_CN(
+                    "group relative flex h-11 w-6 items-end justify-center transition-transform duration-150 cursor-pointer",
+                    tool() === "pen" ? "-translate-y-2" : "hover:-translate-y-1 opacity-85 hover:opacity-100"
+                  )}
+                >
+                  <svg width="20" height="44" viewBox="0 0 20 44" fill="none" aria-hidden="true">
+                    <path d="M10 1L14.5 14H5.5L10 1Z" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+                    <path d="M10 1L11.8 6.5H8.2L10 1Z" fill={activeColor()} />
+                    <rect x="5.5" y="14" width="9" height="30" rx="1" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" />
+                    <rect x="5.5" y="17" width="9" height="2" fill={activeColor()} />
+                  </svg>
+                </button>
+
+                {/* 2. Highlighter Marker (80) */}
+                <button
+                  type="button"
+                  title="Marker 80"
+                  aria-label="Highlighter marker tool"
+                  aria-pressed={tool() === "marker" ? "true" : "false"}
+                  onClick={() => setTool("marker")}
+                  class={_CN(
+                    "group relative flex h-11 w-6 items-end justify-center transition-transform duration-150 cursor-pointer",
+                    tool() === "marker" ? "-translate-y-2" : "hover:-translate-y-1 opacity-85 hover:opacity-100"
+                  )}
+                >
+                  <svg width="20" height="42" viewBox="0 0 20 42" fill="none" aria-hidden="true">
+                    <path d="M7.5 3L12.5 1V7H7.5V3Z" fill={activeColor()} />
+                    <path d="M6.5 7H13.5L15 15H5L6.5 7Z" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+                    <rect x="4.5" y="15" width="11" height="27" rx="1.5" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" />
+                    <rect x="4.5" y="20" width="11" height="3" fill={activeColor()} />
+                    <text x="10" y="34" text-anchor="middle" font-size="6.5" fill="#71717a" font-family="monospace">80</text>
+                  </svg>
+                </button>
+
+                {/* 3. Pencil (50) */}
+                <button
+                  type="button"
+                  title="Pencil 50"
+                  aria-label="Pencil tool"
+                  aria-pressed={tool() === "pencil" ? "true" : "false"}
+                  onClick={() => setTool("pencil")}
+                  class={_CN(
+                    "group relative flex h-11 w-6 items-end justify-center transition-transform duration-150 cursor-pointer",
+                    tool() === "pencil" ? "-translate-y-2" : "hover:-translate-y-1 opacity-85 hover:opacity-100"
+                  )}
+                >
+                  <svg width="18" height="42" viewBox="0 0 18 42" fill="none" aria-hidden="true">
+                    <path d="M9 2L13 13H5L9 2Z" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+                    <path d="M9 2L10.6 6.5H7.4L9 2Z" fill="#27272a" />
+                    <rect x="5" y="13" width="8" height="29" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" />
+                    <rect x="5" y="16" width="8" height="1.5" fill="#18181b" />
+                    <text x="9" y="32" text-anchor="middle" font-size="6" fill="#71717a" font-family="monospace">50</text>
+                  </svg>
+                </button>
+
+                {/* 4. Eraser */}
+                <button
+                  type="button"
+                  title="Eraser (E)"
+                  aria-label="Eraser tool"
+                  aria-pressed={tool() === "eraser" ? "true" : "false"}
+                  onClick={() => setTool("eraser")}
+                  class={_CN(
+                    "group relative flex h-11 w-6 items-end justify-center transition-transform duration-150 cursor-pointer",
+                    tool() === "eraser" ? "-translate-y-2" : "hover:-translate-y-1 opacity-85 hover:opacity-100"
+                  )}
+                >
+                  <svg width="18" height="40" viewBox="0 0 18 40" fill="none" aria-hidden="true">
+                    <rect x="4.5" y="3" width="9" height="9" rx="2.5" fill="#e5989b" />
+                    <rect x="4.5" y="11" width="9" height="29" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" />
+                    <path d="M7.2 16.5L10.8 20.1M10.8 16.5L7.2 20.1" stroke="#b56576" stroke-width="1.4" stroke-linecap="round" />
+                  </svg>
+                </button>
+
+                {/* 5. Lasso / Select */}
+                <button
+                  type="button"
+                  title="Select / Pan (V)"
+                  aria-label="Select tool"
+                  aria-pressed={tool() === "select" ? "true" : "false"}
+                  onClick={() => setTool("select")}
+                  class={_CN(
+                    "group relative flex h-11 w-6 items-end justify-center transition-transform duration-150 cursor-pointer",
+                    tool() === "select" ? "-translate-y-2" : "hover:-translate-y-1 opacity-85 hover:opacity-100"
+                  )}
+                >
+                  <svg width="18" height="42" viewBox="0 0 18 42" fill="none" aria-hidden="true">
+                    <path d="M9 2L13.5 16H4.5L9 2Z" fill="#e4e4e7" stroke="#d4d4d8" stroke-width="1" />
+                    <path d="M7 9L11 6M6 13.5L12 9.5" stroke="#a1a1aa" stroke-width="1.2" />
+                    <rect x="4.5" y="16" width="9" height="26" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" />
+                  </svg>
+                </button>
+
+                {/* 6. Ruler Toggle */}
+                <button
+                  type="button"
+                  title="Toggle Ruler"
+                  aria-label="Ruler tool"
+                  aria-pressed={rulerVisible() ? "true" : "false"}
+                  onClick={() => setRulerVisible((r) => !r)}
+                  class={_CN(
+                    "group relative flex h-11 w-6 items-end justify-center transition-transform duration-150 cursor-pointer",
+                    rulerVisible() ? "-translate-y-2" : "hover:-translate-y-1 opacity-85 hover:opacity-100"
+                  )}
+                >
+                  <svg width="16" height="40" viewBox="0 0 16 40" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="12" height="38" rx="1.5" fill="#fafafa" stroke="#d4d4d8" stroke-width="1" />
+                    <path d="M2 7H6M2 11H4.5M2 15H6M2 19H4.5M2 23H6M2 27H4.5M2 31H6M2 35H4.5" stroke="#71717a" stroke-width="1" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* 2x3 Color Swatches + Rainbow Picker */}
+              <div class="grid grid-cols-3 gap-1.5 px-1 shrink-0">
+                <For
+                  each={[
+                    "#18181b",
+                    "#3b82f6",
+                    "#6ee787",
+                    "#facc15",
+                    "#ef4444",
+                  ]}
+                >
+                  {(hex) => (
+                    <button
+                      type="button"
+                      aria-label={`Color ${hex}`}
+                      onClick={() => setActiveColor(hex)}
+                      style={{ "background-color": hex }}
+                      class={_CN(
+                        "h-5 w-5 rounded-full transition-transform hover:scale-110 cursor-pointer",
+                        activeColor().toLowerCase() === hex
+                          ? "ring-2 ring-text-primary ring-offset-2 ring-offset-bg-surface"
+                          : "ring-1 ring-black/10"
+                      )}
+                    />
+                  )}
+                </For>
+
+                {/* Rainbow Color Picker */}
+                <label
+                  title="Custom color"
+                  aria-label="Custom color picker"
+                  style={{
+                    background:
+                      "conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444)",
+                  }}
+                  class="relative h-5 w-5 rounded-full ring-1 ring-black/10 transition-transform hover:scale-110 cursor-pointer"
+                >
+                  <input
+                    type="color"
+                    value={activeColor()}
+                    onInput={(e) => setActiveColor(e.currentTarget.value)}
+                    class="sr-only"
+                  />
+                </label>
+              </div>
+
+              {/* More Tools Menu (...) */}
+              <Dropdown>
+                <DropdownTrigger
+                  type="button"
+                  aria-label="More canvas tools"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-bg-surface-2 text-text-secondary hover:bg-bg-surface-3 hover:text-text-primary transition-colors cursor-pointer"
+                >
+                  <span class="font-bold tracking-widest text-xs">•••</span>
+                </DropdownTrigger>
+                <DropdownContent placement="top-end" class="min-w-[160px]">
+                  <DropdownItem onClick={() => setTool("hand")} class="text-xs">
+                    Hand / Pan (H)
+                  </DropdownItem>
+                  <DropdownItem onClick={() => setTool("rect")} class="text-xs">
+                    Add Box (R)
+                  </DropdownItem>
+                  <DropdownItem onClick={() => setTool("circle")} class="text-xs">
+                    Add Ellipse (O)
+                  </DropdownItem>
+                  <DropdownItem onClick={() => setTool("sticky")} class="text-xs">
+                    Add Sticky Note (N)
+                  </DropdownItem>
+                  <DropdownItem
+                    onClick={() => {
+                      pushHistory();
+                      setStrokes([]);
+                    }}
+                    class="text-xs"
+                  >
+                    Clear Drawings
+                  </DropdownItem>
+                  <DropdownItem onClick={clearCanvas} class="text-xs text-red-500">
+                    Clear Canvas
+                  </DropdownItem>
+                </DropdownContent>
+              </Dropdown>
+            </div>
+          </div>
+        </Show>
+
+        <Show when={mode() === "flow"}>
         <div
           onPointerDown={(e) => e.stopPropagation()}
           class="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5"

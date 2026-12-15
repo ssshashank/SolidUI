@@ -99,8 +99,8 @@ interface ModalBodyBaseProps extends PrimitiveDivProps {
   ref?: (el: HTMLElement) => void;
   style?: string;
   class?: string;
-  /** `center` (default) or `top` — top aligns modal below viewport top with margin */
-  placement?: "center" | "top";
+  /** `center` (default), `top`, `bottom`, or `top-right` */
+  placement?: "center" | "top" | "bottom" | "top-right";
 }
 type ModalBodyProps = PolymorphicComponent<ModalBodyBaseProps, "div">;
 
@@ -111,7 +111,18 @@ const ModalBody = (props: ModalBodyProps) => {
   const [backdropEl, setBackdropEl] = createSignal<HTMLElement | undefined>();
   const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
 
-  const isTopPlacement = () => (props.placement ?? "center") === "top";
+  const placementClass = () => {
+    switch (props.placement ?? "center") {
+      case "top":
+        return "items-start justify-center pt-10";
+      case "bottom":
+        return "items-end justify-center pb-6";
+      case "top-right":
+        return "items-start justify-end pt-6 pr-6";
+      default:
+        return "items-center justify-center";
+    }
+  };
 
   createEffect(
     () => ctx.isOpen(),
@@ -157,8 +168,8 @@ const ModalBody = (props: ModalBodyProps) => {
         />
         <div
           class={_CN(
-            "pointer-events-none fixed inset-0 z-50 flex justify-center p-4",
-            isTopPlacement() ? "items-start pt-10" : "items-center"
+            "pointer-events-none fixed inset-0 z-50 flex p-4",
+            placementClass()
           )}
         >
           <Dynamic

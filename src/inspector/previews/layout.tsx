@@ -1,6 +1,7 @@
 import { createSignal } from "solid-js";
 import { Button } from "../../components/_common/button";
-import { Card, CardSubtitle, SectionCard } from "../../components/_common/card";
+import { EventCard } from "../../components/_common/card";
+import { notifySooner } from "../sooner";
 import Container from "../../components/_common/container";
 import { Footer } from "../../components/_common/footer";
 import { GithubIcon } from "../../components/_icons/github";
@@ -27,45 +28,48 @@ import { StopIcon } from "../../components/_icons/stop";
 import { VolumeIcon } from "../../components/_icons/volume";
 
 export function CardPreview() {
-  const [divided, setDivided] = createSignal(true);
+  const [published, setPublished] = createSignal(false);
 
   return (
-    <div class="flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs text-text-secondary">SectionCard &amp; Card primitives</span>
-        <Button variant="secondary" size="sm" onClick={() => setDivided((d) => !d)}>
-          divided: {divided() ? "true" : "false"}
-        </Button>
-      </div>
+    <div class="flex flex-col gap-4 w-full">
+      <EventCard
+        date="April 27"
+        time="5:00 PM"
+        title="Poolside Party"
+        location="Los Angeles, CA"
+        amount="$5,790.00"
+        trendLabel="Today"
+        trendValue="6.5%"
+        trendDirection="up"
+        attendees={[
+          { name: "Olivia", avatarUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=64&h=64&fit=crop" },
+          { name: "Alex", avatarUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&h=64&fit=crop" },
+          { name: "Maya", avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop" },
+        ]}
+        extraAttendeesLabel="+45 more"
+        attendeeSuffix="are down"
+        onEdit={() => notifySooner("Opening Poolside Party editor...", "info", 1800)}
+        onCopyLink={() => notifySooner("Poolside Party invite link copied.", "success", 1800)}
+      />
 
-      <SectionCard
-        title="Container Runtime"
-        icon={<LayersIcon size={16} class="text-primary-400" />}
-        divided={divided()}
-        headerAction={
-          <span class="rounded bg-primary-subtle-bg border border-primary-subtle-border px-2 py-0.5 text-[11px] text-primary-300">
-            v26.1
-          </span>
-        }
-      >
-        <div class="space-y-1.5 text-xs text-text-secondary">
-          <div class="flex justify-between">
-            <span>Driver</span>
-            <span class="font-mono text-text-primary">overlay2</span>
-          </div>
-          <div class="flex justify-between">
-            <span>Status</span>
-            <span class="font-mono text-success-subtle-text">Healthy</span>
-          </div>
-        </div>
-      </SectionCard>
-
-      <Card style="p-3 rounded-md">
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-semibold text-text-primary">Card Primitive</span>
-          <CardSubtitle style="text-xs text-text-tertiary">CardSubtitle</CardSubtitle>
-        </div>
-      </Card>
+      <EventCard
+        date="June 4"
+        time="7:00 PM"
+        title="Rave"
+        location="Miami, FL"
+        amount="$0.00"
+        trendLabel="Today"
+        trendValue="0.0%"
+        trendDirection="flat"
+        statusLabel={published() ? "Published" : "Draft"}
+        showPublish={!published()}
+        onEdit={() => notifySooner("Opening Rave editor...", "info", 1800)}
+        onCopyLink={() => notifySooner("Rave invite link copied.", "success", 1800)}
+        onPublish={() => {
+          setPublished(true);
+          notifySooner("Rave is now live!", "success", 2200);
+        }}
+      />
     </div>
   );
 }
@@ -210,21 +214,61 @@ export function SidebarPreview() {
           isActiveRoutes={(route) => activeRoute() === route}
           onNavigate={(route) => setActiveRoute(route === "/" ? "/containers" : route)}
         />
-        <div class="flex min-w-0 flex-1 flex-col justify-between bg-bg-surface/40 p-4">
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
-              Active Route
-            </p>
-            <p class="mt-1 font-mono text-sm font-medium text-text-primary">{activeRoute()}</p>
-            <p class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
-              Selected Resource
-            </p>
-            <p class="mt-1 font-mono text-xs text-primary-600 dark:text-primary-300">
-              {selectedItem()}
-            </p>
+        <div class="flex min-w-0 flex-1 flex-col justify-between gap-4 bg-bg-surface/60 p-5">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
+              <div class="flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 shadow-xs" />
+                <span class="text-xs font-semibold text-text-primary">Cluster Inspector</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                Online
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="rounded-xl border border-border-subtle bg-bg-surface p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-text-tertiary">
+                  Active Route
+                </p>
+                <div class="mt-1.5 flex items-center gap-1.5">
+                  <span class="inline-flex items-center rounded-md border border-indigo-500/25 bg-indigo-500/10 px-2 py-0.5 font-mono text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                    {activeRoute()}
+                  </span>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-border-subtle bg-bg-surface p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-text-tertiary">
+                  Selected Resource
+                </p>
+                <div class="mt-1.5 flex items-center gap-1.5">
+                  <span class="inline-flex items-center rounded-md border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 font-mono text-xs font-medium text-primary-600 dark:text-primary-300">
+                    {selectedItem()}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Healthy
+              </span>
+              <span class="inline-flex items-center rounded-full border border-sky-500/25 bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-600 dark:text-sky-400">
+                us-east-1
+              </span>
+              <span class="inline-flex items-center rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                overlay2
+              </span>
+              <span class="inline-flex items-center rounded-full border border-border bg-bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-text-secondary">
+                TLS 1.3
+              </span>
+            </div>
           </div>
-          <div class="rounded-md border border-border-subtle bg-bg-surface p-2.5 text-[11px] text-text-secondary">
-            Uses <span class="font-mono text-text-primary">onNavigate</span> so clicking rail icons switches panels locally without leaving the page.
+
+          <div class="rounded-xl border border-border-subtle bg-bg-surface px-3.5 py-2.5 text-[11px] text-text-secondary">
+            Uses <span class="font-mono font-medium text-primary-600 dark:text-primary-300">onNavigate</span> so clicking rail icons switches panels locally without leaving the page.
           </div>
         </div>
       </div>

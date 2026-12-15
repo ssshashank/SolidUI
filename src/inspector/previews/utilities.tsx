@@ -60,6 +60,9 @@ import { Draggable } from "../../components/_common/draggable";
 import { DiffViewer, type DiffFile } from "../../components/_common/diffViewer";
 import { JsonTreeRenderer } from "../../components/_common/jsonRenderer";
 import { Kanban, type KanbanCard, type KanbanColumn } from "../../components/_common/kanban";
+import { StickyNotes, type StickyNoteItem } from "../../components/_common/stickyNotes";
+import { Highlighter } from "../../components/_common/highlighter";
+import { notifySooner } from "../sooner";
 import { _CN } from "../../utils/cn";
 import { createLocalId } from "../../utils/createLocalId";
 import { deriveFileMeta } from "../../utils/file";
@@ -975,6 +978,82 @@ export function A11yPreview() {
       <p id="a11y-preview-main" class="text-xs text-text-tertiary">
         Tab to this preview, then press Tab again — the Skip Link appears first, pointing at this paragraph.
       </p>
+    </div>
+  );
+}
+
+const INITIAL_STICKY_NOTES: StickyNoteItem[] = [
+  {
+    id: "sn-1",
+    x: 24,
+    y: 34,
+    title: "Conversion KPI",
+    content: "Let's highlight the +14.2% MoM growth badge in emerald.",
+    author: "Olivia",
+    createdAt: "2m ago",
+    color: "amber",
+  },
+  {
+    id: "sn-2",
+    x: 74,
+    y: 62,
+    title: "CTA Contrast",
+    content: "Button contrast looks great — ready for production.",
+    author: "Shekhar",
+    createdAt: "Just now",
+    color: "sky",
+  },
+];
+
+export function StickyNotesPreview() {
+  const [notes, setNotes] = createSignal<StickyNoteItem[]>(INITIAL_STICKY_NOTES);
+
+  return (
+    <StickyNotes notes={notes()} onChange={setNotes} defaultAuthor="You">
+      <div class="p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-medium text-text-tertiary">Q4 Launch Overview</p>
+            <h3 class="text-lg font-semibold text-text-primary">Revenue &amp; Signups</h3>
+          </div>
+          <span class="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            +14.2% MoM
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-border-subtle bg-bg-base/70 p-3.5">
+            <p class="text-[11px] text-text-tertiary">Monthly Revenue</p>
+            <p class="mt-1 text-lg font-semibold text-text-primary">$48,920</p>
+          </div>
+          <div class="rounded-xl border border-border-subtle bg-bg-base/70 p-3.5">
+            <p class="text-[11px] text-text-tertiary">Active Users</p>
+            <p class="mt-1 text-lg font-semibold text-text-primary">12,480</p>
+          </div>
+          <div class="rounded-xl border border-border-subtle bg-bg-base/70 p-3.5">
+            <p class="text-[11px] text-text-tertiary">Conversion</p>
+            <p class="mt-1 text-lg font-semibold text-text-primary">4.8%</p>
+          </div>
+        </div>
+      </div>
+    </StickyNotes>
+  );
+}
+
+export function HighlighterPreview() {
+  return (
+    <div class="w-full py-2">
+      <Highlighter
+        alwaysShowToolbar
+        initialHtml='Kree8 is led by a <mark style="background-color:rgba(59,130,246,0.18);color:#2563eb;border-radius:4px;padding:1px 4px">passionate team Satya,</mark> a brand strategist and creative mind, and Jay, a talented designer and developer. Together, we built Kree8 to deliver innovative design solutions tailored to each client&#39;s unique needs. Our vision is to help brands unlock their full potential through strategic, impactful, and visually stunning designs, while fostering long-lasting relationships built on trust and creativity.'
+        onAskAi={(selected) =>
+          notifySooner(
+            selected ? `Ask AI about: "${selected}"` : "Ask AI ready — select text to rewrite or summarize",
+            "info",
+            2200
+          )
+        }
+      />
     </div>
   );
 }

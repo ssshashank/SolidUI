@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { createClipboard } from "../../reactive/createClipboard";
 import { _CN } from "../../utils/cn";
+import { Activity, type ActivityItem } from "../../components/_common/activity";
 import { Avatar } from "../../components/_common/avatar";
 import { Button } from "../../components/_common/button";
 import { Copyable } from "../../components/_common/copyable";
@@ -478,6 +479,44 @@ export function AvatarPreview() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function ActivityPreview() {
+  const [items, setItems] = createSignal<ActivityItem[]>([
+    {
+      id: "1",
+      type: "add",
+      author: "John Traveller",
+      timestamp: "2 min ago",
+      description: "has commented on your video",
+      unread: true,
+    },
+    {
+      id: "2",
+      type: "comment",
+      author: "John Traveller",
+      timestamp: "2 min ago",
+      description: "has commented on your video",
+      message: "Awesome video! A well-crafted UI truly enhances the overall user experience. Keep up the great work!",
+      showActions: true,
+      unread: true,
+    },
+    {
+      id: "3",
+      type: "file",
+      author: "John Traveller",
+      timestamp: "2 min ago",
+      description: "Add File",
+      file: { name: "File Name", size: "24MB" },
+    },
+  ]);
+
+  return (
+    <Activity
+      items={items()}
+      onDismiss={(item) => setItems((prev) => prev.filter((i) => i.id !== item.id))}
+    />
   );
 }
 

@@ -7,11 +7,16 @@ import {
   InputPreview,
   LabelPreview,
   MultiSelectPreview,
+  OTPInputPreview,
   PromptInputPreview,
   SelectPreview,
+  SignaturePreview,
   SwitchPreview,
+  TextEditorPreview,
   TimePickerPreview,
   UploadMediaPreview,
+  VideoPlayerPreview,
+  VoiceRecorderPreview,
 } from "./inputs";
 import {
   CardPreview,
@@ -46,6 +51,7 @@ import {
   TabsPreview,
 } from "./navigation";
 import {
+  ActivityPreview,
   AvatarPreview,
   CopyablePreview,
   EmptyStatePreview,
@@ -63,7 +69,7 @@ import {
   VirtualizedTablePreview,
   WithLoaderPreview,
 } from "./feedback";
-import { A11yPreview, CanvasPreview, DiffViewerPreview, DraggablePreview, IconsPreview, JsonRendererPreview, KanbanPreview, ReactivePreview, UtilsPreview } from "./utilities";
+import { A11yPreview, CanvasPreview, DiffViewerPreview, DraggablePreview, HighlighterPreview, IconsPreview, JsonRendererPreview, KanbanPreview, ReactivePreview, StickyNotesPreview, UtilsPreview } from "./utilities";
 import {
   WasmBridgePreview,
   WasmHasherPreview,
@@ -98,10 +104,15 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   switch: SwitchPreview,
   label: LabelPreview,
   "input-field": InputPreview,
+  "otp-input": OTPInputPreview,
   "form-validation": FormValidationPreview,
   "date-picker": DatePickerPreview,
   "time-picker": TimePickerPreview,
   "prompt-input": PromptInputPreview,
+  "text-editor": TextEditorPreview,
+  signature: SignaturePreview,
+  "voice-recorder": VoiceRecorderPreview,
+  "video-player": VideoPlayerPreview,
   "upload-media": UploadMediaPreview,
   card: CardPreview,
   container: ContainerPreview,
@@ -140,6 +151,7 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   skeleton: SkeletonPreview,
   "empty-state": EmptyStatePreview,
   avatar: AvatarPreview,
+  activity: ActivityPreview,
   "error-boundary": ErrorBoundaryPreview,
   "with-loader": WithLoaderPreview,
   "inline-citation": InlineCitationPreview,
@@ -167,6 +179,8 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   "json-renderer": JsonRendererPreview,
   draggable: DraggablePreview,
   kanban: KanbanPreview,
+  "sticky-notes": StickyNotesPreview,
+  highlighter: HighlighterPreview,
   "diff-viewer": DiffViewerPreview,
   a11y: A11yPreview,
   webgpu: WebGpuPreview,

@@ -1,7 +1,7 @@
 import { isServer } from '@solidjs/web';
 import { Accessor } from 'solid-js';
 
-export type Placement = 'top' | 'bottom' | 'bottom-start' | 'bottom-end' | 'left' | 'right';
+export type Placement = 'top' | 'top-start' | 'top-end' | 'bottom' | 'bottom-start' | 'bottom-end' | 'left' | 'right';
 
 export function createFloatingPopper(
   trigger: Accessor<HTMLElement | undefined>,
@@ -25,7 +25,15 @@ export function createFloatingPopper(
     switch (placement) {
       case 'top':
         top = rect.top - contentRect.height - offset;
+        left = rect.left + (rect.width - contentRect.width) / 2;
+        break;
+      case 'top-start':
+        top = rect.top - contentRect.height - offset;
         left = rect.left;
+        break;
+      case 'top-end':
+        top = rect.top - contentRect.height - offset;
+        left = rect.right - contentRect.width;
         break;
       case 'bottom-end':
         left = rect.right - contentRect.width;

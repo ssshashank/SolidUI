@@ -1,6 +1,14 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { CodeBlock } from "../CodeBlock";
+import {
+  A11yPreferences,
+  LiveRegion,
+  SkipLink,
+  VisuallyHidden,
+  type LiveRegionHandle,
+} from "../../components/_common/a11y";
+import { Button } from "../../components/_common/button";
 import { motionPress } from "../../utils/motion";
 import { BoxIcons } from "../../components/_icons/box";
 import { ChevronDownIcon } from "../../components/_icons/chevronDown";
@@ -930,5 +938,43 @@ export function DiffViewerPreview() {
       headRef="feat/solid-2-hydration"
       files={DIFF_DEMO_FILES}
     />
+  );
+}
+
+export function A11yPreview() {
+  const [live, setLive] = createSignal<LiveRegionHandle>();
+  const [lastAnnouncement, setLastAnnouncement] = createSignal("");
+
+  return (
+    <div class="relative space-y-4">
+      <SkipLink target="a11y-preview-main" class="!absolute" />
+      <LiveRegion ref={setLive} />
+
+      <div class="flex flex-wrap items-center gap-2">
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => {
+            const msg = "Changes saved";
+            setLastAnnouncement(msg);
+            live()?.announce(msg);
+          }}
+        >
+          Save
+          <VisuallyHidden> (announces to screen readers on save)</VisuallyHidden>
+        </Button>
+        <Show when={lastAnnouncement()}>
+          <span class="text-xs text-text-secondary">
+            Last live-region announcement: <strong class="text-text-primary">{lastAnnouncement()}</strong>
+          </span>
+        </Show>
+      </div>
+
+      <A11yPreferences />
+
+      <p id="a11y-preview-main" class="text-xs text-text-tertiary">
+        Tab to this preview, then press Tab again — the Skip Link appears first, pointing at this paragraph.
+      </p>
+    </div>
   );
 }

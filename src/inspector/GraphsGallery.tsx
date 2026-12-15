@@ -1,5 +1,6 @@
 import { Title } from "@solidjs/meta";
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { createDebounced } from "../reactive/createDebounced";
 import { motionEnter, motionPress } from "../utils/motion";
 import { CodeBlock } from "./CodeBlock";
@@ -32,6 +33,24 @@ function buildSmoothPath(points: { x: number; y: number }[]): string {
 
 function buildLinearPath(points: { x: number; y: number }[]): string {
   return points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+}
+
+function ChartTooltip(props: { x: number; y: number; visible: boolean; children: JSX.Element }) {
+  return (
+    <Show when={props.visible}>
+      <div
+        class="pointer-events-none absolute z-20 rounded-lg border border-border-strong bg-bg-surface px-2.5 py-1.5 text-[11px] text-text-primary shadow-lg transition-opacity duration-100"
+        style={{
+          left: `${props.x}px`,
+          top: `${props.y}px`,
+          transform: "translate(-50%, calc(-100% - 10px))",
+          opacity: props.visible ? 1 : 0,
+        }}
+      >
+        {props.children}
+      </div>
+    </Show>
+  );
 }
 
 function GraphCard(props: {
@@ -110,6 +129,8 @@ function GraphCard(props: {
 function LineChartCard(props: { seed: number; filter: GraphCategory }) {
   const [smooth, setSmooth] = createSignal(true);
   const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
   const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   const series = createMemo(() => {
@@ -167,7 +188,7 @@ function LineChartCard(props: { seed: number; filter: GraphCategory }) {
         </button>
       }
     >
-      <div class="relative">
+      <div class="relative" ref={(el) => (wrapRef = el)}>
         <svg viewBox={`0 0 ${w} ${h}`} class="w-full overflow-visible">
           <For each={[0, 25, 50, 75, 100]}>
             {(tick) => {
@@ -211,8 +232,19 @@ function LineChartCard(props: { seed: number; filter: GraphCategory }) {
                         r={hoverIdx() === i() ? 5 : 3}
                         fill={s.color}
                         class="transition-all duration-150 cursor-pointer"
-                        onMouseEnter={() => setHoverIdx(i())}
-                        onMouseLeave={() => setHoverIdx(null)}
+                        onMouseEnter={(e) => {
+                          setHoverIdx(i());
+                          const rect = wrapRef?.getBoundingClientRect();
+                          if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                        }}
+                        onMouseMove={(e) => {
+                          const rect = wrapRef?.getBoundingClientRect();
+                          if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                        }}
+                        onMouseLeave={() => {
+                          setHoverIdx(null);
+                          setTooltipPos(null);
+                        }}
                       />
                     )}
                   </For>
@@ -231,6 +263,22 @@ function LineChartCard(props: { seed: number; filter: GraphCategory }) {
             })()}
           </Show>
         </svg>
+
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverIdx() !== null}>
+            <div class="font-semibold text-text-primary">{labels[hoverIdx()!]}</div>
+            <div class="mt-0.5 flex flex-col gap-0.5 font-mono text-[10px] text-text-secondary">
+              <For each={series()}>
+                {(s) => (
+                  <span class="flex items-center gap-1.5">
+                    <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": s.color }} />
+                    {s.name}: {s.values[hoverIdx()!]}k
+                  </span>
+                )}
+              </For>
+            </div>
+          </Show>
+        </ChartTooltip>
 
         <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-4">
@@ -257,6 +305,9 @@ function LineChartCard(props: { seed: number; filter: GraphCategory }) {
 /* 2. Stacked / Gradient Area Chart */
 function AreaChartCard(props: { seed: number; filter: GraphCategory }) {
   const [range, setRange] = createSignal<"7D" | "30D" | "90D">("30D");
+  const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
 
   const data = createMemo(() => {
     const count = range() === "7D" ? 7 : range() === "30D" ? 12 : 16;
@@ -320,70 +371,113 @@ function AreaChartCard(props: { seed: number; filter: GraphCategory }) {
         </div>
       }
     >
-      <svg viewBox={`0 0 ${w} ${h}`} class="w-full overflow-visible">
-        <defs>
-          <linearGradient id="areaGrad1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color={PALETTE[3]} stop-opacity="0.45" />
-            <stop offset="100%" stop-color={PALETTE[3]} stop-opacity="0.02" />
-          </linearGradient>
-          <linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color={PALETTE[5]} stop-opacity="0.45" />
-            <stop offset="100%" stop-color={PALETTE[5]} stop-opacity="0.02" />
-          </linearGradient>
-        </defs>
+      <div class="relative" ref={(el) => (wrapRef = el)}>
+        <svg viewBox={`0 0 ${w} ${h}`} class="w-full overflow-visible">
+          <defs>
+            <linearGradient id="areaGrad1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color={PALETTE[3]} stop-opacity="0.45" />
+              <stop offset="100%" stop-color={PALETTE[3]} stop-opacity="0.02" />
+            </linearGradient>
+            <linearGradient id="areaGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color={PALETTE[5]} stop-opacity="0.45" />
+              <stop offset="100%" stop-color={PALETTE[5]} stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
 
-        <For each={[0, 0.25, 0.5, 0.75, 1]}>
-          {(ratio) => {
-            const y = padT + plotH * (1 - ratio);
+          <For each={[0, 0.25, 0.5, 0.75, 1]}>
+            {(ratio) => {
+              const y = padT + plotH * (1 - ratio);
+              return (
+                <g>
+                  <line x1={padL} x2={w - padR} y1={y} y2={y} stroke="currentColor" class="text-border-subtle" stroke-dasharray="3 3" />
+                  <text x={padL - 8} y={y + 3} text-anchor="end" class="fill-text-tertiary font-mono text-[10px]">
+                    {Math.round(maxVal() * ratio)}
+                  </text>
+                </g>
+              );
+            }}
+          </For>
+
+          {(() => {
+            const rows = data();
+            const m = maxVal();
+            const baseY = padT + plotH;
+            const totalPts = rows.map((d, i) => ({
+              x: padL + (i / Math.max(rows.length - 1, 1)) * plotW,
+              y: padT + plotH - ((d.organic + d.direct) / m) * plotH,
+            }));
+            const directPts = rows.map((d, i) => ({
+              x: padL + (i / Math.max(rows.length - 1, 1)) * plotW,
+              y: padT + plotH - (d.direct / m) * plotH,
+            }));
+
             return (
               <g>
-                <line x1={padL} x2={w - padR} y1={y} y2={y} stroke="currentColor" class="text-border-subtle" stroke-dasharray="3 3" />
-                <text x={padL - 8} y={y + 3} text-anchor="end" class="fill-text-tertiary font-mono text-[10px]">
-                  {Math.round(maxVal() * ratio)}
-                </text>
+                <path d={buildArea(totalPts, baseY)} fill="url(#areaGrad1)" />
+                <path d={buildSmoothPath(totalPts)} fill="none" stroke={PALETTE[3]} stroke-width="2" />
+                <path d={buildArea(directPts, baseY)} fill="url(#areaGrad2)" />
+                <path d={buildSmoothPath(directPts)} fill="none" stroke={PALETTE[5]} stroke-width="2" />
+                <For each={totalPts}>
+                  {(pt, i) => (
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={hoverIdx() === i() ? 5 : 3}
+                      fill={PALETTE[3]}
+                      opacity={hoverIdx() === i() ? 1 : 0}
+                      class="transition-all duration-150 cursor-pointer"
+                      onMouseEnter={(e) => {
+                        setHoverIdx(i());
+                        const rect = wrapRef?.getBoundingClientRect();
+                        if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                      }}
+                      onMouseMove={(e) => {
+                        const rect = wrapRef?.getBoundingClientRect();
+                        if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                      }}
+                      onMouseLeave={() => {
+                        setHoverIdx(null);
+                        setTooltipPos(null);
+                      }}
+                    />
+                  )}
+                </For>
               </g>
             );
-          }}
-        </For>
+          })()}
 
-        {(() => {
-          const rows = data();
-          const m = maxVal();
-          const baseY = padT + plotH;
-          const totalPts = rows.map((d, i) => ({
-            x: padL + (i / Math.max(rows.length - 1, 1)) * plotW,
-            y: padT + plotH - ((d.organic + d.direct) / m) * plotH,
-          }));
-          const directPts = rows.map((d, i) => ({
-            x: padL + (i / Math.max(rows.length - 1, 1)) * plotW,
-            y: padT + plotH - (d.direct / m) * plotH,
-          }));
+          <For each={data()}>
+            {(d, i) => (
+              <Show when={i() % 2 === 0 || data().length <= 8}>
+                <text
+                  x={padL + (i() / Math.max(data().length - 1, 1)) * plotW}
+                  y={h - 6}
+                  text-anchor="middle"
+                  class="fill-text-tertiary font-mono text-[10px]"
+                >
+                  {d.label}
+                </text>
+              </Show>
+            )}
+          </For>
+        </svg>
 
-          return (
-            <g>
-              <path d={buildArea(totalPts, baseY)} fill="url(#areaGrad1)" />
-              <path d={buildSmoothPath(totalPts)} fill="none" stroke={PALETTE[3]} stroke-width="2" />
-              <path d={buildArea(directPts, baseY)} fill="url(#areaGrad2)" />
-              <path d={buildSmoothPath(directPts)} fill="none" stroke={PALETTE[5]} stroke-width="2" />
-            </g>
-          );
-        })()}
-
-        <For each={data()}>
-          {(d, i) => (
-            <Show when={i() % 2 === 0 || data().length <= 8}>
-              <text
-                x={padL + (i() / Math.max(data().length - 1, 1)) * plotW}
-                y={h - 6}
-                text-anchor="middle"
-                class="fill-text-tertiary font-mono text-[10px]"
-              >
-                {d.label}
-              </text>
-            </Show>
-          )}
-        </For>
-      </svg>
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverIdx() !== null}>
+            <div class="font-semibold text-text-primary">{data()[hoverIdx()!].label}</div>
+            <div class="mt-0.5 flex flex-col gap-0.5 font-mono text-[10px] text-text-secondary">
+              <span class="flex items-center gap-1.5">
+                <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": PALETTE[3] }} />
+                Total: {data()[hoverIdx()!].organic + data()[hoverIdx()!].direct}
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": PALETTE[5] }} />
+                Direct: {data()[hoverIdx()!].direct}
+              </span>
+            </div>
+          </Show>
+        </ChartTooltip>
+      </div>
 
       <div class="mt-2 flex items-center gap-4 text-xs text-text-secondary">
         <span class="inline-flex items-center gap-1.5">
@@ -403,6 +497,8 @@ function AreaChartCard(props: { seed: number; filter: GraphCategory }) {
 function BarChartCard(props: { seed: number; filter: GraphCategory }) {
   const [stacked, setStacked] = createSignal(false);
   const [hoverCol, setHoverCol] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
   const quarters = ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"];
 
   const rows = createMemo(() =>
@@ -449,6 +545,7 @@ function BarChartCard(props: { seed: number; filter: GraphCategory }) {
         </button>
       }
     >
+      <div class="relative" ref={(el) => (wrapRef = el)}>
       <svg viewBox={`0 0 ${w} ${h}`} class="w-full overflow-visible">
         <For each={[0, 0.25, 0.5, 0.75, 1]}>
           {(ratio) => {
@@ -476,8 +573,19 @@ function BarChartCard(props: { seed: number; filter: GraphCategory }) {
             return (
               <g
                 class="cursor-pointer"
-                onMouseEnter={() => setHoverCol(i())}
-                onMouseLeave={() => setHoverCol(null)}
+                onMouseEnter={(e) => {
+                  setHoverCol(i());
+                  const rect = wrapRef?.getBoundingClientRect();
+                  if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                }}
+                onMouseMove={(e) => {
+                  const rect = wrapRef?.getBoundingClientRect();
+                  if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                }}
+                onMouseLeave={() => {
+                  setHoverCol(null);
+                  setTooltipPos(null);
+                }}
               >
                 <Show
                   when={stacked()}
@@ -537,6 +645,23 @@ function BarChartCard(props: { seed: number; filter: GraphCategory }) {
         </For>
       </svg>
 
+      <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+        <Show when={hoverCol() !== null}>
+          <div class="font-semibold text-text-primary">{rows()[hoverCol()!].label}</div>
+          <div class="mt-0.5 flex flex-col gap-0.5 font-mono text-[10px] text-text-secondary">
+            <span class="flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-sm" style={{ "background-color": PALETTE[0] }} />
+              Compute: {rows()[hoverCol()!].a}
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="h-1.5 w-1.5 rounded-sm" style={{ "background-color": PALETTE[2] }} />
+              Storage: {rows()[hoverCol()!].b}
+            </span>
+          </div>
+        </Show>
+      </ChartTooltip>
+      </div>
+
       <div class="mt-2 flex items-center justify-between text-xs text-text-secondary">
         <div class="flex items-center gap-4">
           <span class="inline-flex items-center gap-1.5">
@@ -560,6 +685,9 @@ function BarChartCard(props: { seed: number; filter: GraphCategory }) {
 
 /* 4. Horizontal Ranked Bar Chart */
 function HorizontalBarCard(props: { seed: number; filter: GraphCategory }) {
+  const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
   const items = createMemo(() => {
     const raw = [
       { label: "Solid 2.0 Core", val: 88 + ((props.seed * 3) % 11), color: PALETTE[0] },
@@ -586,10 +714,25 @@ function HorizontalBarCard(props: { seed: number; filter: GraphCategory }) {
   )}
 </For>`}
     >
-      <div class="flex flex-col gap-3.5 pt-1">
+      <div class="relative flex flex-col gap-3.5 pt-1" ref={(el) => (wrapRef = el)}>
         <For each={items()}>
-          {(item) => (
-            <div class="space-y-1">
+          {(item, i) => (
+            <div
+              class="space-y-1 cursor-pointer"
+              onMouseEnter={(e) => {
+                setHoverIdx(i());
+                const rect = wrapRef?.getBoundingClientRect();
+                if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              }}
+              onMouseMove={(e) => {
+                const rect = wrapRef?.getBoundingClientRect();
+                if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              }}
+              onMouseLeave={() => {
+                setHoverIdx(null);
+                setTooltipPos(null);
+              }}
+            >
               <div class="flex items-center justify-between text-xs">
                 <span class="font-medium text-text-primary">{item.label}</span>
                 <span class="font-mono text-[11px] text-text-secondary tabular-nums">{item.val}%</span>
@@ -597,12 +740,26 @@ function HorizontalBarCard(props: { seed: number; filter: GraphCategory }) {
               <div class="h-2.5 w-full overflow-hidden rounded-full bg-bg-surface-2">
                 <div
                   class="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${item.val}%`, "background-color": item.color }}
+                  style={{
+                    width: `${item.val}%`,
+                    "background-color": item.color,
+                    opacity: hoverIdx() === null || hoverIdx() === i() ? 1 : 0.45,
+                  }}
                 />
               </div>
             </div>
           )}
         </For>
+
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverIdx() !== null}>
+            <div class="flex items-center gap-1.5 font-semibold text-text-primary">
+              <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": items()[hoverIdx()!].color }} />
+              {items()[hoverIdx()!].label}
+            </div>
+            <div class="mt-0.5 font-mono text-[10px] text-text-secondary">{items()[hoverIdx()!].val}% share</div>
+          </Show>
+        </ChartTooltip>
       </div>
     </GraphCard>
   );
@@ -612,6 +769,8 @@ function HorizontalBarCard(props: { seed: number; filter: GraphCategory }) {
 function DonutChartCard(props: { seed: number; filter: GraphCategory }) {
   const [donut, setDonut] = createSignal(true);
   const [activeIdx, setActiveIdx] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
 
   const slices = createMemo(() => [
     { label: "Core UI", value: 38 + (props.seed % 9), color: PALETTE[0] },
@@ -689,7 +848,7 @@ function DonutChartCard(props: { seed: number; filter: GraphCategory }) {
       }
     >
       <div class="flex flex-col items-center gap-5 sm:flex-row">
-        <div class="relative shrink-0">
+        <div class="relative shrink-0" ref={(el) => (wrapRef = el)}>
           <svg width="190" height="190" viewBox="0 0 190 190">
             <For each={arcs()}>
               {(arc, i) => (
@@ -700,8 +859,19 @@ function DonutChartCard(props: { seed: number; filter: GraphCategory }) {
                   stroke-width="2"
                   opacity={activeIdx() === null || activeIdx() === i() ? 1 : 0.45}
                   class="cursor-pointer transition-opacity duration-150"
-                  onMouseEnter={() => setActiveIdx(i())}
-                  onMouseLeave={() => setActiveIdx(null)}
+                  onMouseEnter={(e) => {
+                    setActiveIdx(i());
+                    const rect = wrapRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = wrapRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseLeave={() => {
+                    setActiveIdx(null);
+                    setTooltipPos(null);
+                  }}
                 />
               )}
             </For>
@@ -716,6 +886,17 @@ function DonutChartCard(props: { seed: number; filter: GraphCategory }) {
               </span>
             </div>
           </Show>
+          <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+            <Show when={activeIdx() !== null}>
+              <div class="flex items-center gap-1.5 font-semibold text-text-primary">
+                <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": arcs()[activeIdx()!].color }} />
+                {arcs()[activeIdx()!].label}
+              </div>
+              <div class="mt-0.5 font-mono text-[10px] text-text-secondary">
+                {arcs()[activeIdx()!].value} ({arcs()[activeIdx()!].pct}%)
+              </div>
+            </Show>
+          </ChartTooltip>
         </div>
 
         <div class="grid w-full gap-2">
@@ -753,6 +934,9 @@ function RadarChartCard(props: { seed: number; filter: GraphCategory }) {
   const cx = 110;
   const cy = 100;
   const maxR = 72;
+  const [hoverVertex, setHoverVertex] = createSignal<{ series: "A" | "B"; idx: number } | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
 
   const seriesA = createMemo(() =>
     axes.map((_, i) => 68 + ((i * 13 + props.seed * 7) % 30))
@@ -770,6 +954,12 @@ function RadarChartCard(props: { seed: number; filter: GraphCategory }) {
       })
       .join(" ");
 
+  const vertexPoint = (values: number[], idx: number) => {
+    const angle = (idx / axes.length) * Math.PI * 2 - Math.PI / 2;
+    const r = (values[idx] / 100) * maxR;
+    return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
+  };
+
   return (
     <GraphCard
       title="Radar / Spider Chart"
@@ -783,7 +973,8 @@ function RadarChartCard(props: { seed: number; filter: GraphCategory }) {
 </svg>`}
     >
       <div class="flex flex-col items-center gap-4 sm:flex-row">
-        <svg width="220" height="200" viewBox="0 0 220 200" class="shrink-0 overflow-visible">
+        <div class="relative shrink-0" ref={(el) => (wrapRef = el)}>
+        <svg width="220" height="200" viewBox="0 0 220 200" class="overflow-visible">
           <For each={[0.25, 0.5, 0.75, 1]}>
             {(ring) => {
               const pts = axes
@@ -839,7 +1030,72 @@ function RadarChartCard(props: { seed: number; filter: GraphCategory }) {
             stroke-width="2"
             class="transition-all duration-500 ease-out"
           />
+
+          <For each={axes}>
+            {(_axis, i) => {
+              const ptB = () => vertexPoint(seriesB(), i());
+              const ptA = () => vertexPoint(seriesA(), i());
+              const handleEnter = (series: "A" | "B") => (e: MouseEvent) => {
+                setHoverVertex({ series, idx: i() });
+                const rect = wrapRef?.getBoundingClientRect();
+                if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              };
+              const handleMove = (e: MouseEvent) => {
+                const rect = wrapRef?.getBoundingClientRect();
+                if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+              };
+              const handleLeave = () => {
+                setHoverVertex(null);
+                setTooltipPos(null);
+              };
+              return (
+                <g>
+                  <circle
+                    cx={ptB().x}
+                    cy={ptB().y}
+                    r={hoverVertex()?.series === "B" && hoverVertex()?.idx === i() ? 5 : 3}
+                    fill={PALETTE[1]}
+                    class="cursor-pointer transition-all duration-150"
+                    onMouseEnter={handleEnter("B")}
+                    onMouseMove={handleMove}
+                    onMouseLeave={handleLeave}
+                  />
+                  <circle
+                    cx={ptA().x}
+                    cy={ptA().y}
+                    r={hoverVertex()?.series === "A" && hoverVertex()?.idx === i() ? 5 : 3}
+                    fill={PALETTE[0]}
+                    class="cursor-pointer transition-all duration-150"
+                    onMouseEnter={handleEnter("A")}
+                    onMouseMove={handleMove}
+                    onMouseLeave={handleLeave}
+                  />
+                </g>
+              );
+            }}
+          </For>
         </svg>
+
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverVertex() !== null}>
+            {(() => {
+              const v = hoverVertex()!;
+              const name = v.series === "A" ? "solidUI v2" : "Baseline";
+              const color = v.series === "A" ? PALETTE[0] : PALETTE[1];
+              const val = v.series === "A" ? seriesA()[v.idx] : seriesB()[v.idx];
+              return (
+                <>
+                  <div class="flex items-center gap-1.5 font-semibold text-text-primary">
+                    <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": color }} />
+                    {axes[v.idx]}
+                  </div>
+                  <div class="mt-0.5 font-mono text-[10px] text-text-secondary">{name}: {val}</div>
+                </>
+              );
+            })()}
+          </Show>
+        </ChartTooltip>
+        </div>
 
         <div class="flex flex-1 flex-col gap-2 text-xs">
           <div class="flex items-center justify-between rounded-md border border-border-subtle bg-bg-surface-2/40 px-3 py-2">
@@ -869,6 +1125,8 @@ function RadarChartCard(props: { seed: number; filter: GraphCategory }) {
 /* 7. Scatter & Bubble Plot */
 function ScatterChartCard(props: { seed: number; filter: GraphCategory }) {
   const [hoverPoint, setHoverPoint] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
 
   const points = createMemo(() =>
     Array.from({ length: 18 }, (_, i) => ({
@@ -903,6 +1161,7 @@ function ScatterChartCard(props: { seed: number; filter: GraphCategory }) {
   </For>
 </svg>`}
     >
+      <div class="relative" ref={(el) => (wrapRef = el)}>
       <svg viewBox={`0 0 ${w} ${h}`} class="w-full overflow-visible">
         <For each={[0, 25, 50, 75, 100]}>
           {(tick) => {
@@ -938,13 +1197,37 @@ function ScatterChartCard(props: { seed: number; filter: GraphCategory }) {
                 stroke={pt.color}
                 stroke-width="1.5"
                 class="cursor-pointer transition-all duration-150"
-                onMouseEnter={() => setHoverPoint(pt.id)}
-                onMouseLeave={() => setHoverPoint(null)}
+                onMouseEnter={(e) => {
+                  setHoverPoint(pt.id);
+                  const rect = wrapRef?.getBoundingClientRect();
+                  if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                }}
+                onMouseMove={(e) => {
+                  const rect = wrapRef?.getBoundingClientRect();
+                  if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                }}
+                onMouseLeave={() => {
+                  setHoverPoint(null);
+                  setTooltipPos(null);
+                }}
               />
             );
           }}
         </For>
       </svg>
+
+      <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+        <Show when={hoverPoint() !== null}>
+          <div class="flex items-center gap-1.5 font-semibold text-text-primary">
+            <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": points()[hoverPoint()!].color }} />
+            {points()[hoverPoint()!].label}
+          </div>
+          <div class="mt-0.5 font-mono text-[10px] text-text-secondary">
+            ({points()[hoverPoint()!].x}, {points()[hoverPoint()!].y}) · w={points()[hoverPoint()!].r}
+          </div>
+        </Show>
+      </ChartTooltip>
+      </div>
 
       <div class="mt-2 flex items-center justify-between font-mono text-[11px] text-text-tertiary">
         <span>X: Throughput (req/s) · Y: Cache Efficiency (%)</span>
@@ -961,6 +1244,8 @@ function ScatterChartCard(props: { seed: number; filter: GraphCategory }) {
 /* 8. Activity Heatmap */
 function HeatmapCard(props: { seed: number; filter: GraphCategory }) {
   const [hoverCell, setHoverCell] = createSignal<{ day: string; week: number; val: number } | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const weeks = 14;
 
@@ -999,7 +1284,7 @@ function HeatmapCard(props: { seed: number; filter: GraphCategory }) {
   )}
 </For>`}
     >
-      <div class="overflow-x-auto">
+      <div class="relative overflow-x-auto" ref={(el) => (wrapRef = el)}>
         <div class="inline-flex flex-col gap-1.5">
           <For each={grid()}>
             {(row) => (
@@ -1009,8 +1294,19 @@ function HeatmapCard(props: { seed: number; filter: GraphCategory }) {
                   {(cell) => (
                     <button
                       type="button"
-                      onMouseEnter={() => setHoverCell(cell)}
-                      onMouseLeave={() => setHoverCell(null)}
+                      onMouseEnter={(e) => {
+                        setHoverCell(cell);
+                        const rect = wrapRef?.getBoundingClientRect();
+                        if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                      }}
+                      onMouseMove={(e) => {
+                        const rect = wrapRef?.getBoundingClientRect();
+                        if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                      }}
+                      onMouseLeave={() => {
+                        setHoverCell(null);
+                        setTooltipPos(null);
+                      }}
                       aria-label={`${cell.day} W${cell.week}: level ${cell.val}`}
                       class={[
                         "h-4 w-4 rounded-[3px] border border-border-subtle transition-transform hover:scale-110 cursor-pointer",
@@ -1023,6 +1319,16 @@ function HeatmapCard(props: { seed: number; filter: GraphCategory }) {
             )}
           </For>
         </div>
+
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverCell()}>
+            {(c) => (
+              <div class="font-mono">
+                {c().day} · Week {c().week}: {c().val * 25}% load
+              </div>
+            )}
+          </Show>
+        </ChartTooltip>
       </div>
 
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-tertiary">
@@ -1045,6 +1351,8 @@ function HeatmapCard(props: { seed: number; filter: GraphCategory }) {
 
 /* 9. Radial Gauges & Progress Rings */
 function RadialGaugeCard(props: { seed: number; filter: GraphCategory }) {
+  const [hoverGauge, setHoverGauge] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
   const gauges = createMemo(() => [
     { label: "Performance", val: 92 + (props.seed % 8), color: PALETTE[0] },
     { label: "Accessibility", val: 88 + ((props.seed * 3) % 11), color: PALETTE[1] },
@@ -1068,11 +1376,28 @@ function RadialGaugeCard(props: { seed: number; filter: GraphCategory }) {
     >
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <For each={gauges()}>
-          {(g) => {
+          {(g, gi) => {
             const offset = () => c - (g.val / 100) * c;
+            let gaugeRef: HTMLDivElement | undefined;
             return (
               <div class="flex flex-col items-center rounded-lg border border-border-subtle bg-bg-surface-2/40 p-3 text-center">
-                <div class="relative flex h-20 w-20 items-center justify-center">
+                <div
+                  class="relative flex h-20 w-20 items-center justify-center cursor-pointer"
+                  ref={(el) => (gaugeRef = el)}
+                  onMouseEnter={(e) => {
+                    setHoverGauge(gi());
+                    const rect = gaugeRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = gaugeRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseLeave={() => {
+                    setHoverGauge(null);
+                    setTooltipPos(null);
+                  }}
+                >
                   <svg width="80" height="80" viewBox="0 0 80 80" class="-rotate-90">
                     <circle cx="40" cy="40" r={r} fill="none" stroke="currentColor" stroke-width="6" class="text-border-subtle" />
                     <circle
@@ -1089,6 +1414,13 @@ function RadialGaugeCard(props: { seed: number; filter: GraphCategory }) {
                     />
                   </svg>
                   <span class="absolute font-mono text-sm font-bold text-text-primary tabular-nums">{g.val}%</span>
+                  <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={hoverGauge() === gi() && tooltipPos() !== null}>
+                    <div class="flex items-center gap-1.5 font-semibold text-text-primary">
+                      <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": g.color }} />
+                      {g.label}
+                    </div>
+                    <div class="mt-0.5 font-mono text-[10px] text-text-secondary">{g.val}%</div>
+                  </ChartTooltip>
                 </div>
                 <span class="mt-1.5 text-xs font-medium text-text-secondary">{g.label}</span>
               </div>
@@ -1102,6 +1434,9 @@ function RadialGaugeCard(props: { seed: number; filter: GraphCategory }) {
 
 /* 10. Conversion Funnel Chart */
 function FunnelChartCard(props: { seed: number; filter: GraphCategory }) {
+  const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
   const stages = createMemo(() => [
     { label: "Visited Docs", count: 12400 + props.seed * 120, color: PALETTE[1] },
     { label: "Inspected Component", count: 8900 + props.seed * 80, color: PALETTE[5] },
@@ -1126,7 +1461,7 @@ function FunnelChartCard(props: { seed: number; filter: GraphCategory }) {
   )}
 </For>`}
     >
-      <div class="flex flex-col gap-3">
+      <div class="relative flex flex-col gap-3" ref={(el) => (wrapRef = el)}>
         <For each={stages()}>
           {(stage, i) => {
             const pct = () => Math.round((stage.count / top()) * 100);
@@ -1140,7 +1475,22 @@ function FunnelChartCard(props: { seed: number; filter: GraphCategory }) {
                     {stage.count.toLocaleString()} ({pct()}%)
                   </span>
                 </div>
-                <div class="flex justify-center rounded-md bg-bg-surface-2/60 p-1">
+                <div
+                  class="flex justify-center rounded-md bg-bg-surface-2/60 p-1 cursor-pointer"
+                  onMouseEnter={(e) => {
+                    setHoverIdx(i());
+                    const rect = wrapRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = wrapRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseLeave={() => {
+                    setHoverIdx(null);
+                    setTooltipPos(null);
+                  }}
+                >
                   <div
                     class="h-5 rounded transition-all duration-500"
                     style={{ width: `${pct()}%`, "background-color": stage.color }}
@@ -1150,6 +1500,15 @@ function FunnelChartCard(props: { seed: number; filter: GraphCategory }) {
             );
           }}
         </For>
+
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverIdx() !== null}>
+            <div class="font-semibold text-text-primary">{stages()[hoverIdx()!].label}</div>
+            <div class="mt-0.5 font-mono text-[10px] text-text-secondary">
+              {stages()[hoverIdx()!].count.toLocaleString()} ({Math.round((stages()[hoverIdx()!].count / top()) * 100)}%)
+            </div>
+          </Show>
+        </ChartTooltip>
       </div>
     </GraphCard>
   );
@@ -1203,6 +1562,9 @@ function SparklineStrip(props: { seed: number; filter: GraphCategory }) {
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <For each={cards()}>
           {(card) => {
+            const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
+            const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+            let wrapRef: HTMLDivElement | undefined;
             const max = Math.max(...card.pts);
             const min = Math.min(...card.pts);
             const span = Math.max(max - min, 1);
@@ -1218,9 +1580,51 @@ function SparklineStrip(props: { seed: number; filter: GraphCategory }) {
                   <div class="mt-0.5 font-mono text-lg font-bold text-text-primary tabular-nums">{card.value}</div>
                   <div class="mt-0.5 font-mono text-[10px] text-emerald-500">{card.delta}</div>
                 </div>
-                <svg viewBox="0 0 110 34" class="h-8 w-20 shrink-0 sm:w-24">
-                  <path d={path} fill="none" stroke={card.color} stroke-width="2" stroke-linecap="round" />
-                </svg>
+                <div class="relative h-8 w-20 shrink-0 sm:w-24" ref={(el) => (wrapRef = el)}>
+                  <svg viewBox="0 0 110 34" class="h-8 w-20 shrink-0 overflow-visible sm:w-24">
+                    <path d={path} fill="none" stroke={card.color} stroke-width="2" stroke-linecap="round" />
+                    <For each={mapped}>
+                      {(pt, i) => (
+                        <g>
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={hoverIdx() === i() ? 3.5 : 2}
+                            fill={card.color}
+                            opacity={hoverIdx() === i() ? 1 : 0}
+                            class="pointer-events-none transition-all duration-150"
+                          />
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={5}
+                            fill="transparent"
+                            class="cursor-pointer"
+                            onMouseEnter={(e) => {
+                              setHoverIdx(i());
+                              const rect = wrapRef?.getBoundingClientRect();
+                              if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                            }}
+                            onMouseMove={(e) => {
+                              const rect = wrapRef?.getBoundingClientRect();
+                              if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                            }}
+                            onMouseLeave={() => {
+                              setHoverIdx(null);
+                              setTooltipPos(null);
+                            }}
+                          />
+                        </g>
+                      )}
+                    </For>
+                  </svg>
+                  <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+                    <Show when={hoverIdx() !== null}>
+                      <div class="font-semibold text-text-primary">{card.label}</div>
+                      <div class="mt-0.5 font-mono text-[10px] text-text-secondary">{card.pts[hoverIdx()!]}</div>
+                    </Show>
+                  </ChartTooltip>
+                </div>
               </div>
             );
           }}
@@ -1238,6 +1642,11 @@ function RingBufferChartCard(props: { filter: GraphCategory }) {
   ]);
   const [head, setHead] = createSignal(15);
   const [streaming, setStreaming] = createSignal(true);
+  const [hoverSlot, setHoverSlot] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  const [barTooltipPos, setBarTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let ringWrapRef: HTMLDivElement | undefined;
+  let barWrapRef: HTMLDivElement | undefined;
 
   const pushSample = (val?: number) => {
     const nextHead = (head() + 1) % CAPACITY;
@@ -1288,7 +1697,8 @@ setHead(nextHead);`}
       }
     >
       <div class="flex flex-col items-center gap-5 sm:flex-row">
-        <svg width="170" height="170" viewBox="0 0 170 170" class="shrink-0">
+        <div class="relative shrink-0" ref={(el) => (ringWrapRef = el)}>
+        <svg width="170" height="170" viewBox="0 0 170 170">
           <circle cx={cx} cy={cy} r="68" fill="none" stroke="currentColor" class="text-border-subtle" stroke-dasharray="2 4" />
           <For each={slots()}>
             {(val, i) => {
@@ -1306,7 +1716,20 @@ setHead(nextHead);`}
                   stroke-width={isHead() ? "6" : "4.5"}
                   stroke-linecap="round"
                   opacity={isHead() ? 1 : 0.68}
-                  class="transition-all duration-300 ease-out"
+                  class="cursor-pointer transition-all duration-300 ease-out"
+                  onMouseEnter={(e) => {
+                    setHoverSlot(i());
+                    const rect = ringWrapRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = ringWrapRef?.getBoundingClientRect();
+                    if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseLeave={() => {
+                    setHoverSlot(null);
+                    setTooltipPos(null);
+                  }}
                 />
               );
             }}
@@ -1318,12 +1741,36 @@ setHead(nextHead);`}
             HEAD ({slots()[head()]})
           </text>
         </svg>
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverSlot() !== null}>
+            <div class="font-semibold text-text-primary">Slot #{hoverSlot()}</div>
+            <div class="mt-0.5 font-mono text-[10px] text-text-secondary">
+              {slots()[hoverSlot()!]}%{hoverSlot() === head() ? " · HEAD" : ""}
+            </div>
+          </Show>
+        </ChartTooltip>
+        </div>
 
         <div class="flex w-full flex-col gap-2">
-          <div class="flex h-24 items-end gap-1 rounded-lg border border-border-subtle bg-bg-base p-2.5">
+          <div class="relative flex h-24 items-end gap-1 rounded-lg border border-border-subtle bg-bg-base p-2.5" ref={(el) => (barWrapRef = el)}>
             <For each={slots()}>
               {(val, i) => (
-                <div class="flex flex-1 flex-col items-center justify-end h-full">
+                <div
+                  class="flex flex-1 flex-col items-center justify-end h-full cursor-pointer"
+                  onMouseEnter={(e) => {
+                    setHoverSlot(i());
+                    const rect = barWrapRef?.getBoundingClientRect();
+                    if (rect) setBarTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseMove={(e) => {
+                    const rect = barWrapRef?.getBoundingClientRect();
+                    if (rect) setBarTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                  }}
+                  onMouseLeave={() => {
+                    setHoverSlot(null);
+                    setBarTooltipPos(null);
+                  }}
+                >
                   <div
                     class="w-full rounded-t transition-all duration-300 ease-out"
                     style={{
@@ -1335,6 +1782,14 @@ setHead(nextHead);`}
                 </div>
               )}
             </For>
+            <ChartTooltip x={barTooltipPos()?.x ?? 0} y={barTooltipPos()?.y ?? 0} visible={barTooltipPos() !== null}>
+              <Show when={hoverSlot() !== null}>
+                <div class="font-semibold text-text-primary">Slot #{hoverSlot()}</div>
+                <div class="mt-0.5 font-mono text-[10px] text-text-secondary">
+                  {slots()[hoverSlot()!]}%{hoverSlot() === head() ? " · HEAD" : ""}
+                </div>
+              </Show>
+            </ChartTooltip>
           </div>
           <div class="flex items-center justify-between font-mono text-[10px] text-text-tertiary">
             <span>Capacity: {CAPACITY} slots</span>
@@ -1354,6 +1809,9 @@ function DebouncedChartCard(props: { filter: GraphCategory }) {
     Array.from({ length: 32 }, () => ({ raw: 52, debounced: 52 }))
   );
   const [debouncedCommits, setDebouncedCommits] = createSignal(0);
+  const [hoverIdx, setHoverIdx] = createSignal<number | null>(null);
+  const [tooltipPos, setTooltipPos] = createSignal<{ x: number; y: number } | null>(null);
+  let wrapRef: HTMLDivElement | undefined;
 
   createEffect(
     () => debouncedInput(),
@@ -1387,6 +1845,9 @@ function DebouncedChartCard(props: { filter: GraphCategory }) {
         return `${i === 0 ? "M" : "L"} ${x} ${y}`;
       })
       .join(" ");
+
+  const sampleX = (i: number) => padL + (i / Math.max(samples().length - 1, 1)) * plotW;
+  const sampleY = (val: number) => padT + plotH - (val / 100) * plotH;
 
   return (
     <GraphCard
@@ -1425,6 +1886,7 @@ const debounced = createDebounced(() => raw(), 360);`}
           </span>
         </div>
 
+        <div class="relative" ref={(el) => (wrapRef = el)}>
         <svg viewBox={`0 0 ${w} ${h}`} class="w-full overflow-visible rounded-lg border border-border-subtle bg-bg-base p-2">
           <For each={[0, 50, 100]}>
             {(tick) => {
@@ -1442,7 +1904,60 @@ const debounced = createDebounced(() => raw(), 360);`}
 
           <path d={toPath((s) => s.raw)} fill="none" stroke={PALETTE[2]} stroke-width="1.75" stroke-dasharray="4 3" />
           <path d={toPath((s) => s.debounced)} fill="none" stroke={PALETTE[0]} stroke-width="2.5" stroke-linecap="round" />
+
+          <For each={samples()}>
+            {(s, i) => (
+              <circle
+                cx={sampleX(i())}
+                cy={sampleY(s.debounced)}
+                r={5}
+                fill="transparent"
+                class="cursor-pointer"
+                onMouseEnter={(e) => {
+                  setHoverIdx(i());
+                  const rect = wrapRef?.getBoundingClientRect();
+                  if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                }}
+                onMouseMove={(e) => {
+                  const rect = wrapRef?.getBoundingClientRect();
+                  if (rect) setTooltipPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+                }}
+                onMouseLeave={() => {
+                  setHoverIdx(null);
+                  setTooltipPos(null);
+                }}
+              />
+            )}
+          </For>
+          <Show when={hoverIdx() !== null}>
+            {(() => {
+              const idx = hoverIdx()!;
+              const s = samples()[idx];
+              return (
+                <>
+                  <circle cx={sampleX(idx)} cy={sampleY(s.raw)} r="4" fill={PALETTE[2]} class="pointer-events-none" />
+                  <circle cx={sampleX(idx)} cy={sampleY(s.debounced)} r="4" fill={PALETTE[0]} class="pointer-events-none" />
+                </>
+              );
+            })()}
+          </Show>
         </svg>
+
+        <ChartTooltip x={tooltipPos()?.x ?? 0} y={tooltipPos()?.y ?? 0} visible={tooltipPos() !== null}>
+          <Show when={hoverIdx() !== null}>
+            <div class="flex flex-col gap-0.5 font-mono text-[10px] text-text-secondary">
+              <span class="flex items-center gap-1.5">
+                <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": PALETTE[2] }} />
+                Raw: {samples()[hoverIdx()!].raw}
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="h-1.5 w-1.5 rounded-full" style={{ "background-color": PALETTE[0] }} />
+                Debounced: {samples()[hoverIdx()!].debounced}
+              </span>
+            </div>
+          </Show>
+        </ChartTooltip>
+        </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-4 text-text-secondary">

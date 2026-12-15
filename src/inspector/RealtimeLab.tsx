@@ -18,6 +18,7 @@ import {
   createLiveLobby,
   createLiveLock,
   createLiveOfflineQueue,
+  createLiveOnlineCount,
   createLiveOptimistic,
   createLiveRateLimiter,
   createLiveRoom,
@@ -64,7 +65,14 @@ export function RealtimeLab() {
   const [filter, setFilter] = createSignal<"All" | RealtimeCategory>("All");
   const [query, setQuery] = createSignal("");
   let searchInputRef: HTMLInputElement | undefined;
-  const conn = createRealtimeConnection({ channelName: "solidui-realtime-lab" });
+  const conn = createRealtimeConnection({
+    channelName: "solidui-realtime-lab",
+    // Set VITE_REALTIME_WS_URL once realtime-server/server.mjs is deployed
+    // (Railway/Fly.io/Render) to get a real, cross-visitor online count
+    // instead of the BroadcastChannel fallback's same-device-only count.
+    url: import.meta.env.VITE_REALTIME_WS_URL || undefined,
+  });
+  const online = createLiveOnlineCount(conn);
 
   onSettled(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -112,6 +120,17 @@ export function RealtimeLab() {
               </span>
               <span class="rounded-full border border-border-subtle bg-bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] text-text-tertiary">
                 {conn.transportMode()} · {conn.latencyMs()}ms
+              </span>
+              <span
+                title={
+                  conn.transportMode() === "websocket"
+                    ? "Real cross-visitor count from the realtime relay server"
+                    : "BroadcastChannel fallback — only counts tabs on this device (no relay server configured)"
+                }
+                class="inline-flex items-center gap-1.5 rounded-full border border-success-subtle-border bg-success-subtle-bg px-2.5 py-0.5 font-mono text-[11px] font-medium text-success-subtle-text"
+              >
+                <span class="h-1.5 w-1.5 rounded-full bg-success-subtle-text" />
+                {online.count()} online
               </span>
             </div>
             <h1 class="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">

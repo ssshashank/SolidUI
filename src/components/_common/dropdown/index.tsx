@@ -7,6 +7,7 @@ import { _CN } from "../../../utils/cn";
 import { animateMotionPopover, attachMotionPress } from "../../../utils/motion";
 import { createOutsideClick } from "../../../reactive/createOutsideClick";
 import { createFloatingPopper, Placement } from "../../../reactive/createFloatingPopper";
+import { attachMenuArrowNav } from "../../../utils/menuKeyboardNav";
 import { DropdownContext, useDropdown } from "./context";
 
 type DropdownType = {
@@ -138,6 +139,15 @@ const DropdownContent = (props: DropdownContentProps) => {
       if (!isMounted || !panel || isServer) return;
       const anim = animateMotionPopover(panel, opened);
       return () => anim.stop();
+    }
+  );
+
+  // WAI-ARIA Menu pattern keyboard contract (same one Radix's Menu follows).
+  createEffect(
+    () => [mounted(), ctx.isOpen(), panelEl()] as const,
+    ([isMounted, opened, panel]) => {
+      if (!isMounted || !opened || !panel || isServer) return;
+      return attachMenuArrowNav(panel);
     }
   );
 

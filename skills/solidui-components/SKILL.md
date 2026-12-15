@@ -17,6 +17,20 @@ solidUI is a **Solid 2.0** (`solid-js` 2.x + `@solidjs/web` + Tailwind v4) compo
 4. **Never hardcode light/dark hex or `neutral-*` colors.** Use semantic tokens (`bg-bg-surface`, `text-text-primary`, `border-border`, `primary-600`). See `../solidui-theme/SKILL.md`.
 5. **Overlays render in `<Portal mount={document.body}>`.** Don't wrap triggers in `overflow-hidden` expecting non-portaled menus to escape; solidUI's `Select`, `MultiSelect`, `DatePicker`, `TimePicker`, `Dropdown`, `Popover`, `ContextMenu`, `Modal`, `Drawer`, `BottomSheet`, `BottomActionBar`, and `InlineCitation` already portal safely.
 
+## Which Component Should I Use?
+
+| Need | Use | Avoid |
+| --- | --- | --- |
+| Focused confirmation / short dialog | `Modal` | Custom `fixed inset-0` overlay |
+| Side panel / multi-field form without losing page context | `Drawer` | `Modal` for tall forms |
+| Mobile-first sheet / delete confirm | `BottomSheet` / `DeleteConfirmBottomSheet` | Desktop-only `Modal` on touch |
+| Single value picker from list | `Select` | `Dropdown` for form state |
+| Searchable multi-tag or creatable picker | `MultiSelect` | Custom tag input |
+| Action menu (edit, duplicate, delete) | `Dropdown` (click) / `ContextMenu` (right-click + long-press) | `Popover` with raw buttons |
+| Rich non-form floating info / filter controls | `Popover` | `Tooltip` for interactive content |
+| Async loading placeholder | `Skeleton` (`TableSkeleton`, `DashboardSkeleton`) | Blank div or spinner-only for layouts |
+| AI "Thinking…" / streaming status | `UnicodeSpinner` (`shimmerLabel`) | Heavy custom CSS spinner |
+
 ## Component Directory
 
 All components live in `src/components/_common/<name>/` (with inspector docs & live previews in `src/inspector/catalog.ts`).

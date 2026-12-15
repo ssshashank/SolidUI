@@ -83,6 +83,7 @@ const Button = (props: ButtonProps) => {
       }}
       type={props?.type || "button"}
       disabled={isDisabled()}
+      aria-busy={props.loading ? "true" : undefined}
       class={_CN(
         props.variant === "unstyled"
           ? ""

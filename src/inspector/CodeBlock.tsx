@@ -9,6 +9,8 @@ export interface CodeBlockProps {
   title?: string;
   language?: string;
   showLineNumbers?: boolean;
+  /** Caps the code body's height (e.g. "320px") and makes it scroll vertically instead of growing unbounded. */
+  maxHeight?: string;
 }
 
 export function HighlightedTokens(props: { code: string; language?: string }) {
@@ -81,7 +83,10 @@ export function CodeBlock(props: CodeBlockProps) {
           <span>{copied() ? "Copied" : "Copy"}</span>
         </button>
       </div>
-      <div class="overflow-x-auto p-3.5 font-mono text-xs leading-[1.65] text-code-text">
+      <div
+        class="overflow-x-auto p-3.5 font-mono text-xs leading-[1.65] text-code-text"
+        style={props.maxHeight ? { "max-height": props.maxHeight, "overflow-y": "auto" } : undefined}
+      >
         <div class="flex min-w-max">
           <Show when={props.showLineNumbers ?? true}>
             <div

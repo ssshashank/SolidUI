@@ -109,6 +109,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isRealtimeActive = () => location.pathname === "/realtime";
   const isCanvasActive = () => location.pathname === "/canvas";
   const isJsonUiActive = () => location.pathname === "/json-ui";
+  const isWebGpuActive = () => location.pathname === "/webgpu";
   const isSkillsActive = () => location.pathname.startsWith("/skills");
   const isLandingActive = () => location.pathname === "/";
   const isItemActive = (slug: string) => location.pathname === `/components/${slug}`;
@@ -454,6 +455,30 @@ export function DocsSidebar(props: DocsSidebarProps) {
           </span>
           <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-info-subtle-text">
             Tree
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/webgpu"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-4 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isWebGpuActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            <span>WebGPU</span>
+          </span>
+          <span class="rounded-full border border-pending-subtle-border bg-pending-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-pending-subtle-text">
+            GPU
           </span>
         </a>
 

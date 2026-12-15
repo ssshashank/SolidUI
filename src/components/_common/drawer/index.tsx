@@ -4,6 +4,8 @@ import { Dynamic, isServer, Portal, type JSX } from "@solidjs/web";
 import type { As, PolymorphicComponent } from "../../../types";
 import type { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
+import { createLocalId } from "../../../utils/createLocalId";
+import { createFocusTrap } from "../../../utils/focusTrap";
 import { attachMotionPress } from "../../../utils/motion";
 import { DrawerContext, useDrawer, type DrawerSide, type DrawerSize } from "./context";
 
@@ -86,6 +88,7 @@ const DrawerRoot: ParentComponent<DrawerProps> = (props) => {
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false);
   const [trigger, setTrigger] = createSignal<HTMLElement | undefined>();
   const [content, setContent] = createSignal<HTMLElement | undefined>();
+  const [titleId, setTitleId] = createSignal<string | undefined>();
 
   const isOpen = () => (props.open !== undefined ? props.open : internalOpen());
   const side = (): DrawerSide => props.side ?? "right";
@@ -130,6 +133,8 @@ const DrawerRoot: ParentComponent<DrawerProps> = (props) => {
         content,
         setTrigger,
         setContent,
+        titleId,
+        setTitleId,
       }}
     >
       {props.children}
@@ -283,6 +288,8 @@ export function DrawerContent(props: DrawerContentProps) {
     if (closeBtnRef) return attachMotionPress(closeBtnRef);
   });
 
+  createFocusTrap(panelEl, () => mounted() && ctx.isOpen(), ctx.trigger);
+
   return (
     <Show when={mounted() && !isServer && typeof document !== "undefined"}>
       <Portal mount={document.body}>
@@ -305,6 +312,7 @@ export function DrawerContent(props: DrawerContentProps) {
           component={props.as || "div"}
           role="dialog"
           aria-modal="true"
+          aria-labelledby={ctx.titleId()}
           data-animated
           data-side={activeSide()}
           data-state={ctx.isOpen() ? "open" : "closed"}
@@ -356,8 +364,19 @@ export function DrawerHeader(props: PrimitiveDivProps & { style?: string }) {
 
 export function DrawerTitle(props: PrimitiveDivProps & { style?: string }) {
   const rest = omit(props, "children", "class", "style");
+  const ctx = useDrawer();
+  const id = (rest as { id?: string }).id ?? `drawer-title-${createLocalId()}`;
+
+  onSettled(() => {
+    ctx.setTitleId(id);
+    return () => ctx.setTitleId(undefined);
+  });
+
   return (
-    <h2 class={_CN("text-sm font-semibold text-text-primary leading-tight", props.class, props.style)} {...rest}>
+    <h2
+      id={id}
+      class={_CN("text-sm font-semibold text-text-primary leading-tight", props.class, props.style)}
+      {...rest}>
       {props.children}
     </h2>
   );

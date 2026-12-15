@@ -135,6 +135,12 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/skills/index"), Extract<"default", keyof typeof import("./src/routes/skills/index")>>>;
       $$route?: undefined;
+    },
+    {
+      path: "/webgpu";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/webgpu"), Extract<"default", keyof typeof import("./src/routes/webgpu")>>>;
+      $$route?: undefined;
     }
   ];
   export default routes;
@@ -186,6 +192,14 @@ declare module "virtual:file-routes" {
       id: "/motion";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/motion"), Extract<"default", keyof typeof import("./src/routes/motion")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/webgpu";
+      id: "/webgpu";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/webgpu"), Extract<"default", keyof typeof import("./src/routes/webgpu")>>>;
       $$route?: undefined;
       children?: undefined;
     },

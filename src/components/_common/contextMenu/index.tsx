@@ -12,6 +12,7 @@ import { isServer, Portal, type JSX } from "@solidjs/web";
 import { createFloatingPopper } from "../../../reactive/createFloatingPopper";
 import type { PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
+import { attachMenuArrowNav } from "../../../utils/menuKeyboardNav";
 import { attachMotionPress } from "../../../utils/motion";
 import {
   ContextMenuContext,
@@ -141,6 +142,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
   const [mounted, setMounted] = createSignal(false);
   const [visible, setVisible] = createSignal(false);
   const [coords, setCoords] = createSignal<ContextMenuPoint>({ x: 0, y: 0 });
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
   let menuRef: HTMLDivElement | undefined;
 
   createEffect(
@@ -185,6 +187,15 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     }
   );
 
+  // WAI-ARIA Menu pattern keyboard contract (same one Radix's Menu follows).
+  createEffect(
+    () => [mounted(), ctx.isOpen(), panelEl()] as const,
+    ([isMounted, opened, panel]) => {
+      if (!isMounted || !opened || !panel || isServer) return;
+      return attachMenuArrowNav(panel);
+    }
+  );
+
   return (
     <Show when={mounted() && !isServer && typeof document !== "undefined"}>
       <Portal mount={document.body}>
@@ -194,6 +205,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
           data-state={ctx.isOpen() ? "open" : "closed"}
           ref={(el) => {
             menuRef = el;
+            setPanelEl(el);
             ctx.setContent(el);
           }}
           style={{
@@ -447,6 +459,7 @@ export function ContextMenuSubContent(props: { children?: JSX.Element; class?: s
   const sub = useContextMenuSub();
   const [mounted, setMounted] = createSignal(false);
   const [visible, setVisible] = createSignal(false);
+  const [panelEl, setPanelEl] = createSignal<HTMLDivElement>();
 
   createEffect(
     () => sub.isOpen(),
@@ -473,6 +486,15 @@ export function ContextMenuSubContent(props: { children?: JSX.Element; class?: s
     }
   );
 
+  // WAI-ARIA Menu pattern keyboard contract (same one Radix's Menu follows).
+  createEffect(
+    () => [mounted(), sub.isOpen(), panelEl()] as const,
+    ([isMounted, opened, panel]) => {
+      if (!isMounted || !opened || !panel || isServer) return;
+      return attachMenuArrowNav(panel);
+    }
+  );
+
   return (
     <Show when={mounted() && !isServer && typeof document !== "undefined"}>
       <Portal mount={document.body}>
@@ -480,7 +502,10 @@ export function ContextMenuSubContent(props: { children?: JSX.Element; class?: s
           role="menu"
           data-context-submenu="true"
           data-animated
-          ref={(el) => sub.setContent(el)}
+          ref={(el) => {
+            setPanelEl(el);
+            sub.setContent(el);
+          }}
           onMouseEnter={sub.cancelClose}
           onMouseLeave={sub.scheduleClose}
           class={_CN(

@@ -72,3 +72,4 @@ export function MetricHeader(props: { count: number; elapsedMs: number }) {
 1. **Primary Body Copy**: Always use `text-text-primary` or `text-text-secondary` (meets WCAG AA across all 7 presets in both light and dark modes).
 2. **Monospace Alignment**: Use `font-mono tabular-nums` for IP addresses, timestamps, sequence numbers, percentages, and file sizes.
 3. **Avoid Hardcoded Hex Colors**: Never hardcode `#111` or `#fff` for text; always use semantic CSS tokens so light/dark and preset switches remain legible.
+4. **Optical Alignment & Truncation**: Pair `leading-none whitespace-nowrap` on pills/badges, `min-w-0 truncate` on flex text containers, and `shrink-0` on adjacent icons so text never clips or wraps awkwardly.

@@ -9,6 +9,8 @@ import {
   PrimitiveSpanProps,
 } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
+import { createFocusTrap } from "../../../utils/focusTrap";
+import { createLocalId } from "../../../utils/createLocalId";
 import { animateMotionBackdrop, animateMotionModal, attachMotionPress } from "../../../utils/motion";
 import Container from "../container";
 import { ModalContext, useModal } from "./context";
@@ -23,6 +25,7 @@ const ModalRoot: ParentComponent<ModalType> = (props) => {
   const [internalOpen, setInternalOpen] = createSignal<boolean>(false);
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const [content, setContent] = createSignal<HTMLElement>();
+  const [titleId, setTitleId] = createSignal<string>();
 
   const isOpen = () => props.open ?? internalOpen();
   const toggle = () => setOpen(!isOpen());
@@ -50,7 +53,9 @@ const ModalRoot: ParentComponent<ModalType> = (props) => {
   );
 
   return (
-    <ModalContext value={{ isOpen, toggle, open, close, setTrigger, setContent, trigger, content }}>
+    <ModalContext
+      value={{ isOpen, toggle, open, close, setTrigger, setContent, trigger, content, titleId, setTitleId }}
+    >
       {props?.children}
     </ModalContext>
   );
@@ -137,6 +142,8 @@ const ModalBody = (props: ModalBodyProps) => {
     }
   );
 
+  createFocusTrap(panelEl, () => mounted() && ctx.isOpen(), ctx.trigger);
+
   return (
     <Show when={mounted()}>
       <Portal>
@@ -156,6 +163,9 @@ const ModalBody = (props: ModalBodyProps) => {
         >
           <Dynamic
             component={props?.as || "div"}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={ctx.titleId?.()}
             data-animated
             data-visible={ctx.isOpen() ? "true" : "false"}
             class={_CN(
@@ -206,9 +216,20 @@ type ModalTitleProps = PolymorphicComponent<ModalTitleBaseProps, "span">;
 
 const ModalTitle = (props: ModalTitleProps) => {
   const rest = omit(props, "as", "children", "ref", "style", "class");
+  const ctx = useModal();
+  const id = (rest as { id?: string }).id ?? `modal-title-${createLocalId()}`;
+
+  onSettled(() => {
+    ctx.setTitleId(id);
+  });
 
   return (
-    <Dynamic component={props?.as || "span"} ref={props?.ref} class={_CN("", props?.style, props?.class)} {...rest}>
+    <Dynamic
+      component={props?.as || "span"}
+      id={id}
+      ref={props?.ref}
+      class={_CN("", props?.style, props?.class)}
+      {...rest}>
       {props?.children}
     </Dynamic>
   );

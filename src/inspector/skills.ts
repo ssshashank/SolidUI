@@ -19,6 +19,10 @@ import designThinkingSkillRaw from "../../skills/solidui-design-thinking/SKILL.m
 import jsonUiSkillRaw from "../../skills/solidui-json-ui/SKILL.md?raw";
 import hydrationSkillRaw from "../../skills/solidui-hydration/SKILL.md?raw";
 import migrationSkillRaw from "../../skills/solidui-migration/SKILL.md?raw";
+import a11ySkillRaw from "../../skills/solidui-a11y/SKILL.md?raw";
+import webgpuSkillRaw from "../../skills/solidui-webgpu/SKILL.md?raw";
+import designPatternsSkillRaw from "../../skills/solidui-design-patterns/SKILL.md?raw";
+import browserVerifySkillRaw from "../../skills/solidui-browser-verify/SKILL.md?raw";
 
 export interface SkillEntry {
   slug: string;
@@ -41,7 +45,9 @@ export interface SkillEntry {
     | "Validation"
     | "WebAssembly"
     | "Canvas"
-    | "Migration";
+    | "Migration"
+    | "Accessibility"
+    | "WebGPU";
   description: string;
   filePath: string;
   rawMarkdown: string;
@@ -111,6 +117,10 @@ export const SKILLS_CATALOG: SkillEntry[] = [
   buildEntry("solidui-json-ui", "Core UI", jsonUiSkillRaw),
   buildEntry("solidui-hydration", "State & Hooks", hydrationSkillRaw),
   buildEntry("solidui-migration", "Migration", migrationSkillRaw),
+  buildEntry("solidui-a11y", "Accessibility", a11ySkillRaw),
+  buildEntry("solidui-webgpu", "WebGPU", webgpuSkillRaw),
+  buildEntry("solidui-design-patterns", "Interface Craft", designPatternsSkillRaw),
+  buildEntry("solidui-browser-verify", "Quality & Testing", browserVerifySkillRaw),
 ];
 
 const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
@@ -148,6 +158,10 @@ const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
     "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text",
   Migration:
     "border-secondary-subtle-border bg-secondary-subtle-bg text-secondary-500 dark:text-secondary-300",
+  Accessibility:
+    "border-info-subtle-border bg-info-subtle-bg text-info-subtle-text",
+  WebGPU:
+    "border-pending-subtle-border bg-pending-subtle-bg text-pending-subtle-text",
 };
 
 const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
@@ -168,6 +182,8 @@ const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
   WebAssembly: "bg-pending-500",
   Canvas: "bg-success-500",
   Migration: "bg-secondary-500",
+  Accessibility: "bg-info-500",
+  WebGPU: "bg-pending-500",
 };
 
 export function getSkillCategoryBadgeClass(category: SkillEntry["category"]): string {

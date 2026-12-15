@@ -11,7 +11,8 @@
     "test": "vitest",
     "lint": "oxlint src",
     "mcp": "bun mcp/server.mjs",
-    "mcp:node": "node mcp/server.mjs"
+    "mcp:node": "node mcp/server.mjs",
+    "realtime-server": "bun realtime-server/server.mjs"
   },
   "license": "MIT",
   "devDependencies": {
@@ -22,6 +23,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.0",
     "@types/prismjs": "^1.26.6",
+    "@webgpu/types": "^0.1.74",
     "eslint-plugin-solid": "~0.20.0",
     "filesystem-routing": "0.5.0",
     "jsdom": "^31.0.0",

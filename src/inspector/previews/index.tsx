@@ -63,7 +63,7 @@ import {
   VirtualizedTablePreview,
   WithLoaderPreview,
 } from "./feedback";
-import { CanvasPreview, DiffViewerPreview, DraggablePreview, IconsPreview, JsonRendererPreview, KanbanPreview, ReactivePreview, UtilsPreview } from "./utilities";
+import { A11yPreview, CanvasPreview, DiffViewerPreview, DraggablePreview, IconsPreview, JsonRendererPreview, KanbanPreview, ReactivePreview, UtilsPreview } from "./utilities";
 import {
   WasmBridgePreview,
   WasmHasherPreview,
@@ -71,6 +71,12 @@ import {
   WasmPrimePreview,
   WasmRunnerPreview,
 } from "./wasm";
+import {
+  WebGpuCollabPreview,
+  WebGpuParticlesPreview,
+  WebGpuPreview,
+  WebGpuWaveGridPreview,
+} from "./webgpu";
 import {
   AIArtifactPreview,
   AIConfirmationPreview,
@@ -162,4 +168,9 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   draggable: DraggablePreview,
   kanban: KanbanPreview,
   "diff-viewer": DiffViewerPreview,
+  a11y: A11yPreview,
+  webgpu: WebGpuPreview,
+  "webgpu-particles": WebGpuParticlesPreview,
+  "webgpu-wave-grid": WebGpuWaveGridPreview,
+  "webgpu-collab": WebGpuCollabPreview,
 };

@@ -71,6 +71,14 @@ Each status (`success`, `danger`, `warning`, `info`, `pending`, `halted`) provid
 
 ## Correct vs Incorrect Styling
 
+| ❌ Never Write | ✅ Use Instead | Why |
+| --- | --- | --- |
+| `bg-white`, `bg-[#151619]`, `bg-neutral-900` | `bg-bg-base`, `bg-bg-surface`, `bg-bg-surface-2` | Breaks light/dark & 7 presets |
+| `text-gray-500`, `text-neutral-400`, `text-[#fff]` | `text-text-primary`, `text-text-secondary`, `text-text-tertiary` | Breaks contrast across presets |
+| `border-gray-200`, `border-neutral-800` | `border-border-subtle`, `border-border`, `border-border-strong` | Loses hairline contrast in light/dark |
+| `shadow-md`, `shadow-lg`, `drop-shadow` | Flat surface step + `border-border` | Violates solidUI flat elevation |
+| `text-primary-600` alone | `text-primary-600 dark:text-primary-300` (or `bg-primary-subtle-bg text-primary-600 dark:text-primary-300`) | Ensures dark-mode legibility |
+
 ```tsx
 // Wrong: breaks in light mode and ignores theme presets
 <div class="bg-[#151619] border-neutral-700 text-neutral-100 hover:bg-[#292929]" />

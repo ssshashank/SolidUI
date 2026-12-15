@@ -404,6 +404,7 @@ export function Canvas(props: CanvasProps) {
   let stageEl: HTMLDivElement | undefined;
   let dragState:
     | { mode: "node"; id: string; startX: number; startY: number; origX: number; origY: number }
+    | { mode: "resize"; id: string; startX: number; startY: number; origW: number; origH: number }
     | { mode: "pan"; startX: number; startY: number; origPanX: number; origPanY: number }
     | { mode: "pen"; id: string }
     | { mode: "eraser" }
@@ -774,6 +775,19 @@ export function Canvas(props: CanvasProps) {
       const ny = snap(dragState.origY + dy);
       setNodes((prev) =>
         prev.map((n) => (n.id === targetId ? { ...n, x: nx, y: ny } : n))
+      );
+      return;
+    }
+
+    if (dragState.mode === "resize") {
+      const z = zoom();
+      const dw = (e.clientX - dragState.startX) / z;
+      const dh = (e.clientY - dragState.startY) / z;
+      const targetId = dragState.id;
+      const nw = Math.max(40, snap(dragState.origW + dw));
+      const nh = Math.max(24, snap(dragState.origH + dh));
+      setNodes((prev) =>
+        prev.map((n) => (n.id === targetId ? { ...n, width: nw, height: nh } : n))
       );
     }
   };
@@ -1375,6 +1389,36 @@ export function Canvas(props: CanvasProps) {
                     }}
                     class="h-8 rounded-lg py-1 text-xs"
                   />
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="mb-1 block font-mono text-[10px] text-text-tertiary">Width</label>
+                      <Input.Field
+                        type="number"
+                        min={40}
+                        value={node().width}
+                        onInput={(e) => {
+                          const val = Math.max(40, Number(e.currentTarget.value) || node().width);
+                          const id = node().id;
+                          setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, width: val } : n)));
+                        }}
+                        class="h-8 rounded-lg py-1 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label class="mb-1 block font-mono text-[10px] text-text-tertiary">Height</label>
+                      <Input.Field
+                        type="number"
+                        min={24}
+                        value={node().height}
+                        onInput={(e) => {
+                          const val = Math.max(24, Number(e.currentTarget.value) || node().height);
+                          const id = node().id;
+                          setNodes((prev) => prev.map((n) => (n.id === id ? { ...n, height: val } : n)));
+                        }}
+                        class="h-8 rounded-lg py-1 text-xs"
+                      />
+                    </div>
+                  </div>
                   <Show when={mode() === "flow" && connectableTargets().length > 0}>
                     <Dropdown>
                       <DropdownTrigger class="flex h-8 w-full items-center justify-between rounded-lg border border-border bg-bg-surface-2 px-2.5 text-xs font-medium text-text-primary transition-colors hover:border-border-strong">
@@ -1653,6 +1697,26 @@ export function Canvas(props: CanvasProps) {
                     >
                       +
                     </button>
+                  </Show>
+
+                  <Show when={isSelected() && !locked()}>
+                    <span
+                      title="Drag to resize"
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        pushHistory();
+                        dragState = {
+                          mode: "resize",
+                          id: node.id,
+                          startX: e.clientX,
+                          startY: e.clientY,
+                          origW: node.width,
+                          origH: node.height,
+                        };
+                        stageEl?.setPointerCapture(e.pointerId);
+                      }}
+                      class="absolute right-0 bottom-0 h-3.5 w-3.5 translate-x-1/2 translate-y-1/2 cursor-nwse-resize rounded-full border-2 border-bg-surface bg-primary-500 transition-transform hover:scale-125"
+                    />
                   </Show>
                 </div>
               );

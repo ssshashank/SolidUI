@@ -1,5 +1,5 @@
 import { isServer } from "@solidjs/web";
-import { Accessor, createSignal, onSettled } from "solid-js";
+import { Accessor, createSignal, createUniqueId, onSettled, untrack } from "solid-js";
 
 export type RealtimeStatus = "connecting" | "connected" | "disconnected" | "reconnecting";
 
@@ -37,7 +37,11 @@ export interface RealtimeConnection {
  * for instant multi-tab synchronization in local/SSG environments.
  */
 export function createRealtimeConnection(options: RealtimeConnectionOptions = {}): RealtimeConnection {
-  const clientId = `solid_${Math.random().toString(36).slice(2, 8)}`;
+  // createUniqueId() (not Math.random()) so this id is identical between the
+  // SSR pass and the client's hydration pass — anything that renders it
+  // (e.g. createLiveRoom's selfId as a <For> key) would otherwise mismatch
+  // and corrupt hydration on page refresh.
+  const clientId = `solid_${createUniqueId()}`;
   const channelName = options.channelName ?? "solidui-realtime";
   const [status, setStatus] = createSignal<RealtimeStatus>(isServer ? "disconnected" : "connecting");
   const [latencyMs, setLatencyMs] = createSignal(isServer ? 0 : 12);
@@ -732,6 +736,31 @@ export function createLiveBus(connection?: RealtimeConnection) {
 }
 
 /**
+ * Real, server-pushed count of currently-connected clients — not a simulated
+ * presence list. Only increments/decrements when the realtime relay server
+ * (`realtime-server/server.mjs`) actually sees a client connect/disconnect,
+ * so it reflects genuine cross-visitor traffic when `connection` is wired to
+ * a real `url` (WebSocket). Over the `BroadcastChannel` fallback (no `url`
+ * configured) it only ever reflects tabs on this one device, since that's
+ * the only transport actually available without a backend.
+ */
+export function createLiveOnlineCount(connection?: RealtimeConnection) {
+  const [count, setCount] = createSignal(connection ? 1 : 0);
+
+  onSettled(() => {
+    if (!connection) return;
+    return connection.subscribe((msg) => {
+      if (msg.type === "room" && msg.topic === "presence:count") {
+        const payload = msg.payload as { count: number };
+        setCount(payload.count);
+      }
+    });
+  });
+
+  return { count };
+}
+
+/**
  * Optimistic mutation state with automatic rollback on server rejection.
  */
 export function createLiveOptimistic<T>(initial: T) {
@@ -1141,7 +1170,24 @@ export function createLiveFlags(connection?: RealtimeConnection) {
 /**
  * Tracks live open tabs/clients via BroadcastChannel heartbeats (returns at least 1).
  */
-export function createOnlinePresence(channelName = "solidui-presence") {
+/**
+ * Site-wide "N online" badge. Pass a `connection` wired to a real WebSocket
+ * `url` (see `createRealtimeConnection`) to get a genuine cross-visitor count
+ * from the realtime relay server (`realtime-server/server.mjs`) via
+ * `createLiveOnlineCount`. Without one (or over the `BroadcastChannel`
+ * fallback), falls back to this function's own heartbeat-based tab counter,
+ * which can only ever see tabs on the same device/browser — not other
+ * visitors on a deployed site.
+ */
+export function createOnlinePresence(channelName = "solidui-presence", connection?: RealtimeConnection) {
+  // Transport mode is fixed by whether `options.url` was passed at creation
+  // time (see createRealtimeConnection) — this is a one-time setup check,
+  // not meant to react to later changes.
+  if (connection && untrack(() => connection.transportMode()) === "websocket") {
+    const real = createLiveOnlineCount(connection);
+    return { onlineCount: real.count, tabId: connection.clientId };
+  }
+
   const [onlineCount, setOnlineCount] = createSignal(1);
   const tabId = `tab_${Math.random().toString(36).slice(2, 8)}`;
 

@@ -65,7 +65,7 @@ export function ResponsiveShell(props: { children: any }) {
 1. **Flex & Grid Children**: Always add `min-w-0` on flex/grid items (`min-w-0 overflow-hidden` on cards) so long titles, paths, or badges truncate instead of overflowing card borders.
 2. **Elliptical Card Headers & Non-Wrapping Pills**: Pair `min-w-0 truncate` on card titles with `shrink-0 whitespace-nowrap` on every pill/badge (`rounded-full`) and numeric table cell (`136.7 KB`, `12 items`) so pills never wrap into multi-line ovals.
 3. **Clamped Descriptions**: Apply `line-clamp-2` + `break-words` on card descriptions so dense 2–4 column grids never clip or overflow.
-3. **Conservative Grid Breakpoints**: Use `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4` (stepping to 4 columns only at `xl:`) when cards contain badges or monospace strings.
-4. **Safe Touch Targets**: Minimum `36px × 36px` (`h-9 w-9` or `min-h-9`) for mobile tap targets; pair `1px` visual dividers with `-inset-1.5` invisible hit areas.
-5. **Scroll Isolation**: Use `overscroll-contain` on sidebars, drawers, and modals so scrolling inside a panel never scrolls the underlying page body.
-6. **Viewport Testing**: Verify `375px` (iPhone SE), `768px` (tablet), and `1280px+` (desktop) with zero horizontal document scroll (`document.documentElement.scrollWidth <= window.innerWidth`).
+4. **Conservative Grid Breakpoints**: Use `grid-cols-1 sm:grid-cols-2 xl:grid-cols-4` (stepping to 4 columns only at `xl:`) when cards contain badges or monospace strings.
+5. **Safe Touch Targets**: Minimum `36px × 36px` (`h-9 w-9` or `min-h-9`) for mobile tap targets; pair `1px` visual dividers with `-inset-1.5` invisible hit areas.
+6. **Scroll Isolation**: Use `overscroll-contain` on sidebars, drawers, and modals so scrolling inside a panel never scrolls the underlying page body.
+7. **Viewport Testing**: Verify `375px` (iPhone SE), `768px` (tablet), and `1280px+` (desktop) with zero horizontal document scroll (`document.documentElement.scrollWidth <= window.innerWidth`). See `../solidui-browser-verify/SKILL.md` for the full audit snippet.

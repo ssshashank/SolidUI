@@ -14,6 +14,8 @@ export interface DrawerContextValue {
   content: () => HTMLElement | undefined;
   setTrigger: (el: HTMLElement | undefined) => void;
   setContent: (el: HTMLElement | undefined) => void;
+  titleId: () => string | undefined;
+  setTitleId: (id: string | undefined) => void;
 }
 
 export const DrawerContext = createContext<DrawerContextValue | null>(null);

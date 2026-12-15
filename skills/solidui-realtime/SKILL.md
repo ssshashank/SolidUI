@@ -33,7 +33,8 @@ solidUI Realtime provides zero-boilerplate WebSocket RPCs, reactive live streams
 | `createLiveBoard()` | `(boardId, connection?)` | Multiplayer spatial sticky-note board synced across open tabs |
 | `createLiveLobby()` | `(selfName)` | Room browser with deterministic host ownership and short share codes (`K7X-9M2`) |
 | `createLiveTyping()` | `(selfName, expiryMs?, connection?)` | Ephemeral typing indicator with automatic inactivity expiry |
-| `createOnlinePresence()` | `(channelName?)` | Live open-tab/client counter (`onlineCount()`) powered by `BroadcastChannel` heartbeats |
+| `createOnlinePresence()` | `(channelName?, connection?)` | Live "N online" counter. Real cross-visitor count via `connection` (if its `transportMode()` is `"websocket"`); otherwise a same-device `BroadcastChannel` heartbeat fallback |
+| `createLiveOnlineCount()` | `(connection?)` | Real, server-pushed connected-client count from `realtime-server/server.mjs` — the backing primitive `createOnlinePresence` delegates to over a real WebSocket |
 
 ### 3. Cluster, Guards & Observability
 
@@ -158,6 +159,22 @@ if (lock.acquire("node-a")) {
   lock.release("node-a");
 }
 ```
+
+---
+
+## Real Cross-Visitor Presence (Beyond BroadcastChannel)
+
+`BroadcastChannel` only syncs tabs on the **same device** — it cannot show real visitors-across-the-internet presence on a deployed static site (e.g. Vercel), because there's no shared channel between two different browser processes. `createOnlinePresence()`'s heartbeat fallback and `createLiveRoom()`'s member list are both honest about this: fine for local dev/demo, not a real multiplayer counter in production.
+
+To get a **genuine** cross-visitor count:
+
+1. **`realtime-server/server.mjs`** — a ~60-line, zero-dependency Bun WebSocket relay. It does exactly two things: (a) rebroadcasts every received message verbatim to every other connected client (topic-based filtering already happens client-side in each `createLiveX()` primitive, so the server doesn't need to understand rooms/topics at all), and (b) pushes a `{ type: "room", topic: "presence:count", payload: { count } }` message to all clients on every connect/disconnect.
+2. **Deploy it as its own long-running process** — Railway, Fly.io, or Render. **Not** Vercel serverless/edge functions: those are stateless and can't hold a persistent `WebSocket` connection across requests the way a real presence counter needs.
+3. **Wire the URL**: pass `url: import.meta.env.VITE_REALTIME_WS_URL` into any `createRealtimeConnection()` call (see `src/inspector/DocsTopbar.tsx` and `src/inspector/RealtimeLab.tsx` for the exact pattern). Leave the env var unset and everything behaves exactly as before — `transportMode()` reports `"broadcast-channel"` and local-only fallbacks keep working, zero regression.
+4. **`createLiveOnlineCount(connection)`** reads the server-pushed `presence:count` messages into a `count()` signal. `createOnlinePresence(channelName, connection)` automatically delegates to it whenever `connection.transportMode() === "websocket"`, so existing call sites don't need to change their return-value shape (`{ onlineCount, tabId }`) to benefit.
+5. Run the relay locally with `bun run realtime-server` (defaults to port `8787`, override via `PORT`).
+
+This is the same shape svelte-realtime.dev's own "online now" counter uses (a real `uWebSockets.js`-class persistent socket server) — Bun's native WebSocket server is built on the same `uSockets` foundation, so `realtime-server/server.mjs` is the equivalent for a Bun-based stack, just without the Redis/Postgres fan-out layer (not needed until you're running more than one relay instance).
 
 ---
 

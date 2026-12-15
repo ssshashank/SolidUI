@@ -69,3 +69,15 @@ export function MediaAndDataPanel() {
 
 - Trigger `notifyCopy("Snippet")` or `createClipboard()` for every copy action.
 - Show `isPending` / `disabled` states on async buttons and prevent double-submission during transitions.
+
+## Pixel-Perfect Geometry Quick Rules
+
+For full pattern templates, see `../solidui-design-patterns/SKILL.md`.
+
+| Rule | Standard in solidUI |
+| --- | --- |
+| **Nested Radii** | Step down radius inside padded containers: `rounded-xl` card (`p-2`) → `rounded-lg` row → `rounded-md` button |
+| **No Double Borders** | Use `divide-y divide-border-subtle` or `bg-bg-surface-2` inside bordered shells instead of stacking `border` inside `border` |
+| **Icon + Text Pairing** | `h-3.5 w-3.5 shrink-0` for `text-xs`; `h-4 w-4 shrink-0` for `text-sm` |
+| **Flex Truncation** | Put `min-w-0 flex-1` on text wrappers and `shrink-0 whitespace-nowrap` on pills/counts |
+| **4px / 8px Rhythm** | Stick to Tailwind `gap-1.5`, `gap-2`, `gap-3`, `p-4`, `p-5`, `p-6` — no arbitrary pixel values |

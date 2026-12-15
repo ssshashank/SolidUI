@@ -9,6 +9,8 @@ type ModalContextType = {
   content?: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement) => void;
   setContent: (el: HTMLElement) => void;
+  titleId?: Accessor<string | undefined>;
+  setTitleId: (id: string) => void;
 };
 
 const ModalContext = createContext<ModalContextType>();

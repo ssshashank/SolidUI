@@ -8,8 +8,8 @@
   <p>
     <img src="https://img.shields.io/badge/SolidJS-2.0-2c4f7c?style=flat-square&logo=solid" alt="Solid 2.0" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
-    <img src="https://img.shields.io/badge/Components-77%2B-10b981?style=flat-square" alt="77+ Components" />
-    <img src="https://img.shields.io/badge/Agent_Skills-20-8b5cf6?style=flat-square" alt="20 Skills" />
+    <img src="https://img.shields.io/badge/Components-79%2B-10b981?style=flat-square" alt="79+ Components" />
+    <img src="https://img.shields.io/badge/Agent_Skills-23-8b5cf6?style=flat-square" alt="23 Skills" />
     <img src="https://img.shields.io/badge/MCP-JSON--RPC_2.0-f59e0b?style=flat-square" alt="MCP Server" />
   </p>
 
@@ -22,7 +22,7 @@
 
 | Module | Route | Highlights |
 | :--- | :--- | :--- |
-| 🧩 **Component Catalog** | `/overview` | 77+ primitives · Preview \| Code \| JSON tabs |
+| 🧩 **Component Catalog** | `/overview` | 79+ primitives · Preview \| Code \| JSON tabs |
 | 📋 **Sprint Kanban & Draggable** | `/components/kanban` | Flicker-free drag-and-drop · Undo toast |
 | 🔀 **Code Diff Viewer** | `/components/diff-viewer` | Split/Unified diffs · `j/k/v/s/?` shortcuts |
 | 🎨 **Canvas & Workflow Builder** | `/canvas` | FlowScript syntax · `Trigger`/`Action`/`If-Else` nodes |
@@ -33,7 +33,8 @@
 | ⏳ **Unicode Text Spinners** | `/components/unicode-spinner` | 40 glyph loaders · solid/gradient/cycle color |
 | ⏱️ **Performance Speed Lab** | `/performance` | Live Core Web Vitals & mount benchmarks |
 | 💧 **Hydration & SSG Guides** | `/guides` | Static Markdown, prerendered via `bun run build:ssg` |
-| 🤖 **21 AI Agent Skills & MCP** | `/skills`, `/mcp` | `SKILL.md` playbooks + JSON-RPC 2.0 MCP server |
+| 🖥️ **WebGPU Pipelines** | `/overview` → WebGPU | Native `webgpu.org` canvas · WGSL shaders · `createWebGPU()` |
+| 🤖 **23 AI Agent Skills & MCP** | `/skills`, `/mcp` | `SKILL.md` playbooks + JSON-RPC 2.0 MCP server |
 
 ---
 
@@ -123,6 +124,20 @@ export function AgentStatus() {
   );
 }
 ```
+
+---
+
+## 🛰️ Real Cross-Visitor "Online" Count (Optional)
+
+By default, the `● N online` badge and the Solid Realtime demo (`/realtime`) use `BroadcastChannel`, which only syncs across tabs **on the same device** — this is enough for local multi-tab testing, but on a deployed static site (e.g. Vercel) different visitors can never see each other this way.
+
+To get a genuine, cross-visitor live count:
+
+1. Deploy `realtime-server/server.mjs` (a minimal, zero-dependency Bun WebSocket relay) as its own long-running process on a host that supports persistent connections — **Railway, Fly.io, or Render** (not Vercel serverless functions). Run it with `bun run realtime-server`.
+2. Set `VITE_REALTIME_WS_URL=wss://your-deployed-host` in your local `.env` (see `.env.example`) and in your Vercel project's Environment Variables, then redeploy.
+3. Leave it unset to keep the existing local-only `BroadcastChannel` behavior — nothing else changes.
+
+See `skills/solidui-realtime/SKILL.md` for the wire protocol and the `createLiveOnlineCount()` primitive.
 
 ---
 

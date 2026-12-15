@@ -5,39 +5,72 @@ description: Apply human-centered Design Thinking, visual hierarchy, progressive
 
 # solidUI Design Thinking & Product Craft
 
-Use this skill when designing new interfaces, dashboards, workflows, or interactive components (such as Kanban boards, spatial canvases, AI workspaces, or forms) in **solidUI**.
+Use this skill when designing new interfaces, dashboards, workflows, or interactive screens (Kanban boards, spatial canvases, AI workspaces, data tables, or forms) in **solidUI**.
 
-## 1. Frame the User Job First (Empathize & Define)
+## Hard Rules (Read First)
 
-Before writing JSX, define:
-- **Primary user job**: What decision or action must the user complete in under 5 seconds? (e.g., *"See which sprint stream is over WIP limit and how moving a card shifts the launch date."*)
-- **Cognitive budget**: Surface the 2–3 highest-signal metrics at the top (KPI summary strip), and tuck secondary metadata into cards, tooltips, or inspector modals.
-- **State clarity**: Every interactive element must visibly communicate `default`, `hover`, `active/dragging`, `over-limit/warning`, and `empty` states.
+1. **Define the 5-second user job before writing JSX.** Surface 2–3 high-signal metrics at the top; tuck secondary metadata into drawers, tooltips, or inspector modals.
+2. **Every interactive state must be explicit:** `default`, `hover`, `focus-visible`, `active/dragging`, `loading` (`<Skeleton>`), `empty` (`<EmptyState>`), and `error` (`<Errored>`).
+3. **Prefer instant Undo over blocking confirms** for reversible actions (card moves, archive, filter clear) using `triggerSooner` + an Undo action.
+4. **Keep chrome quiet:** `bg-bg-base` → `bg-bg-surface` → `bg-bg-surface-2` with `border-border-subtle` / `border-border`; reserve semantic accents (`primary-*`, `success-*`, `warning-*`, `danger-*`) for status and active targets.
+5. **Never invent ad-hoc controls:** compose from `src/components/_common/` (see `../solidui-components/SKILL.md` and `../solidui-design-patterns/SKILL.md`).
 
-## 2. Visual Hierarchy & Progressive Disclosure
+---
 
-- **Three-tier scannability**:
-  1. **Orientation layer**: Page title, status pill (`On track`), and primary action (`+ New task`) at the top.
-  2. **Signal layer**: Compact KPI summary cards with `tabular-nums`, delta pills (`-1`, `+1`), and segmented progress bars.
-  3. **Execution layer**: Dense, scannable work items (key, title, effort segments, assignee, target date) with `N more` collapsing to prevent vertical overwhelm.
-- **Keep chrome quiet**: Use subtle borders (`border-border-subtle`), soft surface steps (`bg-bg-surface`, `bg-bg-surface-2`), and reserve strong semantic accents (`primary-*`, `success-*`, `warning-*`, `danger-*`) for status, active drag targets, and limits.
+## 1. Decision Table: User Job → solidUI Pattern
+
+| User Job | solidUI Pattern & Primitives |
+| --- | --- |
+| **Scan KPIs & spot anomalies** | Orientation header + 2–4 KPI `Card`s (`tabular-nums`, `StatusDot`, delta pills) + `<Loading fallback={<DashboardSkeleton />}>` |
+| **Browse & inspect items** | Master-detail `ResizablePanelGroup` + `SidebarPanel` + `<DetailEmptyState>` when nothing is selected |
+| **Filter & bulk-edit records** | Top filter toolbar (`Input` + `Select`) + `Table` + Portaled `<BottomActionBar>` on selection |
+| **Compare or edit without losing context** | `<Drawer side="right">` for multi-field editing; `<Modal>` only for focused, blocking decisions |
+| **Run AI / async workflows** | `<PromptInput>` + `<UnicodeSpinner shimmerLabel="Thinking…" />` + `action()` / `isPending()` |
+
+---
+
+## 2. Three-Tier Visual Hierarchy Blueprint
+
+1. **Orientation Layer**: Page title (`text-2xl font-bold tracking-tight`), status pill (`StatusDot` + `Pills`), and primary `Button` (`variant="primary"`).
+2. **Signal Layer**: Compact KPI summary strip with `tabular-nums`, monospace deltas (`+1`, `-2`), and `Progress` bars.
+3. **Execution Layer**: Dense, scannable work items (key in `font-mono`, title with `truncate`, effort/status badge, target date) with `N more` collapsing to prevent vertical overwhelm.
+
+```tsx
+// ❌ Wall of equal-weight cards with hardcoded colors and no empty/loading state
+<div class="grid grid-cols-3 gap-4 bg-white p-6">
+  <div class="shadow-lg p-4 rounded-2xl">...</div>
+</div>
+
+// ✅ Quiet 3-tier hierarchy using semantic tokens and solidUI primitives
+<div class="space-y-6 bg-bg-base text-text-primary">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <h1 class="text-2xl font-bold tracking-tight">Sprint Board</h1>
+        <Pills variant="success">On track</Pills>
+      </div>
+      <p class="mt-1 text-sm text-text-secondary">Track WIP limits and release impact.</p>
+    </div>
+    <Button variant="primary">New task</Button>
+  </header>
+  {/* Signal + Execution layers below */}
+</div>
+```
+
+---
 
 ## 3. Forgiving & Informative Interactions
 
 - **Preview consequences before committing**: When dragging a Kanban card or editing a graph edge, show live impact feedback (e.g., `Ships 4 Dec → 3 Dec (-1d)` and `"Release to move here"`) before drop.
-- **Prefer instant Undo over blocking confirms**: For reversible actions (moving a card, clearing a board), execute immediately and offer a floating bottom `Undo` pill rather than interrupting flow with a confirmation dialog.
-- **Keyboard & pointer parity**: Support direct pointer drag-and-drop alongside accessible click/modal controls so every action works on trackpads, mice, and keyboards.
+- **Undo over modal interruptions**: Execute reversible moves immediately and offer an `Undo` action in `Sooner`.
+- **Keyboard & pointer parity**: Pair drag-and-drop with accessible menu/modal actions so every workflow works on trackpads, mice, and keyboards (see `../solidui-a11y/SKILL.md`).
 
-## 4. Consistency with solidUI Primitives
+---
 
-- Always compose from `src/components/_common/` (`Button`, `Input`, `Dropdown`, `Select`, `Modal`, `Avatar`, `StatusDot`, `Pills`) instead of ad-hoc styled elements.
-- Use `src/utils/motion.ts` helpers (`motionEnter`, `motionHoverLift`, `motionModal`) for smooth, GPU-composited transitions without layout thrashing.
-- Verify both light and dark modes across semantic surface tokens (`bg-bg-base`, `bg-bg-surface`, `text-text-primary`, `text-text-secondary`).
+## 4. Pre-Ship Critique Checklist
 
-## 5. Critique Checklist Before Shipping
-
-1. Can a first-time user tell what is clickable, draggable, or over limit without instructions?
-2. Are numbers aligned with `tabular-nums` and dates/keys formatted in monospace (`font-mono`)?
-3. Does collapsing overflow (`N more`) keep the initial viewport balanced?
-4. Is every destructive or bulk move reversible via `Undo`?
-5. Do all Solid 2.0 rules hold (no destructured `props`, split `createEffect(compute, apply)`, no untracked reads in component bodies)?
+- [ ] Can a first-time user tell what is clickable, draggable, or over limit in under 5 seconds?
+- [ ] Are numbers aligned with `tabular-nums` and dates/keys formatted in `font-mono`?
+- [ ] Does collapsing overflow (`N more`) keep the initial viewport balanced?
+- [ ] Do both Light and Dark modes (plus presets) maintain crisp contrast and zero drop shadows?
+- [ ] Verified in browser at `375px`, `768px`, and `1280px+` with zero Solid 2.0 diagnostics (`../solidui-browser-verify/SKILL.md`)?

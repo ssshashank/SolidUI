@@ -6,7 +6,9 @@ export type InspectorCategory =
   | "Data & Feedback"
   | "Icons & Utilities"
   | "Wasm"
-  | "AI";
+  | "WebGPU"
+  | "AI"
+  | "Accessibility";
 
 export interface PropDoc {
   name: string;
@@ -36,7 +38,9 @@ export const INSPECTOR_CATEGORIES: InspectorCategory[] = [
   "Data & Feedback",
   "Icons & Utilities",
   "Wasm",
+  "WebGPU",
   "AI",
+  "Accessibility",
 ];
 
 export const COMPONENT_CATALOG: ComponentDocEntry[] = [
@@ -2437,6 +2441,138 @@ export function BridgeExample() {
 }`,
   },
   // ===========================================================================
+  // WebGPU
+  // ===========================================================================
+  {
+    slug: "webgpu",
+    name: "WebGpuStage / WebGpuGradientTriangle",
+    category: "WebGPU",
+    summary: "Native WebGPU (webgpu.org) canvas primitives: a low-level adapter/device/render-loop stage plus a ready-made rotating gradient-triangle WGSL demo, with graceful fallback on unsupported browsers.",
+    sourcePath: "src/components/_common/webgpu/index.tsx",
+    importStatement:
+      'import { WebGpuStage, WebGpuGradientTriangle, createWebGPU } from "../components/_common/webgpu";',
+    exports: [
+      "WebGpuStage",
+      "WebGpuGradientTriangle",
+      "createWebGPU",
+      "CreateWebGPUOptions",
+      "CreateWebGPUResult",
+      "GRADIENT_TRIANGLE_WGSL",
+    ],
+    details: [
+      "`createWebGPU()` (`src/reactive/createWebGPU.ts`) is the Solid 2.0 reactive primitive — same `loading`/`error`/`reload` shape as `createWasm()` — that requests a `GPUAdapter` then a `GPUDevice`, and resolves `supported()` via feature-detecting `navigator.gpu`.",
+      "`<WebGpuStage>` configures a `\"webgpu\"` canvas context against the device and drives an `onFrame({ device, context, format, canvas, time })` render loop via `requestAnimationFrame`; renders a fallback message (customizable via the `fallback` prop) on unsupported browsers or adapter/device errors instead of throwing.",
+      "`<WebGpuGradientTriangle>` is a drop-in demo built on `WebGpuStage`: a 3-vertex WGSL shader (`./shader.ts`) rotated over time via a 16-byte uniform buffer, proving the full pipeline (shader module → bind group layout → render pipeline → render pass) end to end.",
+      "As of this writing WebGPU ships in Chromium-based browsers (Chrome, Edge) by default; Firefox and Safari support is still rolling out — always check current status at webgpu.org before assuming availability, and always render through `<WebGpuStage>`'s fallback path rather than calling `navigator.gpu` directly.",
+    ],
+    props: [
+      { name: "onFrame", type: "(ctx: WebGpuFrameContext) => void", description: "WebGpuStage: called every animation frame once the context is configured." },
+      { name: "fallback", type: "(gpu: CreateWebGPUResult) => JSX.Element", description: "WebGpuStage: custom unsupported/loading/error UI." },
+      { name: "powerPreference", type: '"low-power" | "high-performance"', description: "Forwarded to `navigator.gpu.requestAdapter()`." },
+      { name: "width / height", type: "number", defaultVal: "480 / 270", description: "Canvas pixel dimensions." },
+    ],
+    usageCode: `import { WebGpuGradientTriangle, WebGpuStage } from "../components/_common/webgpu";
+
+export function GpuDemo() {
+  return (
+    <div class="flex flex-col gap-4">
+      {/* Ready-made rotating gradient triangle */}
+      <WebGpuGradientTriangle width={480} height={270} />
+
+      {/* Or drive your own WGSL pipeline against the raw stage */}
+      <WebGpuStage
+        width={320}
+        height={180}
+        onFrame={({ device, context }) => {
+          const encoder = device.createCommandEncoder();
+          const pass = encoder.beginRenderPass({
+            colorAttachments: [
+              {
+                view: context.getCurrentTexture().createView(),
+                clearValue: { r: 0.05, g: 0.6, b: 0.9, a: 1 },
+                loadOp: "clear",
+                storeOp: "store",
+              },
+            ],
+          });
+          pass.end();
+          device.queue.submit([encoder.finish()]);
+        }}
+      />
+    </div>
+  );
+}`,
+  },
+  {
+    slug: "webgpu-particles",
+    name: "WebGpuParticleField",
+    category: "WebGPU",
+    summary: "Compute-shader-driven particle field: a GPU storage buffer of positions/velocities is advanced on the GPU every frame and rendered directly from that buffer, with no CPU round-trip.",
+    sourcePath: "src/components/_common/webgpu/index.tsx",
+    importStatement: 'import { WebGpuParticleField } from "../components/_common/webgpu";',
+    exports: ["WebGpuParticleField", "PARTICLE_COMPUTE_WGSL", "PARTICLE_RENDER_WGSL"],
+    details: [
+      "`PARTICLE_COMPUTE_WGSL` advances each particle's `pos += vel * dt` in a `@compute @workgroup_size(64)` shader and wraps positions back onto screen at the NDC edges, writing results back into the same `storage, read_write` buffer.",
+      "`PARTICLE_RENDER_WGSL` reads that buffer `storage, read` directly from the vertex stage, indexed by `@builtin(vertex_index)` — no vertex buffer or per-frame CPU upload needed — and renders with `topology: \"point-list\"`.",
+      "Demonstrates a full compute-then-render frame: `beginComputePass()` → `dispatchWorkgroups()` → `beginRenderPass()` → `draw(particleCount)`, all submitted in one `GPUCommandEncoder`.",
+    ],
+    props: [
+      { name: "particleCount", type: "number", defaultVal: "2000", description: "Number of GPU-simulated particles." },
+      { name: "width / height", type: "number", defaultVal: "480 / 270", description: "Canvas pixel dimensions." },
+    ],
+    usageCode: `import { WebGpuParticleField } from "../components/_common/webgpu";
+
+export function ParticleFieldDemo() {
+  return <WebGpuParticleField particleCount={2500} width={480} height={270} />;
+}`,
+  },
+  {
+    slug: "webgpu-wave-grid",
+    name: "WebGpuWaveGrid",
+    category: "WebGPU",
+    summary: "Vertex-displacement animated wave grid: a flat (x, z) line-grid vertex buffer uploaded once, displaced entirely in the vertex shader via a time uniform.",
+    sourcePath: "src/components/_common/webgpu/index.tsx",
+    importStatement: 'import { WebGpuWaveGrid } from "../components/_common/webgpu";',
+    exports: ["WebGpuWaveGrid", "WAVE_GRID_WGSL"],
+    details: [
+      "Builds a `line-list` grid of (x, z) vertex pairs client-side once (`buildGridLineVertices`) and uploads it to a `GPUBufferUsage.VERTEX` buffer — the first solidUI WebGPU demo using a real `GPUVertexBufferLayout` attribute instead of a storage buffer or fullscreen-quad trick.",
+      "The vertex shader (`WAVE_GRID_WGSL`) displaces each vertex's height via two offset sine waves driven by a `time` uniform, then projects `z` into `y` for a simple pseudo-3D tilt — animation lives entirely on the GPU; the CPU only writes a 4-byte uniform per frame.",
+    ],
+    props: [
+      { name: "divisions", type: "number", defaultVal: "24", description: "Grid line divisions per axis." },
+      { name: "width / height", type: "number", defaultVal: "480 / 270", description: "Canvas pixel dimensions." },
+    ],
+    usageCode: `import { WebGpuWaveGrid } from "../components/_common/webgpu";
+
+export function WaveGridDemo() {
+  return <WebGpuWaveGrid divisions={28} width={480} height={270} />;
+}`,
+  },
+  {
+    slug: "webgpu-collab",
+    name: "WebGpuCollabShaderRoom",
+    category: "WebGPU",
+    summary: "Realtime-synced WGSL shader playground: pairs the live shader compiler with solidUI's realtime primitives so every peer on the same room sees shader edits recompile live, with a presence list.",
+    sourcePath: "src/components/_common/webgpu/index.tsx",
+    importStatement: 'import { WebGpuCollabShaderRoom } from "../components/_common/webgpu";',
+    exports: ["WebGpuCollabShaderRoom", "WebGpuCollabShaderRoomProps"],
+    details: [
+      "Uses `createRealtimeConnection()` + `createLiveBus()` (from `src/reactive/createRealtime.ts`, see `../solidui-realtime/SKILL.md`) to broadcast the active WGSL fragment source on a `\"shader-code\"` channel — every tab/peer on the same `roomId` receives it and recompiles automatically via the same `pushErrorScope(\"validation\")` pattern as `WebGpuShaderPlayground`.",
+      "`createLiveRoom()` tracks connected peers for the presence avatar list; falls back to `BroadcastChannel` for instant multi-tab sync when no WebSocket `url` is configured.",
+      "Click **Run & Share** to compile your edit locally and broadcast it — remote peers apply and recompile the incoming code without needing to click anything themselves.",
+    ],
+    props: [
+      { name: "roomId", type: "string", defaultVal: '"solidui-webgpu-shader-room"', description: "Realtime channel id peers must share to sync." },
+      { name: "selfName", type: "string", description: "Display name shown to other peers in the presence list." },
+      { name: "width / height", type: "number", defaultVal: "420 / 260", description: "Canvas pixel dimensions." },
+    ],
+    usageCode: `import { WebGpuCollabShaderRoom } from "../components/_common/webgpu";
+
+export function CollabShaderDemo() {
+  return <WebGpuCollabShaderRoom roomId="my-team-shader-room" selfName="Alex" />;
+}`,
+  },
+  // ===========================================================================
   // AI
   // ===========================================================================
   {
@@ -2906,6 +3042,65 @@ export function CodeReviewPanel() {
         },
       ]}
     />
+  );
+}`,
+  },
+  {
+    slug: "a11y",
+    name: "Accessibility Primitives",
+    category: "Accessibility",
+    summary: "Screen-reader-only text, a focus-trapping skip link, a live announcer region, and a reduced-motion/high-contrast preference toggle for making apps usable by keyboard and assistive-tech users.",
+    sourcePath: "src/components/_common/a11y/index.tsx",
+    importStatement:
+      'import { VisuallyHidden, SkipLink, LiveRegion, A11yPreferences } from "../components/_common/a11y";',
+    exports: ["VisuallyHidden", "SkipLink", "LiveRegion", "LiveRegionHandle", "A11yPreferences"],
+    details: [
+      "`<VisuallyHidden>` clips content out of the visual layout (absolute positioning + `clip-path: inset(50%)`, not `display: none`) while keeping it in the accessibility tree — use for icon-only button labels, extra table/chart context, or clarifying text a sighted user infers visually but a screen reader user can't.",
+      '`<SkipLink target="main-content">` is hidden until focused (first Tab from the address bar) and jumps keyboard users straight past repeated nav/header markup — mount it as the first child inside `<body>`/your root layout, and give your `<main>` landmark a matching `id`. Required by WCAG 2.4.1 ("Bypass Blocks") for any page with repeated navigation.',
+      "`<LiveRegion>` renders a visually-hidden `role=\"status\"` `aria-live` region with `aria-atomic=\"true\"`. Mount it **once** near your app root, capture its `ref` as `{ announce }`, and call `announce(message)` any time something changes off-screen with no other cue for a screen reader user: a toast fired, an async save completed, search results loaded, a form validation summary appeared.",
+      '`<A11yPreferences>` renders `aria-pressed` toggle buttons for Reduce Motion / High Contrast. Toggling sets `document.documentElement.dataset.motion = "reduce"` / `.dataset.contrast = "high"` and persists the choice to `localStorage` (`solidui-reduced-motion`, `solidui-high-contrast`) so it survives reloads — pair with `src/utils/motion.ts`\'s `isReducedMotion()` guard (already used by `attachMotionPress`) when adding new animations.',
+      '`Modal` and `Drawer` both trap Tab focus inside the open panel (`src/utils/focusTrap.ts`\'s `createFocusTrap`), move initial focus to the first focusable element on open, restore focus to the trigger element on close, and wire `role="dialog"` + `aria-modal="true"` + `aria-labelledby` (auto-linked to `Modal.Title`/`Drawer.Title`\'s generated `id`) automatically — no extra props needed, just use `Modal.Title`/`Drawer.Title` so `aria-labelledby` has something to point at.',
+      '`Dropdown` and `ContextMenu` (including submenus) implement the full WAI-ARIA Menu keyboard contract via a shared `attachMenuArrowNav` helper (`src/utils/menuKeyboardNav.ts`): `ArrowDown`/`ArrowUp` move focus between `role="menuitem"` entries, `Home`/`End` jump to the first/last, and the first item receives focus automatically when the menu opens — the same keyboard behavior Radix UI\'s Menu primitive documents following the WAI-ARIA authoring practices for (see `skills/solidui-a11y/SKILL.md` for the full writeup).',
+      "`Button`'s `loading` state sets `aria-busy=\"true\"` on the underlying element so screen readers announce the pending state, not just a visual spinner.",
+    ],
+    props: [
+      { name: "target", type: "string", description: "SkipLink: id (without `#`) of the landmark to jump focus to. Required." },
+      { name: "class", type: "string", description: "VisuallyHidden / SkipLink / LiveRegion / A11yPreferences: extra classes merged onto the root element." },
+      { name: "...rest", type: "JSX.HTMLAttributes / JSX.AnchorHTMLAttributes", description: "VisuallyHidden forwards any `<span>` attribute; SkipLink forwards any `<a>` attribute (except `href`, which is derived from `target`)." },
+      { name: "politeness", type: '"polite" | "assertive"', defaultVal: '"polite"', description: "LiveRegion: how urgently screen readers should interrupt to announce — `polite` waits for a pause, `assertive` interrupts immediately." },
+      { name: "ref", type: "(handle: LiveRegionHandle) => void", description: "LiveRegion: receives `{ announce: (message: string) => void }` once mounted — call `announce()` from anywhere to speak a new message." },
+    ],
+    usageCode: `import { createSignal } from "solid-js";
+import {
+  VisuallyHidden,
+  SkipLink,
+  LiveRegion,
+  A11yPreferences,
+  type LiveRegionHandle,
+} from "../components/_common/a11y";
+import { Button } from "../components/_common/button";
+
+export function AccessibilityExample() {
+  const [live, setLive] = createSignal<LiveRegionHandle>();
+
+  return (
+    <div class="flex flex-col gap-4">
+      <SkipLink target="main-content" />
+      <LiveRegion ref={setLive} />
+
+      <Button
+        variant="primary"
+        size="sm"
+        onClick={() => live()?.announce("Changes saved")}
+      >
+        Save
+        <VisuallyHidden> (announces to screen readers on save)</VisuallyHidden>
+      </Button>
+
+      <A11yPreferences />
+
+      <main id="main-content">Main content lands here.</main>
+    </div>
   );
 }`,
   },

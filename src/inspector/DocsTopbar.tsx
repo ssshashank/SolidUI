@@ -6,7 +6,7 @@ import { GithubIcon } from "../components/_icons/github";
 import { HomeIcon } from "../components/_icons/home";
 import { motionPress } from "../utils/motion";
 import { usePWA } from "../reactive/createPWA";
-import { createOnlinePresence } from "../reactive/createRealtime";
+import { createOnlinePresence, createRealtimeConnection } from "../reactive/createRealtime";
 import { COMPONENT_CATALOG, getComponentBySlug } from "./catalog";
 import { ThemeControls } from "./ThemeControls";
 
@@ -37,7 +37,14 @@ function PanelExpandIcon() {
 export function DocsTopbar(props: DocsTopbarProps) {
   const location = useLocation();
   const { canInstall, needRefresh, promptInstall, applyUpdate } = usePWA();
-  const { onlineCount } = createOnlinePresence();
+  // Wire VITE_REALTIME_WS_URL (see realtime-server/server.mjs) for a real,
+  // cross-visitor online count; without it this falls back to a per-device
+  // BroadcastChannel heartbeat (createOnlinePresence's own fallback).
+  const presenceConnection = createRealtimeConnection({
+    channelName: "solidui-presence",
+    url: import.meta.env.VITE_REALTIME_WS_URL || undefined,
+  });
+  const { onlineCount } = createOnlinePresence("solidui-presence", presenceConnection);
   const isRealtimeRoute = () => location.pathname.startsWith("/realtime");
 
   const activeComponent = createMemo(() => {

@@ -18,19 +18,6 @@
 
 ---
 
-## ✨ Architecture Overview
-
-```mermaid
-flowchart LR
-  UI["🎨 77+ Solid 2.0 Components"] --> Inspector["🔍 Inspector (Preview | Code | JSON)"]
-  Canvas["🖌️ Canvas, FlowScript & Workflow Builder (/canvas)"] --> JsonUI["🧩 JSON → Live UI (/json-ui)"]
-  Realtime["⚡ 20 Realtime Primitives (/realtime)"] --> Inspector
-  Guides["📚 SSG Guides & Hydration (/guides)"] --> Skills["🤖 20 Agent Skills (/skills)"]
-  Skills --> MCP["🔌 Zero-Dep MCP Server (/mcp)"]
-```
-
----
-
 ## 🚀 Key Modules & Features
 
 | Module | Route | Highlights |

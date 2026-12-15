@@ -936,7 +936,7 @@ export function LandingShowcase() {
 
         {/* Dark Editorial Feature Showcase: headline + numbered 4-up layout */}
         <section class="mb-16">
-          <div class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 sm:p-10">
+          <div class="selection-invert relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 sm:p-10">
             <div class="relative z-10 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
               <h2 class="max-w-md text-3xl font-semibold leading-[1.15] tracking-tight text-white sm:text-[40px]">
                 Primitives that adapt

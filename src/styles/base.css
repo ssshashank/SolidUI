@@ -65,6 +65,14 @@
     color: var(--color-text-primary);
   }
 
+  /* Sections with a hardcoded dark surface (e.g. zinc-950 editorial cards)
+     ignore the light/dark theme tokens, so the themed ::selection colors
+     can render dark-on-dark there. Force a legible inverted pair instead. */
+  .selection-invert ::selection {
+    background-color: rgba(255, 255, 255, 0.92);
+    color: #18181b;
+  }
+
   * {
     scrollbar-width: thin;
     scrollbar-color: var(--color-border-strong) transparent;

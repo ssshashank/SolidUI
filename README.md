@@ -1,64 +1,84 @@
-# solidUI
+<div align="center">
+  <img src="./public/favicon.svg" alt="solidUI logo" width="64" height="64" />
+  <h1>solidUI</h1>
+  <p>
+    <strong>A full-stack Solid 2.0 + Tailwind CSS v4 + Motion design system, spatial canvas studio, realtime engine, and AI-ready component inspector.</strong>
+  </p>
 
-- **What it is**: A full-stack **Solid 2.0 + Tailwind CSS v4 + Motion** design system, component inspector, and realtime playground.
-- **What's included**:
-  - Editorial landing page (`/`) and interactive component catalog (`/overview` & `/components/:slug`).
-  - **Solid Realtime** engine (`/realtime` & `/realtime/:slug`) with 20 reactive primitives.
-  - **SVG Graphs & Charts** gallery (`/graphs`) with 13 zero-dependency charts.
-  - **Motion & View Transitions** playground (`/motion`) with 17 interactive demos.
-  - **Speed Lab** (`/performance`), **SSG Markdown Guides** (`/guides`), **16 AI Agent Skills** (`/skills`), **WebAssembly** hooks, **PWA** support, and a zero-dependency **MCP** server (`/mcp`).
+  <p>
+    <img src="https://img.shields.io/badge/SolidJS-2.0-2c4f7c?style=flat-square&logo=solid" alt="Solid 2.0" />
+    <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
+    <img src="https://img.shields.io/badge/Components-77%2B-10b981?style=flat-square" alt="77+ Components" />
+    <img src="https://img.shields.io/badge/Agent_Skills-20-8b5cf6?style=flat-square" alt="20 Skills" />
+    <img src="https://img.shields.io/badge/MCP-JSON--RPC_2.0-f59e0b?style=flat-square" alt="MCP Server" />
+  </p>
 
----
-
-## Key Features
-
-- **Landing & Component Inspector (`/`, `/overview` & `/components/:slug`)**:
-  - Editorial landing showcase (`/`) with hover mega-menus, stepped pixel-wave cards, and stack specs.
-  - Interactive catalog (`/overview`) with API/props tables, import snippets, and **Preview | Code** tabs across 71+ components (`Button`, `Input`, `DatePicker`, `TimePicker`, `Select`, `MultiSelect`, `VirtualizedTable`, `Drawer`, `Modal`, `BottomSheet`, `Popover`, `ContextMenu`, `FileTree`, `Carousel`, `BottomNavbar`, `Avatar`, **AI Elements**, **Formisch + Valibot** forms, and **Wasm** widgets).
-- **Solid Realtime (`/realtime` & `/realtime/:slug`)**:
-  - 20 reactive Solid 2.0 primitives in `src/reactive/createRealtime.ts` with `WebSocket` + automatic `BroadcastChannel` multi-tab sync and live topbar `online` tab counter.
-  - *Streams & RPC*: `createRealtimeConnection`, `createLiveStream` (`map`, `replaySince`), `createLiveRpc`, `createLiveBus`, `createLiveOptimistic`, `createLiveOfflineQueue`, `createLiveBinary`, `createLiveDedupUpload` (SHA-256).
-  - *Collaboration*: `createLiveRoom` (presence, live cursors, chat), `createLiveSignal`, `createLiveBoard`, `createLiveLobby`, `createLiveTyping`, `createOnlinePresence`.
-  - *Cluster & Lifecycle*: `createLiveLeader`, `createLiveCron`, `createLiveLock`, `createLiveRateLimiter`, `createLiveFlags`, `createRealtimeHook`, `createLiveHandler`, `formatPrometheusMetrics`.
-- **Graphs & Charts Gallery (`/graphs`)**:
-  - 13 zero-dependency SVG visualizations — Sparklines, Line, Stacked Area, Grouped/Stacked Bar, Horizontal Bar, Pie/Donut, Radar, Scatter/Bubble, Activity Heatmap, Radial Progress Rings, Conversion Funnel, Circular Ring Buffer, and Debounced Signal vs Live Input — each with **Preview | Code** tabs.
-- **Motion & View Transition Playground (`/motion`)**:
-  - 17 live demos covering spring physics, cubic-bezier curves, staggered lists, `motionPress` / `motionPop` / `motionEnter` directives, native `document.startViewTransition()` shared-element morphing, and `vt-page` page transitions.
-- **Performance & Speed Lab (`/performance`)**:
-  - Live `PerformanceObserver` Core Web Vitals (`FCP`, `LCP`, `CLS`, `INP`, `TTFB`), estimated score ring, resource timing breakdown, and Solid 2.0 `flush()` mount benchmarks.
-- **Static Site Generation (SSG) & Content Guides (`/guides`)**:
-  - Markdown guides under `content/guides/*.md` prerendered via `bun run build:ssg` (`scripts/prerender.mjs`) into static HTML across **120 routes**.
-- **16 AI Agent Skills (`/skills` & `skills/*/SKILL.md`)**:
-  - Filterable card catalog with playbooks for components, forms, Valibot, theming, typography, interface craft, responsiveness, motion, performance, PWA, speed lab, testing, reactivity, Wasm, MCP, and realtime.
-- **Zero-Dependency MCP Server (`/mcp` & `mcp/server.mjs`)**:
-  - JSON-RPC 2.0 stdio server exposing `list_components`, `get_component`, `list_skills`, `get_skill`, and `solidui://*` resources for Antigravity, Cursor, VS Code, and Claude Desktop.
-- **Multi-Theme System & PWA**:
-  - Light/dark modes + 7 palette presets (`Warm`, `Slate`, `Sage`, `Rose`, `Ocean`, `Violet`, `Ink`) with zero-FOUC `<head>` initialization, `Allo` + `Paper Mono` fonts, and offline service worker caching (`public/sw.js`).
+  <img src="./public/screenshots/landing-hero.png" alt="solidUI landing page hero section" width="100%" />
+</div>
 
 ---
 
-## Getting Started
+## ✨ Architecture Overview
 
-- **Install dependencies** (`bun` recommended; `pnpm` / `npm` also work):
-  - `bun install`
-- **Start development server**:
-  - `bun run dev`
-  - Open [http://localhost:3000](http://localhost:3000) (or the active port printed by Vite).
-- **Build & prerender 120 static SSG routes**:
-  - `bun run build:ssg`
-- **Preview production build locally**:
-  - `bun run serve`
+```mermaid
+flowchart LR
+  UI["🎨 77+ Solid 2.0 Components"] --> Inspector["🔍 Inspector (Preview | Code | JSON)"]
+  Canvas["🖌️ Canvas, FlowScript & Workflow Builder (/canvas)"] --> JsonUI["🧩 JSON → Live UI (/json-ui)"]
+  Realtime["⚡ 20 Realtime Primitives (/realtime)"] --> Inspector
+  Guides["📚 SSG Guides & Hydration (/guides)"] --> Skills["🤖 20 Agent Skills (/skills)"]
+  Skills --> MCP["🔌 Zero-Dep MCP Server (/mcp)"]
+```
 
 ---
 
-## How to Use
+## 🚀 Key Modules & Features
 
-### 1. Import UI Components
+| Module | Route | Highlights |
+| :--- | :--- | :--- |
+| 🧩 **Component Catalog** | `/overview` | 77+ primitives · Preview \| Code \| JSON tabs |
+| 📋 **Sprint Kanban & Draggable** | `/components/kanban` | Flicker-free drag-and-drop · Undo toast |
+| 🔀 **Code Diff Viewer** | `/components/diff-viewer` | Split/Unified diffs · `j/k/v/s/?` shortcuts |
+| 🎨 **Canvas & Workflow Builder** | `/canvas` | FlowScript syntax · `Trigger`/`Action`/`If-Else` nodes |
+| 🧠 **JSON Tree → Live UI** | `/json-ui` | Split editor/preview · SSR & CSR recipes |
+| ⚡ **Solid Realtime Engine** | `/realtime` | 20 primitives · rooms, locks, offline queues |
+| 📊 **SVG Graphs & Charts** | `/graphs` | 13 zero-dependency chart types |
+| 🎞️ **Motion & View Transitions** | `/motion` | 17 spring/easing & `startViewTransition()` demos |
+| ⏳ **Unicode Text Spinners** | `/components/unicode-spinner` | 40 glyph loaders · solid/gradient/cycle color |
+| ⏱️ **Performance Speed Lab** | `/performance` | Live Core Web Vitals & mount benchmarks |
+| 💧 **Hydration & SSG Guides** | `/guides` | Static Markdown, prerendered via `bun run build:ssg` |
+| 🤖 **20 AI Agent Skills & MCP** | `/skills`, `/mcp` | `SKILL.md` playbooks + JSON-RPC 2.0 MCP server |
+
+---
+
+## 🛠️ Getting Started
+
+```bash
+# 1. Install dependencies (Bun recommended; pnpm / npm also supported)
+bun install
+
+# 2. Start the development server
+bun run dev
+
+# 3. Run typecheck & linter
+./node_modules/.bin/tsc --noEmit && bun run lint
+
+# 4. Build & prerender static SSG routes
+bun run build:ssg
+
+# 5. Preview production build locally
+bun run serve
+```
+
+---
+
+## 💻 Quick Usage Examples
+
+### 1. Solid 2.0 Component Composition
 
 ```tsx
 import { createSignal } from "solid-js";
-import { Button } from "./components/_common/button";
-import { Avatar } from "./components/_common/avatar";
+import { Button } from "./src/components/_common/button";
+import { Avatar } from "./src/components/_common/avatar";
 
 export function ProfileCard() {
   const [shape, setShape] = createSignal<"circle" | "rounded" | "square">("rounded");
@@ -79,69 +99,48 @@ export function ProfileCard() {
 }
 ```
 
-### 2. Use Solid Realtime Primitives
+### 2. Declarative JSON → Live UI (SSR & CSR)
 
 ```tsx
-import { createRealtimeConnection, createLiveStream } from "./reactive/createRealtime";
+import { JsonTreeRenderer, type JsonUiNode } from "./src/components/_common/jsonRenderer";
 
-export function LiveCounter() {
-  const conn = createRealtimeConnection({ channelName: "ops" });
-  const count = createLiveStream("counter", 0, { connection: conn });
+const tree: JsonUiNode = {
+  type: "Card",
+  props: { title: "Edge Cluster Deployment", subtitle: "Rendered from JSON" },
+  children: [
+    { type: "Badge", props: { label: "Solid 2.0 SSR" } },
+    { type: "Progress", props: { label: "Hydration", value: 92, variant: "success" } },
+    { type: "Button", props: { label: "Deploy", variant: "primary", action: "deploy:start" } },
+  ],
+};
 
+export function DynamicPanel() {
+  return <JsonTreeRenderer tree={tree} onAction={(action) => console.log(action)} />;
+}
+```
+
+### 3. Unicode Text Spinner (AI "Thinking…" state)
+
+```tsx
+import { UnicodeSpinner } from "./src/components/_common/unicodeSpinner";
+
+export function AgentStatus() {
   return (
-    <button type="button" onClick={() => count.patch((n) => n + 1)}>
-      Count: {count.data()} (seq #{count.seq()})
-    </button>
+    <UnicodeSpinner
+      name="shimmer"
+      label="Thinking…"
+      shimmerLabel
+      colorMode="gradient"
+      colors={["#f0b27a", "#22d3ee"]}
+    />
   );
 }
 ```
 
-### 3. Connect Your AI Assistant via MCP
-
-Run the MCP server directly or open `/mcp` in the app to copy ready-to-use configs for Antigravity, Cursor, VS Code, or Claude Desktop:
-
-```json
-{
-  "mcpServers": {
-    "solidui": {
-      "command": "bun",
-      "args": ["/absolute/path/to/solidUI/mcp/server.mjs"]
-    }
-  }
-}
-```
-
-### 4. Add a New SSG Content Guide
-
-1. Create `content/guides/my-guide.md` with frontmatter (`title`, `category`, `description`, `order`).
-2. Run `bun run build:ssg` — `scripts/prerender.mjs` automatically discovers and prerenders `/guides/my-guide`.
-
 ---
 
-## Project Structure
+## 🎨 Multi-Theme System & PWA
 
-- `content/guides/` — Static Markdown guides prerendered at build time.
-- `mcp/server.mjs` — Zero-dependency JSON-RPC 2.0 MCP stdio server.
-- `public/` — PWA manifest, service worker (`sw.js`), fonts, and icons.
-- `scripts/prerender.mjs` — Post-build SSG prerenderer for all 120 static routes.
-- `skills/*/SKILL.md` — 16 AI agent skill playbooks.
-- `src/components/_common/` — Solid 2.0 UI primitives (forms, overlays, AI, Wasm, etc.).
-- `src/components/_icons/` — Custom and Lucide icon wrappers.
-- `src/inspector/` — `LandingShowcase`, `Overview`, `ComponentInspector`, `GraphsGallery`, `RealtimeLab`, `MotionPlayground`, `PerformanceLab`, `McpSetup`, and `SkillViewer`.
-- `src/reactive/` — Theme, Realtime, Wasm, PWA, Clipboard, Debounce, Storage, Idle, and KeyCombo hooks.
-- `src/routes/` — File-system routes (`/`, `/overview`, `/components/:slug`, `/realtime`, `/graphs`, `/motion`, `/performance`, `/skills`, `/guides`, `/mcp`).
-- `src/styles/` — Centralized CSS tokens, light/dark themes, and 7 palette presets.
-- `src/utils/` — Motion directives, `cn` helper, and Prism highlighting.
-
----
-
-## Scripts
-
-- `bun run dev` — Start Vite + Solid 2.0 dev server with HMR.
-- `bun run build` — Build production client and SSR bundles to `dist/`.
-- `bun run build:ssg` — Build and prerender all 120 static HTML routes into `dist/client`.
-- `bun run serve` — Preview the production build locally.
-- `bun run lint` — Run `oxlint` across `src/`.
-- `bun run mcp` / `bun run mcp:node` — Start the MCP stdio server via Bun or Node.js.
-- `./node_modules/.bin/tsc --noEmit` — Run strict TypeScript type checking.
-- `./node_modules/.bin/vitest run --maxWorkers=4` — Run unit & `@solidjs/diagnostics` tests.
+- **7 Curated Palettes**: `Warm`, `Slate`, `Sage`, `Rose`, `Ocean`, `Violet`, and `Ink` across Light & Dark modes.
+- **Zero-FOUC Initialization**: `src/Document.tsx` applies `data-theme` and `data-preset` synchronously in `<head>` before first paint alongside `<HydrationScript />`.
+- **Offline PWA**: Service Worker (`public/sw.js`) caches prerendered routes for instant offline navigation.

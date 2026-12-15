@@ -86,7 +86,7 @@ const Button = (props: ButtonProps) => {
       class={_CN(
         props.variant === "unstyled"
           ? ""
-          : "inline-flex items-center justify-center outline-none cursor-pointer transition-[background-color,color,border-color,opacity] duration-[160ms] ease-[var(--ease-out)] disabled:opacity-50 disabled:cursor-not-allowed",
+          : "inline-flex items-center justify-center outline-none cursor-pointer transition-[background-color,color,border-color,opacity] duration-[160ms] ease-[var(--ease-out)] disabled:opacity-45 disabled:pointer-events-none",
         variantClass(),
         sizeClass(),
         props?.class

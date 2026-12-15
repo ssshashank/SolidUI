@@ -31,8 +31,39 @@ export function ComponentInspector(props: ComponentInspectorProps) {
       : undefined;
   });
   const PreviewComponent = createMemo(() => PREVIEW_REGISTRY[props.slug]);
-  const [stageTab, setStageTab] = createSignal<"preview" | "code">("preview");
+  const [stageTab, setStageTab] = createSignal<"preview" | "code" | "json">("preview");
   const [activeSection, setActiveSection] = createSignal<string>("preview");
+
+  const componentJsonCode = createMemo(() => {
+    const doc = entry();
+    if (!doc) return "{}";
+    const sampleProps: Record<string, unknown> = {};
+    for (const p of doc.props.slice(0, 5)) {
+      if (p.defaultVal !== undefined) {
+        const clean = p.defaultVal.replace(/^"|"$/g, "");
+        if (clean === "true") sampleProps[p.name] = true;
+        else if (clean === "false") sampleProps[p.name] = false;
+        else if (!Number.isNaN(Number(clean)) && clean !== "") sampleProps[p.name] = Number(clean);
+        else sampleProps[p.name] = clean;
+      } else {
+        sampleProps[p.name] = `<${p.type.split("|")[0].trim()}>`;
+      }
+    }
+    const jsonTree = {
+      type: "Card",
+      props: {
+        title: doc.name,
+        subtitle: doc.summary,
+      },
+      children: [
+        {
+          type: doc.name.replace(/\s+/g, ""),
+          props: sampleProps,
+        },
+      ],
+    };
+    return JSON.stringify(jsonTree, null, 2);
+  });
 
   createEffect(
     () => props.slug,
@@ -186,25 +217,37 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       >
                         Code
                       </button>
+                      <button
+                        type="button"
+                        ref={motionPress()}
+                        onClick={() => setStageTab("json")}
+                        class={[
+                          "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+                          stageTab() === "json"
+                            ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
+                            : "text-text-secondary hover:text-text-primary",
+                        ]}
+                      >
+                        JSON
+                      </button>
                     </div>
 
-                    <span class="font-mono text-[11px] text-text-tertiary">
-                      &lt;{doc().name} /&gt;
-                    </span>
+                    <div class="flex items-center gap-3">
+                      <a
+                        href="/json-ui"
+                        class="font-mono text-[11px] text-primary-500 hover:underline"
+                      >
+                        JSON Studio →
+                      </a>
+                      <span class="font-mono text-[11px] text-text-tertiary">
+                        &lt;{doc().name} /&gt;
+                      </span>
+                    </div>
                   </div>
 
-                  <Show
-                    when={stageTab() === "preview"}
-                    fallback={
-                      <CodeBlock
-                        title={`${doc().name} — Code & Usage`}
-                        language="tsx"
-                        code={doc().usageCode}
-                      />
-                    }
-                  >
+                  <Show when={stageTab() === "preview"}>
                     <div class="overflow-hidden rounded-lg border border-border bg-bg-surface">
-                      <div class="min-h-[280px] p-5 sm:p-6">
+                      <div class="flex min-h-[220px] flex-col justify-center p-5 sm:p-6">
                         <Show when={doc()} keyed>
                           {(activeDoc) => (
                             <div ref={motionEnter()}>
@@ -223,6 +266,20 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                         </Show>
                       </div>
                     </div>
+                  </Show>
+                  <Show when={stageTab() === "code"}>
+                    <CodeBlock
+                      title={`${doc().name} — Code & Usage`}
+                      language="tsx"
+                      code={doc().usageCode}
+                    />
+                  </Show>
+                  <Show when={stageTab() === "json"}>
+                    <CodeBlock
+                      title={`${doc().name} — Declarative JSON`}
+                      language="json"
+                      code={componentJsonCode()}
+                    />
                   </Show>
                 </section>
 

@@ -241,6 +241,25 @@
 }
 
 /* ==========================================================================
+   UnicodeSpinner shimmer label (e.g. "Thinking…") — sweeping light over text
+   ========================================================================== */
+.unicode-spinner-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-text-secondary) 0%,
+    var(--color-text-secondary) 40%,
+    var(--color-text-primary) 50%,
+    var(--color-text-secondary) 60%,
+    var(--color-text-secondary) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: skeleton-shimmer 1.8s linear infinite;
+}
+
+/* ==========================================================================
    Reduced motion: gentler opacity-only transitions, drop positional/scale
    transforms while keeping comprehension intact.
    ========================================================================== */
@@ -274,4 +293,50 @@
   .skeleton-shimmer-brand {
     background: var(--color-bg-surface-2);
   }
+}
+
+/* Vivid JSON Editor Token Theme (Light & Dark) */
+.json-editor-prism .token.property {
+  color: #0369a1;
+  font-weight: 500;
+}
+.json-editor-prism .token.string {
+  color: #047857;
+}
+.json-editor-prism .token.number {
+  color: #b45309;
+}
+.json-editor-prism .token.boolean,
+.json-editor-prism .token.null {
+  color: #6d28d9;
+  font-weight: 500;
+}
+.json-editor-prism .token.punctuation,
+.json-editor-prism .token.operator {
+  color: #64748b;
+}
+
+[data-theme="dark"] .json-editor-prism .token.property,
+.dark .json-editor-prism .token.property {
+  color: #38bdf8;
+}
+[data-theme="dark"] .json-editor-prism .token.string,
+.dark .json-editor-prism .token.string {
+  color: #34d399;
+}
+[data-theme="dark"] .json-editor-prism .token.number,
+.dark .json-editor-prism .token.number {
+  color: #fbbf24;
+}
+[data-theme="dark"] .json-editor-prism .token.boolean,
+[data-theme="dark"] .json-editor-prism .token.null,
+.dark .json-editor-prism .token.boolean,
+.dark .json-editor-prism .token.null {
+  color: #c084fc;
+}
+[data-theme="dark"] .json-editor-prism .token.punctuation,
+[data-theme="dark"] .json-editor-prism .token.operator,
+.dark .json-editor-prism .token.punctuation,
+.dark .json-editor-prism .token.operator {
+  color: #94a3b8;
 }

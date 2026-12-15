@@ -83,7 +83,7 @@ const DropdownTrigger = (props: DropdownTriggerProps) => {
         ctx.setTrigger(el);
       }}
       class={_CN(
-        !props?.as && "flex items-center justify-center cursor-pointer px-1 rounded text-sm w-full mx-auto focus:outline-gray-400",
+        !props?.as && "inline-flex items-center justify-center cursor-pointer px-1 rounded text-sm focus:outline-gray-400",
         props?.style,
         props?.class
       )}
@@ -208,7 +208,7 @@ const DropdownItem = (props: DropdownItemProps) => {
         props?.ref?.(el);
       }}
       class={_CN(
-        "outline-none cursor-pointer px-2.5 py-1.5 rounded text-sm mx-auto text-text-primary focus:bg-bg-surface-2 hover:bg-bg-surface-2 transition-colors",
+        "outline-none cursor-pointer px-2.5 py-1.5 rounded text-sm text-text-primary focus:bg-bg-surface-2 hover:bg-bg-surface-2 transition-colors",
         props?.style,
         props?.class
       )}

@@ -14,6 +14,10 @@ import typographySkillRaw from "../../skills/solidui-typography/SKILL.md?raw";
 import valibotSkillRaw from "../../skills/solidui-valibot/SKILL.md?raw";
 import wasmSkillRaw from "../../skills/solidui-wasm/SKILL.md?raw";
 import realtimeSkillRaw from "../../skills/solidui-realtime/SKILL.md?raw";
+import canvasSkillRaw from "../../skills/solidui-canvas/SKILL.md?raw";
+import designThinkingSkillRaw from "../../skills/solidui-design-thinking/SKILL.md?raw";
+import jsonUiSkillRaw from "../../skills/solidui-json-ui/SKILL.md?raw";
+import hydrationSkillRaw from "../../skills/solidui-hydration/SKILL.md?raw";
 
 export interface SkillEntry {
   slug: string;
@@ -34,7 +38,8 @@ export interface SkillEntry {
     | "Speed Lab"
     | "Forms"
     | "Validation"
-    | "WebAssembly";
+    | "WebAssembly"
+    | "Canvas";
   description: string;
   filePath: string;
   rawMarkdown: string;
@@ -99,6 +104,10 @@ export const SKILLS_CATALOG: SkillEntry[] = [
   buildEntry("solidui-reactivity", "State & Hooks", reactivitySkillRaw),
   buildEntry("solidui-wasm", "WebAssembly", wasmSkillRaw),
   buildEntry("solidui-realtime", "State & Hooks", realtimeSkillRaw),
+  buildEntry("solidui-canvas", "Canvas", canvasSkillRaw),
+  buildEntry("solidui-design-thinking", "Interface Craft", designThinkingSkillRaw),
+  buildEntry("solidui-json-ui", "Core UI", jsonUiSkillRaw),
+  buildEntry("solidui-hydration", "State & Hooks", hydrationSkillRaw),
 ];
 
 const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
@@ -132,6 +141,8 @@ const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
     "border-info-subtle-border bg-info-subtle-bg text-info-subtle-text",
   WebAssembly:
     "border-pending-subtle-border bg-pending-subtle-bg text-pending-subtle-text",
+  Canvas:
+    "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text",
 };
 
 const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
@@ -150,6 +161,7 @@ const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
   "Quality & Testing": "bg-danger-500",
   "State & Hooks": "bg-info-500",
   WebAssembly: "bg-pending-500",
+  Canvas: "bg-success-500",
 };
 
 export function getSkillCategoryBadgeClass(category: SkillEntry["category"]): string {

@@ -18,7 +18,7 @@ solidUI is a **Solid 2.0 + Tailwind CSS v4 + Motion** component library with an 
 
 ## Architecture
 
-- `src/components/_common/` — Reusable Solid 2.0 UI primitives (Button, Input, DatePicker, BottomSheet, AI, Wasm, etc.)
-- `src/reactive/` — Fine-grained Solid 2.0 hooks (`createTheme`, `createWasm`, `usePWA`, `createClipboard`, `createTableStore`)
+- `src/components/_common/` — Reusable Solid 2.0 UI primitives (`Button`, `Input`, `DatePicker`, `BottomSheet`, `Draggable`, `Canvas`, `JsonTreeRenderer`, `AI`, `Wasm`, etc.)
+- `src/reactive/` — Fine-grained Solid 2.0 hooks (`createTheme`, `createWasm`, `createRealtime`, `usePWA`, `createClipboard`, `createTableStore`)
 - `content/guides/` — Static Markdown content collection prerendered via SSG
 - `skills/` — Structured `SKILL.md` playbooks for AI coding agents

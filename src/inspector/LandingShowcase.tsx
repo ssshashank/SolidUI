@@ -7,7 +7,7 @@ import { createOutsideClick } from "../reactive/createOutsideClick";
 import { motionEnter, motionHoverLift, motionPress } from "../utils/motion";
 import { ThemeModeToggle } from "./ThemeControls";
 
-type NavMenuKey = "overview" | "realtime" | "graphs" | "motion" | "skills";
+type NavMenuKey = "overview" | "realtime" | "canvas" | "graphs" | "motion" | "skills";
 
 interface NavDropdownData {
   key: NavMenuKey;
@@ -38,9 +38,9 @@ const NAV_MENUS: NavDropdownData[] = [
     ctaClass: "text-indigo-600 dark:text-indigo-300",
     dotClass: "bg-indigo-500",
     links: [
-      { title: "Component Catalog", desc: "Browse all inputs, overlays, tables & avatars.", href: "/overview", badge: "71" },
-      { title: "AI Elements", desc: "PromptInput, InlineCitation, and AI message UI.", href: "/components/ai-message", badge: "AI" },
-      { title: "WebAssembly Kernels", desc: "Reactive createWasm() compute benchmarks.", href: "/components/wasm", badge: "Wasm" },
+      { title: "Component Catalog", desc: "Browse all inputs, overlays, tables & avatars.", href: "/overview", badge: "72+" },
+      { title: "Kanban & Draggable", desc: "Drag-and-drop sprint boards & bounded widgets.", href: "/components/kanban", badge: "Board" },
+      { title: "AI Elements & Wasm", desc: "PromptInput, InlineCitation & createWasm() kernels.", href: "/components/ai-message", badge: "AI" },
       { title: "MCP Configurator", desc: "Zero-dependency JSON-RPC 2.0 stdio server.", href: "/mcp", badge: "MCP" },
     ],
   },
@@ -102,21 +102,40 @@ const NAV_MENUS: NavDropdownData[] = [
     ],
   },
   {
+    key: "canvas",
+    label: "Canvas",
+    eyebrow: "CANVAS, FLOW & JSON UI",
+    description: "Freehand drawing, interactive node graphs, FlowScript flowcharts, MiniMap, and JSON Tree → Live UI Playground.",
+    ctaLabel: "Open Canvas Playground",
+    ctaHref: "/canvas",
+    metric: "Flow + JSON",
+    surfaceClass: "bg-gradient-to-br from-emerald-500/[0.09] via-bg-surface-2 to-bg-surface",
+    badgeClass: "border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300",
+    ctaClass: "text-emerald-600 dark:text-emerald-300",
+    dotClass: "bg-emerald-500",
+    links: [
+      { title: "Canvas & Flow Playground", desc: "Freehand draw, node handles, FlowScript & dark mode.", href: "/canvas", badge: "Flow" },
+      { title: "JSON → UI Playground", desc: "Full-screen split editor with syntax colors & SSR/CSR.", href: "/json-ui", badge: "JSON" },
+      { title: "Canvas Component Docs", desc: "API reference and props for <Canvas />.", href: "/components/canvas", badge: "Docs" },
+      { title: "Solid Canvas Skill", desc: "Agent playbook for spatial boards & flows.", href: "/skills/solidui-canvas", badge: "Skill" },
+    ],
+  },
+  {
     key: "skills",
     label: "Skills",
     eyebrow: "PLAYBOOKS & SSG DOCS",
-    description: "16 AI agent skill playbooks and static Markdown guides prerendered across 120 SSG routes.",
+    description: "20 AI agent skill playbooks (including Hydration, Design Thinking & JSON UI) and static Markdown guides.",
     ctaLabel: "Browse All Skills",
     ctaHref: "/skills",
-    metric: "16 skills",
+    metric: "20 skills",
     surfaceClass: "bg-gradient-to-br from-sky-500/[0.09] via-bg-surface-2 to-bg-surface",
     badgeClass: "border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-300",
     ctaClass: "text-sky-600 dark:text-sky-300",
     dotClass: "bg-sky-500",
     links: [
-      { title: "Skills & Guides Catalog", desc: "Filterable cards for every solidui-* playbook.", href: "/skills", badge: "16" },
-      { title: "Solid Realtime Skill", desc: "Complete guide to all 20 realtime primitives.", href: "/skills/solidui-realtime", badge: "WS" },
-      { title: "Responsiveness & Devices", desc: "320px–1440px+ viewport breakdown & overflow rules.", href: "/skills/solidui-responsive", badge: "UI" },
+      { title: "Skills & Guides Catalog", desc: "Filterable cards for every solidui-* playbook.", href: "/skills", badge: "20" },
+      { title: "Solid 2.0 Hydration Guide", desc: "SSR, streaming <Loading>, islands & JSON hydration.", href: "/guides/solid-hydration", badge: "SSR" },
+      { title: "Design Thinking Skill", desc: "Visual hierarchy, progressive disclosure & craft.", href: "/skills/solidui-design-thinking", badge: "Craft" },
       { title: "SSG Content Guides", desc: "Static Markdown documentation in content/guides/.", href: "/guides", badge: "SSG" },
     ],
   },
@@ -137,17 +156,17 @@ const PROCESS_ROWS = [
   {
     phase: "STEP 02",
     title: "Solid 2.0 Primitives",
-    desc: "70+ accessible components with fine-grained signals, Formisch + Valibot forms, and AI Elements.",
+    desc: "72+ accessible components including Kanban boards, Draggable, Formisch + Valibot forms, and AI Elements.",
   },
   {
     phase: "STEP 03",
-    title: "Realtime & Motion",
-    desc: "20 WebSocket/BroadcastChannel primitives paired with spring physics and View Transition API morphing.",
+    title: "Canvas, JSON UI & Motion",
+    desc: "Freehand Canvas + FlowScript, syntax-colored JSON → UI Playground (SSR/CSR), and View Transition morphing.",
   },
   {
     phase: "STEP 04",
-    title: "Speed Lab & SSG",
-    desc: "Live Core Web Vitals telemetry, Wasm benchmarks, and static Markdown prerendering out of the box.",
+    title: "Hydration, Speed Lab & SSG",
+    desc: "Full SSR/SSG & island hydration, Core Web Vitals telemetry, Wasm benchmarks, and 20 agent skill playbooks.",
   },
 ] as const;
 
@@ -351,6 +370,51 @@ function NavSkillsPattern() {
   );
 }
 
+function NavCanvasPattern() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 280 220"
+      preserveAspectRatio="xMaxYMax slice"
+      class="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <defs>
+        <pattern id="canvas-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+          <circle cx="8" cy="8" r="1" fill="#10b981" fill-opacity="0.22" />
+        </pattern>
+        <radialGradient id="canvas-aura" cx="84%" cy="80%" r="76%">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+          <stop offset="58%" stop-color="#14b8a6" stop-opacity="0.06" />
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="280" height="220" fill="url(#canvas-dots)" />
+      <rect width="280" height="220" fill="url(#canvas-aura)" />
+      {/* Connected spatial flow nodes */}
+      <path
+        d="M 116 156 C 148 156, 148 122, 180 122"
+        fill="none"
+        stroke="#10b981"
+        stroke-opacity="0.45"
+        stroke-width="1.75"
+        stroke-dasharray="4 3"
+      />
+      <path
+        d="M 228 122 C 244 122, 240 166, 256 166"
+        fill="none"
+        stroke="#14b8a6"
+        stroke-opacity="0.35"
+        stroke-width="1.5"
+      />
+      <rect x="64" y="140" width="52" height="32" rx="8" fill="#10b981" fill-opacity="0.1" stroke="#10b981" stroke-opacity="0.38" stroke-width="1" />
+      <rect x="180" y="106" width="52" height="32" rx="8" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.48" stroke-width="1" />
+      <circle cx="116" cy="156" r="3" fill="#10b981" fill-opacity="0.7" />
+      <circle cx="180" cy="122" r="3" fill="#10b981" fill-opacity="0.7" />
+      <circle cx="228" cy="122" r="3" fill="#14b8a6" fill-opacity="0.65" />
+    </svg>
+  );
+}
+
 function NavCardPattern(props: { kind: NavMenuKey }) {
   return (
     <Switch fallback={<NavOverviewPattern />}>
@@ -368,6 +432,9 @@ function NavCardPattern(props: { kind: NavMenuKey }) {
       </Match>
       <Match when={props.kind === "skills"}>
         <NavSkillsPattern />
+      </Match>
+      <Match when={props.kind === "canvas"}>
+        <NavCanvasPattern />
       </Match>
     </Switch>
   );
@@ -424,12 +491,19 @@ export function LandingShowcase() {
     () => activeMenu() !== null,
     (isOpen) => {
       if (!isOpen || !dropdownRef) return;
+      dropdownRef.style.willChange = "transform, opacity";
       const anim = animate(
         dropdownRef,
-        { opacity: [0, 1], y: [-8, 0], scale: [0.985, 1] },
-        { duration: 0.2, ease: [0.23, 1, 0.32, 1] }
+        { opacity: [0, 1], y: [-6, 0], scale: [0.985, 1] },
+        { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
       );
-      return () => anim.stop();
+      void anim.finished.then(() => {
+        if (dropdownRef) dropdownRef.style.willChange = "";
+      });
+      return () => {
+        anim.stop();
+        if (dropdownRef) dropdownRef.style.willChange = "";
+      };
     }
   );
 
@@ -442,12 +516,19 @@ export function LandingShowcase() {
       const dir = prevIndex === -1 ? 0 : nextIndex > prevIndex ? 1 : -1;
       prevIndex = nextIndex;
       if (!contentRef || dir === 0) return;
+      contentRef.style.willChange = "transform, opacity";
       const anim = animate(
         contentRef,
-        { opacity: [0.35, 1], x: [dir * 16, 0] },
-        { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
+        { opacity: [0.45, 1], x: [dir * 12, 0] },
+        { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
       );
-      return () => anim.stop();
+      void anim.finished.then(() => {
+        if (contentRef) contentRef.style.willChange = "";
+      });
+      return () => {
+        anim.stop();
+        if (contentRef) contentRef.style.willChange = "";
+      };
     }
   );
 
@@ -551,11 +632,14 @@ export function LandingShowcase() {
           {/* Single Persistent Dropdown Shell (only inner content swaps on hover) */}
           <Show when={activeMenu() !== null}>
             <div
-              ref={dropdownRef}
               onMouseEnter={cancelClose}
               onMouseLeave={scheduleClose}
-              class="absolute left-1/2 top-full mt-3 w-full max-w-[820px] -translate-x-1/2 overflow-hidden rounded-2xl border border-border/75 bg-bg-surface shadow-[0_4px_14px_-4px_rgba(0,0,0,0.06)] dark:shadow-[0_6px_18px_-4px_rgba(0,0,0,0.28)]"
+              class="absolute left-1/2 top-full z-50 w-full max-w-[820px] -translate-x-1/2 pt-1.5"
             >
+              <div
+                ref={dropdownRef}
+                class="overflow-hidden rounded-2xl border border-border/75 bg-bg-surface shadow-[0_4px_14px_-4px_rgba(0,0,0,0.06)] dark:shadow-[0_6px_18px_-4px_rgba(0,0,0,0.28)]"
+              >
               <Show when={activeData()}>
                 {(menu) => (
                   <div ref={contentRef} class="grid grid-cols-1 md:grid-cols-[1.35fr_1fr]">
@@ -600,6 +684,7 @@ export function LandingShowcase() {
 
                   {/* Right: Featured Card with Unique Pattern & Color per Nav Section */}
                   <div
+                    style={{ contain: "layout style paint" }}
                     class={[
                       "relative flex min-h-[220px] flex-col justify-between overflow-hidden border-t border-border-subtle p-5 text-text-primary md:border-t-0 md:border-l",
                       menu().surfaceClass,
@@ -635,7 +720,8 @@ export function LandingShowcase() {
                   </div>
                 </div>
               )}
-            </Show>
+              </Show>
+              </div>
             </div>
           </Show>
         </header>
@@ -802,7 +888,7 @@ export function LandingShowcase() {
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-text-secondary">AI &amp; MCP</span>
-                <span class="font-mono font-medium text-text-primary">16 Skills</span>
+                <span class="font-mono font-medium text-text-primary">20 Skills</span>
               </div>
             </div>
 
@@ -815,8 +901,16 @@ export function LandingShowcase() {
           </div>
 
           {/* Bottom-Right Wide Contrast Update Card */}
-          <div class="flex items-center justify-center overflow-hidden rounded-2xl border border-border-strong bg-zinc-950 p-6 text-zinc-100 lg:col-span-7">
-            <div class="w-full max-w-md rounded-xl border border-zinc-800 bg-white p-4 text-zinc-900 shadow-sm">
+          <div
+            style={{
+              "background-image":
+                "radial-gradient(circle at 18% 20%, rgba(16, 185, 129, 0.16), transparent 45%), radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.18), transparent 48%), radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)",
+              "background-size": "100% 100%, 100% 100%, 16px 16px",
+            }}
+            class="relative flex items-center justify-center overflow-hidden rounded-2xl border border-border-strong bg-zinc-950 p-6 text-zinc-100 lg:col-span-7"
+          >
+            <SteppedPixelWave colorClass="text-white" opacityScale={1.2} />
+            <div class="relative z-10 w-full max-w-md rounded-xl border border-zinc-800 bg-white p-4 text-zinc-900 shadow-lg">
               <div class="mb-2 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                 <span>Realtime Sync Update</span>
                 <span class="text-emerald-600">live</span>
@@ -836,6 +930,307 @@ export function LandingShowcase() {
                   {acknowledged() ? "Confirmed" : "Acknowledge"}
                 </button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Dark Editorial Feature Showcase: headline + numbered 4-up layout */}
+        <section class="mb-16">
+          <div class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100 sm:p-10">
+            <div class="relative z-10 flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+              <h2 class="max-w-md text-3xl font-semibold leading-[1.15] tracking-tight text-white sm:text-[40px]">
+                Primitives that adapt
+                <br />
+                the way your product
+                <br />
+                ships
+              </h2>
+              <div class="max-w-xs sm:text-right">
+                <p class="text-sm leading-relaxed text-zinc-400">
+                  solidUI learns your stack and tailors components to your Solid 2.0 workflow.
+                </p>
+                <a
+                  ref={motionPress()}
+                  href="/overview"
+                  class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-medium text-zinc-900 no-underline transition-opacity hover:opacity-90 hover:no-underline sm:ml-auto"
+                >
+                  ↗ Get started
+                </a>
+              </div>
+            </div>
+
+            <div class="relative z-10 mt-10 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1.1fr_1fr]">
+              {/* Left numbered cards */}
+              <div class="flex flex-col gap-3">
+                <a
+                  href="/canvas"
+                  class="group relative overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 p-5 no-underline transition-colors hover:border-zinc-700 hover:no-underline"
+                >
+                  <div class="font-mono text-[10px] text-zinc-500">[01]</div>
+                  <h3 class="mt-2 text-lg font-medium text-zinc-100">Canvas &amp; Flow Studio</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                    Freehand drawing, draggable nodes, and animated flow edges for spatial boards.
+                  </p>
+                  <div class="absolute inset-x-0 bottom-0 h-0.5 w-1/3 bg-white" />
+                </a>
+                <a
+                  href="/json-ui"
+                  class="rounded-2xl border border-transparent p-5 no-underline transition-colors hover:border-zinc-800 hover:no-underline"
+                >
+                  <div class="font-mono text-[10px] text-zinc-500">[02]</div>
+                  <h3 class="mt-2 text-lg font-medium text-zinc-100">JSON Tree → Live UI</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                    Render live, interactive solidUI components straight from a JSON tree.
+                  </p>
+                </a>
+              </div>
+
+              {/* Center visual card */}
+              <div
+                style={{
+                  "background-image":
+                    "radial-gradient(circle at 25% 20%, rgba(94, 234, 212, 0.55), transparent 55%), radial-gradient(circle at 75% 75%, rgba(132, 204, 22, 0.35), transparent 60%)",
+                }}
+                class="relative flex min-h-[320px] items-end overflow-hidden rounded-2xl border border-zinc-800 p-5"
+              >
+                <div class="relative w-full space-y-2">
+                  <div class="flex items-center justify-between rounded-xl border border-white/30 bg-white/80 px-3.5 py-2.5 text-zinc-800 backdrop-blur-sm">
+                    <span class="font-mono text-[11px]">Canvas</span>
+                    <span class="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-700">
+                      Pending
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between rounded-xl border border-white/40 bg-white/90 px-3.5 py-2.5 text-zinc-800 backdrop-blur-sm">
+                    <span class="font-mono text-[11px]">JSON UI</span>
+                    <span class="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-700">
+                      Pending
+                    </span>
+                  </div>
+                  <div class="rounded-xl border border-white bg-white p-3.5 text-zinc-900 shadow-lg">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[11px] font-semibold">Realtime Engine</span>
+                      <span class="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700">
+                        Resolved
+                      </span>
+                    </div>
+                    <p class="mt-2 text-xs font-semibold leading-snug">
+                      WebSocket RPCs synced across 20 realtime primitives.
+                    </p>
+                    <div class="mt-2.5 flex items-center justify-between border-t border-zinc-100 pt-2 font-mono text-[10px] text-zinc-500">
+                      <span>Missing Info</span>
+                      <span class="rounded-full bg-rose-500 px-2 py-0.5 font-semibold text-white">120</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right numbered items */}
+              <div class="flex flex-col gap-3">
+                <a
+                  href="/components/kanban"
+                  class="rounded-2xl border border-transparent p-5 no-underline transition-colors hover:border-zinc-800 hover:no-underline"
+                >
+                  <div class="font-mono text-[10px] text-zinc-500">[03]</div>
+                  <h3 class="mt-2 text-lg font-medium text-zinc-100">Sprint Kanban Board</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                    Flicker-free drag-and-drop columns run the procedures your team defines.
+                  </p>
+                </a>
+                <a
+                  href="/realtime"
+                  class="rounded-2xl border border-transparent p-5 no-underline transition-colors hover:border-zinc-800 hover:no-underline"
+                >
+                  <div class="font-mono text-[10px] text-zinc-500">[04]</div>
+                  <h3 class="mt-2 text-lg font-medium text-zinc-100">Access internal systems</h3>
+                  <p class="mt-2 text-xs leading-relaxed text-zinc-400">
+                    Connect to WebSocket RPCs, locks, and offline queues across your stack.
+                  </p>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* AI & MCP 3-Column Visual Showcase (with Patterned Glow Backgrounds) */}
+        <section class="mb-16">
+          <div class="mb-7 max-w-2xl">
+            <div class="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-indigo-500">
+              <span>▲</span>
+              <span>AI &amp; MCP INTEGRATION</span>
+            </div>
+            <h2 class="text-2xl font-semibold leading-tight tracking-tight text-text-primary sm:text-3xl">
+              AI-powered MCP server &amp; spatial tooling for Solid 2.0 workflows.
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {/* Card 1: Natural Language & JSON UI */}
+            <a
+              ref={motionHoverLift()}
+              href="/json-ui"
+              style={{
+                "background-image":
+                  "radial-gradient(circle at 50% 95%, rgba(37, 99, 235, 0.36), transparent 62%), radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px)",
+                "background-size": "100% 100%, 14px 14px",
+              }}
+              class="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-bg-surface p-5 no-underline transition-colors hover:border-blue-500/40 hover:no-underline"
+            >
+              <span class="absolute top-3 right-3 h-2.5 w-2.5 bg-gradient-to-br from-blue-400 to-indigo-600" />
+              <div>
+                <h3 class="text-sm font-semibold text-text-primary">Declarative JSON → UI</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                  Generate and preview live Solid 2.0 interfaces from JSON trees across SSR and CSR.
+                </p>
+              </div>
+
+              <div class="relative mt-6 pt-4">
+                <div class="mb-2 flex items-center justify-center gap-1.5">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg-surface font-mono text-[10px] font-bold text-amber-500 shadow-xs">
+                    ✦
+                  </span>
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg-surface font-mono text-[10px] font-bold text-text-primary shadow-xs">
+                    { }
+                  </span>
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg-surface font-mono text-[10px] font-bold text-blue-500 shadow-xs">
+                    ◆
+                  </span>
+                </div>
+                <div class="rounded-xl border border-border/80 bg-bg-surface/95 p-3.5 shadow-md backdrop-blur-sm">
+                  <div class="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    Hey solidUI,
+                    <br />
+                    render this JSON tree
+                  </div>
+                  <div class="mt-3 rounded-lg border border-border-subtle bg-bg-surface-2/70 px-2.5 py-1.5 font-mono text-[10px] text-text-secondary">
+                    &quot;type&quot;: &quot;Card&quot;, &quot;children&quot;: [...]
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            {/* Card 2: MCP Connected & Skills */}
+            <a
+              ref={motionHoverLift()}
+              href="/mcp"
+              style={{
+                "background-image":
+                  "radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.30), transparent 62%), linear-gradient(to right, rgba(100, 116, 139, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(100, 116, 139, 0.08) 1px, transparent 1px)",
+                "background-size": "100% 100%, 16px 16px, 16px 16px",
+              }}
+              class="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-bg-surface p-5 no-underline transition-colors hover:border-emerald-500/40 hover:no-underline"
+            >
+              <span class="absolute top-3 right-3 h-2.5 w-2.5 bg-gradient-to-br from-emerald-400 to-lime-500" />
+              <div>
+                <h3 class="text-sm font-semibold text-text-primary">MCP &amp; 20 Agent Skills</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                  Zero-dependency MCP server exposes component props, hydration rules, and skill playbooks.
+                </p>
+              </div>
+
+              <div class="relative mt-6 flex flex-col items-center">
+                <span class="mb-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-bg-surface/95 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-600 shadow-xs dark:text-emerald-400">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  MCP Connected
+                </span>
+                <div class="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 text-zinc-200 shadow-md">
+                  <div class="border-b border-zinc-800 pb-1.5 font-mono text-[10px] text-zinc-300">
+                    Inspect Kanban &amp; Hydration skills
+                  </div>
+                  <div class="mt-2 space-y-1 font-mono text-[10px] text-zinc-400">
+                    <div>✓ list_components (73+)</div>
+                    <div>✓ get_skill (&quot;solidui-hydration&quot;)</div>
+                    <div>✓ get_component (&quot;kanban&quot;)</div>
+                  </div>
+                  <div class="mt-2.5 font-mono text-[10px] text-emerald-400">
+                    Ready in 1.2ms via stdio
+                  </div>
+                </div>
+              </div>
+            </a>
+
+            {/* Card 3: DiffViewer & Code Optimization */}
+            <a
+              ref={motionHoverLift()}
+              href="/components/diff-viewer"
+              style={{
+                "background-image":
+                  "radial-gradient(circle at 50% 95%, rgba(217, 70, 239, 0.28), transparent 62%), radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px)",
+                "background-size": "100% 100%, 14px 14px",
+              }}
+              class="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-2xl border border-border bg-bg-surface p-5 no-underline transition-colors hover:border-fuchsia-500/40 hover:no-underline"
+            >
+              <span class="absolute top-3 right-3 h-2.5 w-2.5 bg-gradient-to-br from-fuchsia-400 to-rose-500" />
+              <div>
+                <h3 class="text-sm font-semibold text-text-primary">Diff Review &amp; Canvas</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
+                  Inspect Split/Unified code diffs, mark files viewed, and map flows on the Canvas studio.
+                </p>
+              </div>
+
+              <div class="relative mt-6 pt-3">
+                <div class="mb-2 flex justify-center">
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg-surface text-xs text-sky-500 shadow-xs">
+                    ⚡
+                  </span>
+                </div>
+                <div class="rounded-xl border border-border/80 bg-bg-surface/95 p-3 font-mono text-[10px] leading-relaxed shadow-md backdrop-blur-sm">
+                  <div class="text-text-tertiary">1  const hydrating = isHydrating();</div>
+                  <div class="rounded bg-rose-500/12 px-1 text-rose-700 dark:text-rose-300">
+                    2 - if (!isServer) restore();
+                  </div>
+                  <div class="rounded bg-emerald-500/12 px-1 text-emerald-700 dark:text-emerald-300">
+                    3 + restoreOnClient(restore);
+                  </div>
+                  <div class="text-text-tertiary">4  return &lt;DiffViewer files=&#123;f&#125; /&gt;;</div>
+                </div>
+              </div>
+            </a>
+          </div>
+
+          {/* Bottom Compatibility Strip */}
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-bg-surface-2/40 px-4 py-3">
+            <span class="text-xs text-text-secondary">
+              Built for AI editors, SSR/CSR hydration, and instant static prerendering
+            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <a
+                href="/mcp"
+                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-surface px-2.5 py-1 text-[11px] font-medium text-text-primary no-underline hover:border-border-strong"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+                  <path d="m12 22 9-5-9-5-9 5 9 5Z" fill="currentColor" opacity="0.2" />
+                  <path d="M12 2v10l9 5" />
+                </svg>
+                <span>Cursor</span>
+              </a>
+              <a
+                href="/mcp"
+                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-surface px-2.5 py-1 text-[11px] font-medium text-text-primary no-underline hover:border-border-strong"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
+                </svg>
+                <span>Claude Code</span>
+              </a>
+              <a
+                href="/mcp"
+                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-surface px-2.5 py-1 text-[11px] font-medium text-text-primary no-underline hover:border-border-strong"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#3b82f6" aria-hidden="true">
+                  <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z" />
+                </svg>
+                <span>Antigravity</span>
+              </a>
+              <a
+                href="/skills"
+                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-surface px-2.5 py-1 text-[11px] font-medium text-primary-500 no-underline hover:border-primary-500"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+                <span>20 Agent Skills →</span>
+              </a>
             </div>
           </div>
         </section>
@@ -860,15 +1255,15 @@ export function LandingShowcase() {
               <div class="space-y-3 rounded-xl border border-border-subtle bg-bg-base p-4">
                 <div class="flex items-center justify-between text-xs">
                   <span class="font-medium text-text-primary">MCP &amp; Agent Skills</span>
-                  <span class="font-mono text-text-tertiary">16 playbooks</span>
+                  <span class="font-mono text-text-tertiary">20 playbooks</span>
                 </div>
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-medium text-text-primary">SVG Graphs &amp; Charts</span>
-                  <span class="font-mono text-text-tertiary">13 visualizations</span>
+                  <span class="font-medium text-text-primary">Canvas, Flow &amp; Kanban</span>
+                  <span class="font-mono text-text-tertiary">Interactive UI</span>
                 </div>
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-medium text-text-primary">View Transition API</span>
-                  <span class="font-mono text-text-tertiary">Native + Motion</span>
+                  <span class="font-medium text-text-primary">JSON Tree → Live UI</span>
+                  <span class="font-mono text-text-tertiary">SSR &amp; CSR</span>
                 </div>
               </div>
               <div class="mt-4 flex items-center justify-between text-xs text-text-secondary">
@@ -926,6 +1321,15 @@ export function LandingShowcase() {
               </a>
               <a href="/motion" class="no-underline hover:text-text-primary hover:no-underline">
                 Motion
+              </a>
+              <a href="/canvas" class="no-underline hover:text-text-primary hover:no-underline">
+                Canvas
+              </a>
+              <a href="/json-ui" class="no-underline hover:text-text-primary hover:no-underline">
+                JSON UI
+              </a>
+              <a href="/components/kanban" class="no-underline hover:text-text-primary hover:no-underline">
+                Kanban
               </a>
               <a href="/skills" class="no-underline hover:text-text-primary hover:no-underline">
                 Skills

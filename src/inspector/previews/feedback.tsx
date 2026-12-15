@@ -1,4 +1,6 @@
-import { createSignal, For, Match, Switch } from "solid-js";
+import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
+import { createClipboard } from "../../reactive/createClipboard";
+import { _CN } from "../../utils/cn";
 import { Avatar } from "../../components/_common/avatar";
 import { Button } from "../../components/_common/button";
 import { Copyable } from "../../components/_common/copyable";
@@ -41,6 +43,12 @@ import {
   TableSkeleton,
 } from "../../components/_common/skeleton";
 import { Spinner } from "../../components/_common/spinner";
+import {
+  UNICODE_SPINNER_CATEGORIES,
+  UNICODE_SPINNER_FRAMES,
+  UnicodeSpinner,
+  type UnicodeSpinnerName,
+} from "../../components/_common/unicodeSpinner";
 import {
   ContainerStatus,
   StatusDot,
@@ -178,6 +186,109 @@ export function SpinnerPreview() {
       <div class="flex flex-col items-center gap-2">
         <Spinner size={30} class="text-success-500" strokeWidth={2.5} />
         <span class="font-mono text-[11px] text-text-tertiary">30px</span>
+      </div>
+    </div>
+  );
+}
+
+function UnicodeSpinnerGalleryCard(props: { name: UnicodeSpinnerName }) {
+  const { copy } = createClipboard(1500);
+  const [framesOpen, setFramesOpen] = createSignal(false);
+  const frameSet = () => UNICODE_SPINNER_FRAMES[props.name];
+
+  return (
+    <div class="flex flex-col items-center gap-3 rounded-2xl border border-border bg-bg-surface p-5 text-center">
+      <div class="flex h-14 items-center justify-center">
+        <UnicodeSpinner name={props.name} size={30} class="text-text-primary" />
+      </div>
+
+      <div>
+        <div class="font-mono text-sm font-semibold text-text-primary">{props.name}</div>
+        <div class="mt-0.5 font-mono text-[11px] text-text-tertiary">
+          {frameSet().frames.length} frames · {frameSet().interval}ms
+        </div>
+      </div>
+
+      <div class="flex w-full items-center gap-2">
+        <button
+          type="button"
+          onClick={() => copy(`<UnicodeSpinner name="${props.name}" />`, undefined, `Copied ${props.name} tag`)}
+          class="flex-1 cursor-pointer whitespace-nowrap rounded-md bg-bg-surface-2 px-2 py-1.5 text-xs font-medium text-text-primary transition-colors hover:bg-bg-surface-3"
+        >
+          Copy tag
+        </button>
+        <button
+          type="button"
+          onClick={() => setFramesOpen((v) => !v)}
+          class={_CN(
+            "flex-1 cursor-pointer whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-colors",
+            framesOpen()
+              ? "bg-text-primary text-bg-base"
+              : "bg-bg-surface-2 text-text-primary hover:bg-bg-surface-3"
+          )}
+        >
+          Frames
+        </button>
+      </div>
+
+      <Show when={framesOpen()}>
+        <div class="w-full rounded-lg border border-border-subtle bg-bg-surface-2/60 p-2.5">
+          <div class="flex flex-wrap justify-center gap-1">
+            <For each={frameSet().frames}>
+              {(f) => (
+                <span class="min-w-[1.5em] rounded bg-bg-surface-3 px-1.5 py-0.5 font-mono text-[11px] text-text-secondary">
+                  {f}
+                </span>
+              )}
+            </For>
+          </div>
+          <button
+            type="button"
+            onClick={() => copy(JSON.stringify(frameSet().frames), undefined, `Copied ${props.name} frames`)}
+            class="mt-2 w-full cursor-pointer rounded-md bg-bg-surface-3 py-1 font-mono text-[10px] text-text-secondary transition-colors hover:bg-bg-surface-2"
+          >
+            Copy frames JSON
+          </button>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
+export function UnicodeSpinnerPreview() {
+  const filters = createMemo(() => [
+    { label: "All", names: UNICODE_SPINNER_CATEGORIES.flatMap((c) => c.names) },
+    ...UNICODE_SPINNER_CATEGORIES,
+  ]);
+  const [activeFilter, setActiveFilter] = createSignal("All");
+  const activeNames = createMemo(
+    () => filters().find((f) => f.label === activeFilter())?.names ?? []
+  );
+
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap gap-2">
+        <For each={filters()}>
+          {(f) => (
+            <button
+              type="button"
+              onClick={() => setActiveFilter(f.label)}
+              class={_CN(
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                activeFilter() === f.label
+                  ? "border-text-primary bg-text-primary text-bg-base"
+                  : "border-border text-text-secondary hover:bg-bg-surface-2"
+              )}
+            >
+              {f.label}
+              <span class="opacity-60">{f.names.length}</span>
+            </button>
+          )}
+        </For>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <For each={activeNames()}>{(name) => <UnicodeSpinnerGalleryCard name={name} />}</For>
       </div>
     </div>
   );

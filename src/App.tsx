@@ -40,7 +40,7 @@ function AppShell(props: { children: JSX.Element }) {
             sidebarCollapsed={sidebarCollapsed()}
             onExpandSidebar={() => setSidebarCollapsed(false)}
           />
-          <main id="app-scroll-main" class="min-w-0 flex-1 overflow-y-auto md:overscroll-contain">
+          <main id="app-scroll-main" class="min-w-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] md:overscroll-contain">
             <Loading fallback={<SolidLoader fullHeight label="Loading component..." />}>
               {props.children}
             </Loading>

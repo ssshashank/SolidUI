@@ -59,10 +59,11 @@ import {
   SpinnerPreview,
   StatusDotPreview,
   TablePreview,
+  UnicodeSpinnerPreview,
   VirtualizedTablePreview,
   WithLoaderPreview,
 } from "./feedback";
-import { IconsPreview, ReactivePreview, UtilsPreview } from "./utilities";
+import { CanvasPreview, DiffViewerPreview, DraggablePreview, IconsPreview, JsonRendererPreview, KanbanPreview, ReactivePreview, UtilsPreview } from "./utilities";
 import {
   WasmBridgePreview,
   WasmHasherPreview,
@@ -128,6 +129,7 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   copyable: CopyablePreview,
   "status-dot": StatusDotPreview,
   spinner: SpinnerPreview,
+  "unicode-spinner": UnicodeSpinnerPreview,
   loader: LoaderPreview,
   skeleton: SkeletonPreview,
   "empty-state": EmptyStatePreview,
@@ -155,4 +157,9 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   "ai-confirmation": AIConfirmationPreview,
   "ai-context": AIContextPreview,
   "ai-artifact": AIArtifactPreview,
+  canvas: CanvasPreview,
+  "json-renderer": JsonRendererPreview,
+  draggable: DraggablePreview,
+  kanban: KanbanPreview,
+  "diff-viewer": DiffViewerPreview,
 };

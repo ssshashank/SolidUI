@@ -836,55 +836,220 @@ export function createLiveBoard(boardId: string, connection?: RealtimeConnection
   return { notes, addNote, removeNote };
 }
 
+export interface LobbyMember {
+  id: string;
+  name: string;
+  ready: boolean;
+  isHost: boolean;
+}
+
 export interface LobbyRoom {
   id: string;
   code: string;
   name: string;
   owner: string;
   players: number;
+  maxPlayers: number;
+  isPrivate: boolean;
+  status: "waiting" | "in-progress";
+  members: LobbyMember[];
 }
 
 /**
- * Multiplayer lobby with deterministic host ownership and short share codes.
+ * Multiplayer lobby with deterministic host ownership, ready checks,
+ * short share codes, and multi-tab BroadcastChannel/WebSocket sync.
  */
-export function createLiveLobby(selfName: string) {
+export function createLiveLobby(selfName: string, connection?: RealtimeConnection) {
+  const selfId = connection?.clientId ?? `player_${Math.random().toString(36).slice(2, 7)}`;
   const makeCode = () =>
     `${Math.random().toString(36).slice(2, 5).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
 
   const [rooms, setRooms] = createSignal<LobbyRoom[]>([
-    { id: "r1", code: "K7X-9M2", name: "Design Sync", owner: "Edge Host", players: 3 },
-    { id: "r2", code: "P4Q-2W8", name: "Wasm Bench", owner: "Worker-2", players: 2 },
+    {
+      id: "r1",
+      code: "K7X-9M2",
+      name: "Design Sync",
+      owner: "Edge Host",
+      players: 2,
+      maxPlayers: 6,
+      isPrivate: false,
+      status: "waiting",
+      members: [
+        { id: "edge-host", name: "Edge Host", ready: true, isHost: true },
+        { id: "peer-1", name: "Maya", ready: false, isHost: false },
+      ],
+    },
+    {
+      id: "r2",
+      code: "P4Q-2W8",
+      name: "Wasm Bench",
+      owner: "Worker-2",
+      players: 2,
+      maxPlayers: 4,
+      isPrivate: false,
+      status: "waiting",
+      members: [
+        { id: "worker-2", name: "Worker-2", ready: true, isHost: true },
+        { id: "peer-2", name: "Alex", ready: true, isHost: false },
+      ],
+    },
   ]);
+  const [activeRoomId, setActiveRoomId] = createSignal<string | null>(null);
+  const [error, setError] = createSignal<string | null>(null);
 
-  const createRoom = (name: string) => {
+  const activeRoom = () => rooms().find((r) => r.id === activeRoomId());
+
+  const broadcastRooms = (next: LobbyRoom[]) => {
+    connection?.emit({
+      type: "room",
+      topic: "__lobby__",
+      seq: Date.now(),
+      payload: next,
+    });
+  };
+
+  onSettled(() => {
+    if (!connection) return;
+    return connection.subscribe((msg) => {
+      if (msg.type === "room" && msg.topic === "__lobby__" && msg.senderId !== connection.clientId) {
+        const next = msg.payload as LobbyRoom[];
+        setRooms(() => next);
+        setActiveRoomId((currentId) => (currentId && !next.some((r) => r.id === currentId) ? null : currentId));
+      }
+    });
+  });
+
+  const commitRooms = (updater: (prev: LobbyRoom[]) => LobbyRoom[]) => {
+    const next = updater(rooms());
+    setRooms(() => next);
+    broadcastRooms(next);
+    return next;
+  };
+
+  const joinRoomRecord = (room: LobbyRoom): boolean => {
+    if (room.members.some((m) => m.id === selfId)) {
+      setActiveRoomId(room.id);
+      setError(null);
+      return true;
+    }
+    if (room.players >= room.maxPlayers) {
+      setError(`Room "${room.name}" is full (${room.players}/${room.maxPlayers}).`);
+      return false;
+    }
+    commitRooms((prev) =>
+      prev.map((r) => {
+        if (r.id !== room.id) return r;
+        const members = [...r.members, { id: selfId, name: selfName, ready: false, isHost: false }];
+        return { ...r, members, players: members.length };
+      })
+    );
+    setActiveRoomId(room.id);
+    setError(null);
+    return true;
+  };
+
+  const createRoom = (
+    name: string,
+    options: { maxPlayers?: number; isPrivate?: boolean } = {}
+  ) => {
     const trimmed = name.trim() || "Untitled Room";
+    const maxPlayers = Math.max(2, Math.min(options.maxPlayers ?? 6, 16));
     const room: LobbyRoom = {
       id: `r_${Date.now().toString(36)}`,
       code: makeCode(),
       name: trimmed,
       owner: selfName,
       players: 1,
+      maxPlayers,
+      isPrivate: options.isPrivate ?? false,
+      status: "waiting",
+      members: [{ id: selfId, name: selfName, ready: true, isHost: true }],
     };
-    setRooms((prev) => [room, ...prev]);
+    commitRooms((prev) => [room, ...prev]);
+    setActiveRoomId(room.id);
+    setError(null);
     return room;
+  };
+
+  const joinRoom = (roomId: string): boolean => {
+    const target = rooms().find((r) => r.id === roomId);
+    if (!target) {
+      setError("Room no longer exists.");
+      return false;
+    }
+    return joinRoomRecord(target);
   };
 
   const joinByCode = (code: string): boolean => {
     const norm = code.trim().toUpperCase();
-    let found = false;
-    setRooms((prev) =>
-      prev.map((r) => {
-        if (r.code === norm) {
-          found = true;
-          return { ...r, players: r.players + 1 };
-        }
-        return r;
-      })
-    );
-    return found;
+    const target = rooms().find((r) => r.code === norm);
+    if (!target) {
+      setError(`No lobby found for code "${norm || "—"}".`);
+      return false;
+    }
+    return joinRoomRecord(target);
   };
 
-  return { rooms, createRoom, joinByCode };
+  const leaveRoom = () => {
+    const currentId = activeRoomId();
+    if (!currentId) return;
+    commitRooms((prev) =>
+      prev.flatMap((r) => {
+        if (r.id !== currentId) return [r];
+        const remaining = r.members.filter((m) => m.id !== selfId);
+        if (remaining.length === 0) return [];
+        const hasHost = remaining.some((m) => m.isHost);
+        const members = hasHost
+          ? remaining
+          : remaining.map((m, idx) => (idx === 0 ? { ...m, isHost: true } : m));
+        const hostName = members.find((m) => m.isHost)?.name ?? r.owner;
+        return [{ ...r, members, players: members.length, owner: hostName }];
+      })
+    );
+    setActiveRoomId(null);
+    setError(null);
+  };
+
+  const toggleReady = () => {
+    const currentId = activeRoomId();
+    if (!currentId) return;
+    commitRooms((prev) =>
+      prev.map((r) => {
+        if (r.id !== currentId) return r;
+        const members = r.members.map((m) => (m.id === selfId ? { ...m, ready: !m.ready } : m));
+        return { ...r, members };
+      })
+    );
+  };
+
+  const startRoom = (): boolean => {
+    const room = activeRoom();
+    if (!room) return false;
+    const isHost = room.members.some((m) => m.id === selfId && m.isHost);
+    if (!isHost) {
+      setError("Only the host can start the lobby.");
+      return false;
+    }
+    commitRooms((prev) =>
+      prev.map((r) => (r.id === room.id ? { ...r, status: "in-progress" } : r))
+    );
+    setError(null);
+    return true;
+  };
+
+  return {
+    selfId,
+    rooms,
+    activeRoom,
+    activeRoomId,
+    error,
+    createRoom,
+    joinRoom,
+    joinByCode,
+    leaveRoom,
+    toggleReady,
+    startRoom,
+  };
 }
 
 /**
@@ -1029,4 +1194,332 @@ export function createOnlinePresence(channelName = "solidui-presence") {
   });
 
   return { onlineCount, tabId };
+}
+
+
+export type LiveJobStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
+
+export interface LiveJob {
+  id: string;
+  title: string;
+  status: LiveJobStatus;
+  progress: number;
+  step: string;
+  createdAt: number;
+}
+
+/**
+ * Background job runner with live progress streaming, cancel/retry, and multi-tab sync.
+ */
+export function createLiveJobs(connection?: RealtimeConnection) {
+  const [jobs, setJobs] = createSignal<LiveJob[]>([
+    {
+      id: "job_seed_1",
+      title: "Generate analytics rollup",
+      status: "completed",
+      progress: 100,
+      step: "Completed (14,200 rows)",
+      createdAt: Date.now() - 12000,
+    },
+  ]);
+
+  const timers = new Map<string, ReturnType<typeof setInterval>>();
+
+  const broadcast = (next: LiveJob[]) => {
+    connection?.emit({
+      type: "stream",
+      topic: "__jobs__",
+      seq: Date.now(),
+      payload: next,
+    });
+  };
+
+  onSettled(() => {
+    const unsub = connection?.subscribe((msg) => {
+      if (msg.type === "stream" && msg.topic === "__jobs__" && msg.senderId !== connection.clientId) {
+        setJobs(() => msg.payload as LiveJob[]);
+      }
+    });
+    return () => {
+      for (const timer of timers.values()) clearInterval(timer);
+      timers.clear();
+      unsub?.();
+    };
+  });
+
+  const commit = (updater: (prev: LiveJob[]) => LiveJob[]) => {
+    setJobs((prev) => {
+      const next = updater(prev);
+      broadcast(next);
+      return next;
+    });
+  };
+
+  const startRunner = (jobId: string, shouldFail = false) => {
+    const existing = timers.get(jobId);
+    if (existing) clearInterval(existing);
+    let pct = 0;
+    const steps = ["Queued worker", "Fetching chunks", "Transforming payload", "Finalizing"];
+
+    const timer = setInterval(() => {
+      pct += 25;
+      if (shouldFail && pct >= 50) {
+        clearInterval(timer);
+        timers.delete(jobId);
+        commit((prev) =>
+          prev.map((j) =>
+            j.id === jobId ? { ...j, status: "failed", progress: 50, step: "Worker timeout at 50%" } : j
+          )
+        );
+        return;
+      }
+
+      if (pct >= 100) {
+        clearInterval(timer);
+        timers.delete(jobId);
+        commit((prev) =>
+          prev.map((j) =>
+            j.id === jobId ? { ...j, status: "completed", progress: 100, step: "Done" } : j
+          )
+        );
+        return;
+      }
+
+      const stepIdx = Math.min(Math.floor(pct / 25), steps.length - 1);
+      commit((prev) =>
+        prev.map((j) =>
+          j.id === jobId ? { ...j, status: "running", progress: pct, step: steps[stepIdx] } : j
+        )
+      );
+    }, 320);
+
+    timers.set(jobId, timer);
+  };
+
+  const enqueueJob = (title: string, options: { shouldFail?: boolean } = {}): LiveJob => {
+    const job: LiveJob = {
+      id: `job_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      title: title.trim() || "Background Task",
+      status: "running",
+      progress: 10,
+      step: "Starting worker...",
+      createdAt: Date.now(),
+    };
+    commit((prev) => [job, ...prev].slice(0, 10));
+    if (!isServer) startRunner(job.id, options.shouldFail);
+    return job;
+  };
+
+  const cancelJob = (jobId: string) => {
+    const timer = timers.get(jobId);
+    if (timer) {
+      clearInterval(timer);
+      timers.delete(jobId);
+    }
+    commit((prev) =>
+      prev.map((j) =>
+        j.id === jobId && (j.status === "running" || j.status === "queued")
+          ? { ...j, status: "cancelled", step: "Cancelled by user" }
+          : j
+      )
+    );
+  };
+
+  const retryJob = (jobId: string) => {
+    commit((prev) =>
+      prev.map((j) =>
+        j.id === jobId ? { ...j, status: "running", progress: 10, step: "Retrying..." } : j
+      )
+    );
+    if (!isServer) startRunner(jobId, false);
+  };
+
+  const clearCompleted = () => {
+    commit((prev) => prev.filter((j) => j.status === "running" || j.status === "queued"));
+  };
+
+  return { jobs, enqueueJob, cancelJob, retryJob, clearCompleted };
+}
+
+export type PolicyRole = "guest" | "member" | "admin";
+
+export interface DenialRecord {
+  id: string;
+  action: string;
+  actorRole: PolicyRole;
+  requiredRole: PolicyRole;
+  code: 403 | 429;
+  reason: string;
+  ts: number;
+}
+
+const ROLE_RANK: Record<PolicyRole, number> = {
+  guest: 0,
+  member: 1,
+  admin: 2,
+};
+
+/**
+ * Policy & authorization denial guard for realtime RPCs and topic subscriptions.
+ */
+export function createLiveDenials(initialRole: PolicyRole = "guest", connection?: RealtimeConnection) {
+  const [role, setRole] = createSignal<PolicyRole>(initialRole);
+  const [denials, setDenials] = createSignal<DenialRecord[]>([]);
+  const [allowedCount, setAllowedCount] = createSignal(0);
+  const [deniedCount, setDeniedCount] = createSignal(0);
+
+  onSettled(() => {
+    if (!connection) return;
+    return connection.subscribe((msg) => {
+      if (msg.type === "stream" && msg.topic === "__denials__" && msg.senderId !== connection.clientId) {
+        const record = msg.payload as DenialRecord;
+        setDenials((prev) => [record, ...prev].slice(0, 12));
+        setDeniedCount((c) => c + 1);
+      }
+    });
+  });
+
+  const attempt = (
+    action: string,
+    requiredRole: PolicyRole
+  ): { allowed: boolean; denial?: DenialRecord } => {
+    const currentRole = role();
+    if (ROLE_RANK[currentRole] >= ROLE_RANK[requiredRole]) {
+      setAllowedCount((c) => c + 1);
+      return { allowed: true };
+    }
+
+    const denial: DenialRecord = {
+      id: `den_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      action,
+      actorRole: currentRole,
+      requiredRole,
+      code: 403,
+      reason: `403 Forbidden: "${action}" requires "${requiredRole}" (current: "${currentRole}").`,
+      ts: Date.now(),
+    };
+    setDenials((prev) => [denial, ...prev].slice(0, 12));
+    setDeniedCount((c) => c + 1);
+    connection?.emit({
+      type: "stream",
+      topic: "__denials__",
+      seq: Date.now(),
+      payload: denial,
+    });
+    return { allowed: false, denial };
+  };
+
+  const clearLog = () => {
+    setDenials([]);
+    setAllowedCount(0);
+    setDeniedCount(0);
+  };
+
+  return { role, setRole, denials, allowedCount, deniedCount, attempt, clearLog };
+}
+
+export interface LiveChatMessage {
+  id: string;
+  channel: string;
+  author: string;
+  text: string;
+  reactions: Record<string, number>;
+  ts: number;
+}
+
+/**
+ * Multi-channel realtime chat primitive (e.g. #general, #engineering, #ops)
+ * with emoji reactions and BroadcastChannel/WebSocket sync.
+ */
+export function createLiveChat(
+  selfName: string,
+  initialChannel = "general",
+  connection?: RealtimeConnection
+) {
+  const channels = () => ["general", "engineering", "ops", "random"];
+  const [activeChannel, setActiveChannel] = createSignal(initialChannel);
+  const [allMessages, setAllMessages] = createSignal<LiveChatMessage[]>([
+    {
+      id: "chat_seed_1",
+      channel: "general",
+      author: "Edge Bot",
+      text: "Welcome to #general! Messages sync live across open tabs.",
+      reactions: { "👍": 2 },
+      ts: Date.now() - 25000,
+    },
+    {
+      id: "chat_seed_2",
+      channel: "engineering",
+      author: "Maya",
+      text: "Solid 2.0 realtime stream replay buffer is passing all checks.",
+      reactions: { "🚀": 3 },
+      ts: Date.now() - 12000,
+    },
+  ]);
+
+  const messages = () => allMessages().filter((m) => m.channel === activeChannel());
+
+  onSettled(() => {
+    if (!connection) return;
+    return connection.subscribe((msg) => {
+      if (msg.type !== "room" || msg.topic !== "__chat__" || msg.senderId === connection.clientId) return;
+      const body = msg.payload as
+        | { kind: "message"; message: LiveChatMessage }
+        | { kind: "react"; messageId: string; emoji: string };
+      if (body.kind === "message") {
+        setAllMessages((prev) => [...prev.slice(-39), body.message]);
+      } else if (body.kind === "react") {
+        setAllMessages((prev) =>
+          prev.map((m) =>
+            m.id === body.messageId
+              ? { ...m, reactions: { ...m.reactions, [body.emoji]: (m.reactions[body.emoji] ?? 0) + 1 } }
+              : m
+          )
+        );
+      }
+    });
+  });
+
+  const switchChannel = (channel: string) => {
+    setActiveChannel(channel);
+  };
+
+  const sendMessage = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const channel = activeChannel();
+    const message: LiveChatMessage = {
+      id: `chat_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      channel,
+      author: selfName,
+      text: trimmed,
+      reactions: {},
+      ts: Date.now(),
+    };
+    setAllMessages((prev) => [...prev.slice(-39), message]);
+    connection?.emit({
+      type: "room",
+      topic: "__chat__",
+      seq: Date.now(),
+      payload: { kind: "message", message },
+    });
+  };
+
+  const react = (messageId: string, emoji: string) => {
+    setAllMessages((prev) =>
+      prev.map((m) =>
+        m.id === messageId
+          ? { ...m, reactions: { ...m.reactions, [emoji]: (m.reactions[emoji] ?? 0) + 1 } }
+          : m
+      )
+    );
+    connection?.emit({
+      type: "room",
+      topic: "__chat__",
+      seq: Date.now(),
+      payload: { kind: "react", messageId, emoji },
+    });
+  };
+
+  return { channels, activeChannel, messages, switchChannel, sendMessage, react };
 }

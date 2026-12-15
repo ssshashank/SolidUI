@@ -107,6 +107,8 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isGuidesActive = () => location.pathname.startsWith("/guides");
   const isGraphsActive = () => location.pathname === "/graphs";
   const isRealtimeActive = () => location.pathname === "/realtime";
+  const isCanvasActive = () => location.pathname === "/canvas";
+  const isJsonUiActive = () => location.pathname === "/json-ui";
   const isSkillsActive = () => location.pathname.startsWith("/skills");
   const isLandingActive = () => location.pathname === "/";
   const isItemActive = (slug: string) => location.pathname === `/components/${slug}`;
@@ -405,6 +407,53 @@ export function DocsSidebar(props: DocsSidebarProps) {
           </span>
           <span class="rounded-full border border-warning-subtle-border bg-warning-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-warning-subtle-text">
             WS
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/canvas"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isCanvasActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+              <path d="M10 6.5h4a2 2 0 0 1 2 2V14" />
+            </svg>
+            <span>Canvas Studio</span>
+          </span>
+          <span class="rounded-full border border-success-subtle-border bg-success-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-success-subtle-text">
+            Board
+          </span>
+        </a>
+
+        <a
+          ref={motionNavItem()}
+          href="/json-ui"
+          onClick={() => setMobileOpen(false)}
+          class={[
+            "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
+            isJsonUiActive()
+              ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
+              : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
+          ]}
+        >
+          <span class="flex items-center gap-2.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+              <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
+            </svg>
+            <span>JSON → UI</span>
+          </span>
+          <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-info-subtle-text">
+            Tree
           </span>
         </a>
 

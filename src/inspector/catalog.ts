@@ -1778,6 +1778,51 @@ export function SpinnerExample() {
 }`,
   },
   {
+    slug: "unicode-spinner",
+    name: "UnicodeSpinner",
+    category: "Data & Feedback",
+    summary: "Zero-dependency text-based loading indicator — 40 curated braille, block & arrow glyph animations (26 braille, 7 block/box, 7 arrow/geometric) with solid/gradient/cycle coloring and an optional shimmering AI 'Thinking…' label.",
+    sourcePath: "src/components/_common/unicodeSpinner/index.tsx",
+    importStatement: 'import { UnicodeSpinner } from "../components/_common/unicodeSpinner";',
+    exports: ["UnicodeSpinner", "UnicodeSpinnerProps", "UnicodeSpinnerName", "UnicodeSpinnerColorMode", "UNICODE_SPINNER_FRAMES", "UNICODE_SPINNER_CATEGORIES", "default (UnicodeSpinner)"],
+    details: [
+      "Renders fixed-width Unicode glyph frames on an interval so surrounding text never shifts — no images, no SVG, ~0 layout cost.",
+      "Includes `role=\"status\"` and `aria-busy=\"true\"` for screen readers automatically.",
+      "`colorMode=\"gradient\"` paints the glyph with a CSS `linear-gradient` text-clip using `colors`; `colorMode=\"cycle\"` steps through `colors` once per frame.",
+      "`shimmerLabel` sweeps a subtle highlight across the trailing label via the `.unicode-spinner-shimmer` CSS class — ideal for AI 'Thinking…' states.",
+      "`UNICODE_SPINNER_CATEGORIES` groups all 40 names into Braille / Block & Box / Arrows & Geometric for building a picker UI.",
+    ],
+    props: [
+      { name: "name", type: "UnicodeSpinnerName", defaultVal: '"braille"', description: "Which of the 40 curated frame sets to animate — see UNICODE_SPINNER_CATEGORIES for the full grouped list (braille, braillewave, dna, scan, rain, scanline, pulse, snake, sparkle, cascade, columns, orbit, breathe, waverows, checkerboard, helix, fillsweep, diagswipe, ring, bounce, heartbeat, equalizer, matrix, spiral, shimmer, typing, cursor, blocks, blockwave, shade, quadsnake, corners, tracer, chevrons, dash, compass, arc, halfmoon, diamond, line)." },
+      { name: "label", type: "string", description: "Optional trailing text, e.g. \"Thinking…\"." },
+      { name: "shimmerLabel", type: "boolean", defaultVal: "false", description: "Sweep a shimmering highlight across the label." },
+      { name: "size", type: "number", defaultVal: "14", description: "Font size in px for the glyph + label." },
+      { name: "color", type: "string", description: "Solid glyph color (ignored for gradient/cycle)." },
+      { name: "colors", type: "string[]", description: "Colors used by gradient or cycle color modes." },
+      { name: "colorMode", type: '"solid" | "gradient" | "cycle"', defaultVal: '"solid"', description: "How `color`/`colors` are applied to the glyph." },
+      { name: "intervalMs", type: "number", description: "Override the frame set's default animation interval." },
+      { name: "class", type: "string", description: "Additional Tailwind classes on the root `<span>`." },
+    ],
+    usageCode: `import { UnicodeSpinner } from "../components/_common/unicodeSpinner";
+
+export function UnicodeSpinnerExample() {
+  return (
+    <div class="flex flex-col gap-3">
+      <UnicodeSpinner name="braille" label="Loading..." />
+      <UnicodeSpinner name="dna" color="#10b981" />
+      <UnicodeSpinner
+        name="shimmer"
+        label="Thinking…"
+        shimmerLabel
+        colorMode="gradient"
+        colors={["#f0b27a", "#22d3ee"]}
+      />
+      <UnicodeSpinner name="blockwave" colorMode="cycle" colors={["#3b82f6", "#8b5cf6", "#ec4899"]} />
+    </div>
+  );
+}`,
+  },
+  {
     slug: "loader",
     name: "SolidLoader",
     category: "Data & Feedback",
@@ -2678,6 +2723,190 @@ export function ContextExample() {
 
 export function ArtifactExample() {
   return <AIArtifact title="Example.tsx" code="export const x = 1;" />;
+}`,
+  },
+  {
+    slug: "canvas",
+    name: "Canvas",
+    category: "Icons & Utilities",
+    summary: "Interactive pan/zoom spatial canvas with freehand pen strokes, draggable shape & sticky nodes, bezier edge connections, undo/redo, and JSON export.",
+    sourcePath: "src/components/_common/canvas/index.tsx",
+    importStatement: 'import { Canvas } from "../components/_common/canvas";',
+    exports: ["Canvas", "CanvasProps", "CanvasNode", "CanvasEdge", "CanvasStroke", "CanvasTool"],
+    details: [
+      "Supports Select/Pan, Pen (smoothed quadratic SVG paths), Box, Pill, Sticky, and Connect tools.",
+      "Includes 16px snap-to-grid toggle, zoom controls (50%–200%), 25-step undo/redo history, and JSON snapshot export.",
+    ],
+    props: [
+      { name: "initialNodes / initialEdges / initialStrokes", type: "CanvasNode[] / CanvasEdge[] / CanvasStroke[]", description: "Optional initial scene graph items." },
+      { name: "height", type: "number", defaultVal: "420", description: "Viewport height in pixels." },
+      { name: "showGrid / snapToGrid", type: "boolean", defaultVal: "true / true", description: "Toggle background dot grid and 16px node snapping." },
+      { name: "onExport", type: "(json: string) => void", description: "Callback invoked when Export JSON is clicked." },
+    ],
+    usageCode: `import { Canvas } from "../components/_common/canvas";
+
+export function CanvasExample() {
+  return <Canvas height={420} showGrid snapToGrid />;
+}`,
+  },
+  {
+    slug: "json-renderer",
+    name: "JsonTreeRenderer",
+    category: "Icons & Utilities",
+    summary: "Render declarative JSON UI trees or uploaded .json files into live interactive solidUI components.",
+    sourcePath: "src/components/_common/jsonRenderer/index.tsx",
+    importStatement: 'import { JsonTreeRenderer } from "../components/_common/jsonRenderer";',
+    exports: ["JsonTreeRenderer", "JsonTreeRendererProps", "JsonUiNode"],
+    details: [
+      "Maps JSON node types (Card, Stack, Row, Grid, Heading, Text, Badge, Button, Input, Progress, Switch, Accordion, Canvas) to solidUI components.",
+      "Supports interactive onAction callbacks and graceful fallback rendering for unknown node types.",
+    ],
+    props: [
+      { name: "tree", type: "JsonUiNode | JsonUiNode[]", description: "Root JSON UI node or array of nodes." },
+      { name: "onAction", type: "(action: string, node: JsonUiNode) => void", description: "Callback fired on button clicks, switch toggles, and input changes." },
+    ],
+    usageCode: `import { JsonTreeRenderer } from "../components/_common/jsonRenderer";
+
+export function DynamicCard() {
+  return (
+    <JsonTreeRenderer
+      tree={{
+        type: "Card",
+        props: { title: "Dynamic UI" },
+        children: [{ type: "Button", props: { label: "Run", variant: "primary" } }],
+      }}
+    />
+  );
+}`,
+  },
+  {
+    slug: "draggable",
+    name: "Draggable",
+    category: "Icons & Utilities",
+    summary: "GPU-accelerated Solid 2.0 draggable wrapper with axis locking, grid snapping, parent/custom bounds, and handle selectors.",
+    sourcePath: "src/components/_common/draggable/index.tsx",
+    importStatement: 'import { Draggable } from "../components/_common/draggable";',
+    exports: ["Draggable", "DraggableProps", "DraggablePosition", "DraggableBounds"],
+    details: [
+      "Uses GPU translate3d() with pointer capture and zero layout reflow during dragging.",
+      "Supports both controlled (`position` + `onDrag`) and uncontrolled (`defaultPosition`) usage.",
+      "Supports `axis` ('both' | 'x' | 'y'), `grid` snapping, `bounds` ('parent' or coordinates), and `handle` CSS selector.",
+    ],
+    props: [
+      { name: "position / defaultPosition", type: "DraggablePosition", defaultVal: "{ x: 0, y: 0 }", description: "Controlled or initial { x, y } offset in pixels." },
+      { name: "axis", type: "'both' | 'x' | 'y'", defaultVal: "'both'", description: "Restrict movement to horizontal, vertical, or 2D." },
+      { name: "grid", type: "number", description: "Optional snap increment in pixels (e.g. 24)." },
+      { name: "bounds", type: "'parent' | DraggableBounds", description: "Clamp dragging within parent element or explicit bounds." },
+      { name: "handle", type: "string", description: "CSS selector restricting drag initiation to a child handle." },
+      { name: "onDragStart / onDrag / onDragEnd", type: "(pos: DraggablePosition) => void", description: "Lifecycle callbacks with current { x, y } coordinates." },
+    ],
+    usageCode: `import { Draggable } from "../components/_common/draggable";
+
+export function DraggableCard() {
+  return (
+    <Draggable bounds="parent" grid={16} defaultPosition={{ x: 24, y: 24 }}>
+      <div class="rounded-xl border border-border bg-bg-surface p-4 shadow-sm">
+        Drag me anywhere inside parent
+      </div>
+    </Draggable>
+  );
+}`,
+  },
+  {
+    slug: "kanban",
+    name: "Kanban",
+    category: "Data & Feedback",
+    summary: "Interactive sprint Kanban board with KPI summary cards, WIP limit alerts, segmented effort bars, drag-and-drop ship-date impact preview, and Undo toast.",
+    sourcePath: "src/components/_common/kanban/index.tsx",
+    importStatement: 'import { Kanban } from "../components/_common/kanban";',
+    exports: ["Kanban", "KanbanProps", "KanbanColumn", "KanbanCard", "KanbanAssignee"],
+    details: [
+      "Top KPI summary cards display live column counts, delta badges, remaining work days, WIP limit alerts (`over limit`), and segmented progress bars.",
+      "Drag cards across columns to preview live ship-date shifts (`Ships 4 Dec -> 3 Dec`) and undo moves with the floating bottom Undo pill.",
+      "Includes search filtering, Status/Stream grouping, stream filtering, collapsible overflow (`N more`), and SolidUI Modals for creating and inspecting tasks.",
+    ],
+    props: [
+      { name: "columns", type: "KanbanColumn[]", description: "Column definitions with id, title, color, optional wipLimit, and delta." },
+      { name: "cards", type: "KanbanCard[]", description: "Task cards with key, title, columnId, stream, effort days, targetDate, and assignee." },
+      { name: "initialVisiblePerColumn", type: "number", defaultVal: "3", description: "Max cards shown per column before collapsing behind 'N more'." },
+      { name: "shipDateLabel", type: "string", defaultVal: '"Thu 3 Dec"', description: "Target launch date displayed in the board header." },
+      { name: "onCardMove / onCardCreate / onCardUpdate / onCardDelete", type: "callbacks", description: "Lifecycle handlers for syncing mutations." },
+    ],
+    usageCode: `import { Kanban } from "../components/_common/kanban";
+
+export function SprintBoard() {
+  return (
+    <Kanban
+      columns={[
+        { id: "todo", title: "Up next", color: "#3b82f6" },
+        { id: "doing", title: "In progress", color: "#10b981", wipLimit: 4 },
+        { id: "done", title: "Done", color: "#16a34a", doneMetricLabel: "shipped" },
+      ]}
+      cards={[
+        {
+          id: "1",
+          key: "PLT-212",
+          title: "iOS checkout",
+          columnId: "doing",
+          stream: "iOS",
+          completedDays: 4,
+          totalDays: 6,
+          targetDate: "3 Dec",
+          assignee: { name: "Maya Chen", initials: "MC" },
+          onPathToLaunch: true,
+        },
+      ]}
+    />
+  );
+}`,
+  },
+  {
+    slug: "diff-viewer",
+    name: "DiffViewer",
+    category: "Data & Feedback",
+    summary: "GitHub-style code diff viewer with Split/Unified layouts, file tree sidebar, per-file Viewed review progress ring, smart lockfile collapse, and keyboard shortcuts.",
+    sourcePath: "src/components/_common/diffViewer/index.tsx",
+    importStatement: 'import { DiffViewer } from "../components/_common/diffViewer";',
+    exports: ["DiffViewer", "DiffViewerProps", "DiffFile", "DiffHunk", "DiffLine"],
+    details: [
+      "Header displays total +/- counts, a live SVG review progress ring (X/Y viewed), Split/Unified toggle, Expand/Collapse All, and a (?) keyboard shortcuts modal.",
+      "File tree sidebar supports instant filename filtering and highlights viewed files.",
+      "Auto-collapses generated/lockfiles (`isLargeOrGenerated: true`) with an inline 'Show diff' action.",
+      "Supports keyboard shortcuts: `j`/`k` (next/prev file), `v` (mark viewed), `s` (toggle Split/Unified), and `?` (shortcuts help).",
+    ],
+    props: [
+      { name: "files", type: "DiffFile[]", description: "Array of changed files with path, additions, deletions, and hunks." },
+      { name: "title", type: "string", defaultVal: '"Diff Viewer"', description: "Header title for the diff review session." },
+      { name: "baseRef / headRef", type: "string", description: "Optional branch/commit comparison badges (e.g. main <- feat/ui)." },
+      { name: "initialLayout", type: '"unified" | "split"', defaultVal: '"unified"', description: "Initial diff rendering layout." },
+    ],
+    usageCode: `import { DiffViewer } from "../components/_common/diffViewer";
+
+export function CodeReviewPanel() {
+  return (
+    <DiffViewer
+      title="Review Changes"
+      baseRef="main"
+      headRef="feat/diff-viewer"
+      files={[
+        {
+          id: "1",
+          path: "src/app.tsx",
+          additions: 2,
+          deletions: 1,
+          hunks: [
+            {
+              header: "@@ -1,3 +1,4 @@",
+              lines: [
+                { type: "del", oldLine: 1, content: "const oldVal = 1;" },
+                { type: "add", newLine: 1, content: "const newVal = 2;" },
+              ],
+            },
+          ],
+        },
+      ]}
+    />
+  );
 }`,
   },
 ];

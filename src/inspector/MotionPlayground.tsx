@@ -1,6 +1,7 @@
 import { animate } from "motion";
 import { createMemo, createSignal, flush, For, onSettled, Show } from "solid-js";
 import { Title } from "@solidjs/meta";
+import { Button } from "../components/_common/button";
 import { motionEnter, motionPop, motionPress } from "../utils/motion";
 import { CodeBlock } from "./CodeBlock";
 
@@ -520,9 +521,14 @@ animate(card, { scale: ${pressScale()}, y: 1 }, { type: "spring", stiffness: 420
     { id: "ssg", title: "Static Markdown SSG", tag: "Content", metric: "97 routes", summary: "Prerendered HTML pages with instant client hydration." },
   ] as const;
   const [selectedVtId, setSelectedVtId] = createSignal<string | null>(null);
+  const [morphVtId, setMorphVtId] = createSignal<string | null>(null);
   const supportsViewTransition = () => typeof document !== "undefined" && "startViewTransition" in document;
 
   const toggleVtCard = (id: string | null) => {
+    const activeId = id ?? selectedVtId();
+    setMorphVtId(activeId);
+    flush();
+
     const update = () => {
       setSelectedVtId(id);
       flush();
@@ -531,9 +537,13 @@ animate(card, { scale: ${pressScale()}, y: 1 }, { type: "spring", stiffness: 420
       startViewTransition?: (cb: () => void) => { finished: Promise<void> };
     };
     if (typeof doc.startViewTransition === "function") {
-      doc.startViewTransition(update);
+      const transition = doc.startViewTransition(update);
+      void transition.finished.then(() => {
+        if (id === null) setMorphVtId(null);
+      });
     } else {
       update();
+      if (id === null) setMorphVtId(null);
     }
   };
 
@@ -1570,26 +1580,21 @@ function openDetail(id: string | null) {
                     <div class="grid w-full gap-2.5 sm:grid-cols-3">
                       <For each={VT_ITEMS}>
                         {(item) => (
-                          <button
-                            type="button"
+                          <Button
+                            variant="unstyled"
+                            size="none"
                             onClick={() => toggleVtCard(item.id)}
-                            style={{ "view-transition-name": `vt-card-${item.id}` }}
-                            class="flex flex-col items-start gap-2 rounded-lg border border-border bg-bg-surface p-3 text-left hover:border-border-strong cursor-pointer"
+                            style={morphVtId() === item.id ? { "view-transition-name": "vt-hero-card" } : undefined}
+                            class="flex flex-col items-start gap-2 rounded-lg border border-border bg-bg-surface p-3 text-left transition-colors hover:border-border-strong cursor-pointer"
                           >
-                            <span
-                              style={{ "view-transition-name": `vt-tag-${item.id}` }}
-                              class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 text-[10px] font-medium text-primary-600 dark:text-primary-300"
-                            >
+                            <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 text-[10px] font-medium text-primary-600 dark:text-primary-300">
                               {item.tag}
                             </span>
-                            <span
-                              style={{ "view-transition-name": `vt-title-${item.id}` }}
-                              class="text-xs font-semibold text-text-primary"
-                            >
+                            <span class="text-xs font-semibold text-text-primary">
                               {item.title}
                             </span>
                             <span class="font-mono text-[10px] text-text-tertiary">Click to morph →</span>
-                          </button>
+                          </Button>
                         )}
                       </For>
                     </div>
@@ -1599,32 +1604,27 @@ function openDetail(id: string | null) {
                     const item = () => VT_ITEMS.find((x) => x.id === id()) ?? VT_ITEMS[0];
                     return (
                       <div
-                        style={{ "view-transition-name": `vt-card-${item().id}` }}
+                        style={{ "view-transition-name": "vt-hero-card" }}
                         class="w-full rounded-lg border border-border-strong bg-bg-surface p-4"
                       >
                         <div class="mb-2 flex items-center justify-between gap-2">
-                          <span
-                            style={{ "view-transition-name": `vt-tag-${item().id}` }}
-                            class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 text-[10px] font-medium text-primary-600 dark:text-primary-300"
-                          >
+                          <span class="rounded-full border border-primary-subtle-border bg-primary-subtle-bg px-2 py-0.5 text-[10px] font-medium text-primary-600 dark:text-primary-300">
                             {item().tag}
                           </span>
                           <span class="font-mono text-xs font-semibold text-emerald-500">{item().metric}</span>
                         </div>
-                        <h3
-                          style={{ "view-transition-name": `vt-title-${item().id}` }}
-                          class="text-sm font-semibold text-text-primary"
-                        >
+                        <h3 class="text-sm font-semibold text-text-primary">
                           {item().title}
                         </h3>
                         <p class="mt-1 text-xs leading-relaxed text-text-secondary">{item().summary}</p>
-                        <button
-                          type="button"
+                        <Button
+                          variant="default"
+                          size="sm"
                           onClick={() => toggleVtCard(null)}
-                          class="mt-3 rounded-md border border-border bg-bg-surface-2 px-2.5 py-1 text-[11px] font-medium text-text-primary hover:border-border-strong cursor-pointer"
+                          class="mt-3 text-[11px]"
                         >
                           ← Collapse
-                        </button>
+                        </Button>
                       </div>
                     );
                   }}

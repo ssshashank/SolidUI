@@ -54,16 +54,28 @@ describe("useTheme", () => {
     host.remove();
   });
 
-  it("toggles theme and palette preset from App header without Solid diagnostics", () => {
+  it("toggles theme and palette preset from App header without Solid diagnostics", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // The "/" landing route only renders a bare ThemeModeToggle; the full
+    // mode + preset ThemeControls header lives on doc routes via DocsTopbar.
+    window.history.pushState({}, "", "/overview");
 
     const host = document.createElement("div");
     document.body.appendChild(host);
     const dispose = render(() => <App />, host);
     flush();
 
-    const modeBtn = host.querySelector('button[aria-label*="mode"]') as HTMLButtonElement | null;
+    // The landing route resolves via a lazy-loaded file-route module (a real
+    // dynamic import), so the header stays on the Suspense/SolidLoader fallback
+    // for a few macrotasks — microtask-only flushing isn't enough here.
+    let modeBtn = host.querySelector('button[aria-label*="mode"]') as HTMLButtonElement | null;
+    for (let i = 0; i < 40 && !modeBtn; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      flush();
+      modeBtn = host.querySelector('button[aria-label*="mode"]') as HTMLButtonElement | null;
+    }
     expect(modeBtn).not.toBeNull();
 
     const before = document.documentElement.getAttribute("data-theme");

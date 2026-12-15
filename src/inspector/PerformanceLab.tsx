@@ -534,7 +534,7 @@ export function PerformanceLab() {
       <Title>Performance &amp; Lighthouse Vitals — solidUI</Title>
       <div ref={motionEnter()} class="mx-auto w-full max-w-[1120px] px-4 py-7 sm:px-6 lg:px-8">
         {/* Header */}
-        <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <div class="mb-2 flex flex-wrap items-center gap-2">
               <span class="shrink-0 whitespace-nowrap rounded-full border border-success-subtle-border bg-success-subtle-bg px-2.5 py-0.5 text-[11px] font-medium text-success-subtle-text">

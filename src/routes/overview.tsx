@@ -16,6 +16,18 @@ const ECOSYSTEM_MODULES = [
     desc: "WebSocket RPCs, live streams, rooms, leader election, locks, and offline queues.",
   },
   {
+    title: "Canvas Studio",
+    badge: "Board",
+    href: "/canvas",
+    desc: "Infinite pan/zoom whiteboard with pen strokes, draggable nodes, bezier edges, and JSON export.",
+  },
+  {
+    title: "JSON → UI Renderer",
+    badge: "Tree",
+    href: "/json-ui",
+    desc: "Upload a .json UI tree or Canvas snapshot to render live, interactive solidUI components.",
+  },
+  {
     title: "Graphs & Charts",
     badge: "13 charts",
     href: "/graphs",
@@ -76,7 +88,7 @@ export default function Home() {
     <div class="mx-auto w-full max-w-[1440px] overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
       <Title>Overview — solidUI</Title>
 
-      <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header class="mb-7 flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0 flex-1">
           <div class="mb-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-text-tertiary">
             <span>{COMPONENT_CATALOG.length} components</span>

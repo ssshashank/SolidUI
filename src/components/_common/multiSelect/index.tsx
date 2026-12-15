@@ -210,15 +210,21 @@ export function MultiSelect(props: MultiSelectProps) {
         tabindex={0}
         onClick={() => {
           if (props.disabled) return;
-          setIsOpen((prev) => !prev || Boolean(searchable() && query()));
-          if (searchable()) inputEl?.focus();
+          setIsOpen((prev) => !prev);
+        }}
+        onKeyDown={(e) => {
+          if (props.disabled) return;
+          if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+            e.preventDefault();
+            if (!isOpen()) setIsOpen(true);
+          }
         }}
         class={_CN(
           "flex min-h-[38px] w-full flex-wrap items-center justify-between gap-1.5 rounded-md border bg-bg-surface px-2.5 py-1.5 text-xs transition-colors",
           props.disabled
             ? "cursor-not-allowed border-border-subtle opacity-55"
             : isOpen()
-              ? "cursor-text border-primary-500"
+              ? "cursor-pointer border-primary-500"
               : "cursor-pointer border-border hover:border-border-strong"
         )}
       >
@@ -268,33 +274,11 @@ export function MultiSelect(props: MultiSelectProps) {
                 +{hiddenCount()}
               </span>
             </Show>
-            <Show when={selectedOptions().length === 0 && !isOpen()}>
+            <Show when={selectedOptions().length === 0}>
               <span class="px-0.5 text-text-tertiary">
                 {props.placeholder ?? "Select options..."}
               </span>
             </Show>
-          </Show>
-
-          <Show when={searchable() && (isOpen() || (isMultiple() && selectedOptions().length > 0))}>
-            <input
-              ref={(el) => (inputEl = el)}
-              type="text"
-              value={query()}
-              disabled={props.disabled}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isOpen()) setIsOpen(true);
-              }}
-              onInput={(e) => {
-                setQuery(e.currentTarget.value);
-                setHighlightedIndex(0);
-                if (!isOpen()) setIsOpen(true);
-              }}
-              onKeyDown={onInputKeyDown}
-              placeholder={selectedOptions().length === 0 ? props.searchPlaceholder ?? "Search..." : ""}
-              aria-label="Filter options"
-              class="min-w-[72px] flex-1 bg-transparent text-xs text-text-primary placeholder:text-text-tertiary outline-none"
-            />
           </Show>
         </div>
 
@@ -326,10 +310,10 @@ export function MultiSelect(props: MultiSelectProps) {
             ref={(node) => setContentEl(node)}
             role="listbox"
             aria-multiselectable={isMultiple() ? "true" : "false"}
-            class="max-h-64 overflow-y-auto rounded-lg border border-border-strong bg-bg-surface p-1.5 text-xs text-text-primary"
+            class="max-h-64 overflow-y-auto rounded-lg border border-border-strong bg-bg-surface p-1.5 text-xs text-text-primary shadow-sm"
           >
-            <Show when={searchable() && !isMultiple()}>
-              <div class="mb-1.5 border-b border-border-subtle pb-1.5">
+            <Show when={searchable()}>
+              <div class="sticky top-0 z-10 -mx-1.5 -mt-1.5 mb-1.5 border-b border-border-subtle bg-bg-surface p-1.5">
                 <input
                   ref={(el) => (inputEl = el)}
                   type="text"
@@ -340,6 +324,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   }}
                   onKeyDown={onInputKeyDown}
                   placeholder={props.searchPlaceholder ?? "Search options..."}
+                  aria-label="Filter options"
                   class="w-full rounded-md border border-border bg-bg-surface-2 px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-tertiary outline-none focus:border-primary-500"
                 />
               </div>

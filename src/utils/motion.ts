@@ -235,6 +235,8 @@ export function attachMotionAccordion(
     contentEl.style.height = "";
     contentEl.style.opacity = "";
     contentEl.style.transform = "";
+    contentEl.style.willChange = "";
+    contentEl.style.contain = "";
   };
 
   const onSummaryClick = (event: MouseEvent) => {
@@ -247,10 +249,12 @@ export function attachMotionAccordion(
       rotateChevron(false);
 
       const currentHeight = contentEl.getBoundingClientRect().height || contentEl.scrollHeight;
+      contentEl.style.willChange = "height, opacity";
+      contentEl.style.contain = "layout style";
       contentEl.style.height = `${currentHeight}px`;
       contentControls = animate(
         contentEl,
-        { height: "0px", opacity: 0, y: -3 },
+        { height: "0px", opacity: 0 },
         { duration: 0.18, ease: EASE_OUT }
       );
       void contentControls.finished.then(() => {
@@ -279,10 +283,12 @@ export function attachMotionAccordion(
     }
 
     const targetHeight = contentEl.scrollHeight;
+    contentEl.style.willChange = "height, opacity";
+    contentEl.style.contain = "layout style";
     contentControls = animate(
       contentEl,
-      { height: ["0px", `${targetHeight}px`], opacity: [0, 1], y: [-4, 0] },
-      { duration: 0.24, ease: EASE_OUT }
+      { height: ["0px", `${targetHeight}px`], opacity: [0, 1] },
+      { duration: 0.22, ease: EASE_OUT }
     );
     void contentControls.finished.then(() => {
       if (detailsEl.open) resetContentStyles();
@@ -322,17 +328,22 @@ export function animateMotionSheet(el: Element, opened: boolean, distance = 28) 
   if (isReducedMotion()) {
     return animate(el, { opacity: opened ? [0, 1] : [1, 0] }, { duration: 0.1, ease: EASE_OUT });
   }
-  return opened
+  if (el instanceof HTMLElement) el.style.willChange = "transform, opacity";
+  const controls = opened
     ? animate(
         el,
         { opacity: [0, 1], y: [distance, 0] },
-        { type: "spring", duration: 0.34, bounce: 0.14 }
+        { type: "spring", duration: 0.3, bounce: 0.12 }
       )
     : animate(
         el,
         { opacity: [1, 0], y: [0, distance] },
-        { duration: 0.18, ease: EASE_OUT }
+        { duration: 0.16, ease: EASE_OUT }
       );
+  void controls.finished.then(() => {
+    if (el instanceof HTMLElement) el.style.willChange = "";
+  });
+  return controls;
 }
 
 /**
@@ -342,17 +353,22 @@ export function animateMotionModal(el: Element, opened: boolean) {
   if (isReducedMotion()) {
     return animate(el, { opacity: opened ? [0, 1] : [1, 0] }, { duration: 0.1, ease: EASE_OUT });
   }
-  return opened
+  if (el instanceof HTMLElement) el.style.willChange = "transform, opacity";
+  const controls = opened
     ? animate(
         el,
-        { opacity: [0, 1], scale: [0.96, 1], y: [8, 0] },
-        { type: "spring", duration: 0.28, bounce: 0.14 }
+        { opacity: [0, 1], scale: [0.97, 1], y: [6, 0] },
+        { type: "spring", duration: 0.24, bounce: 0.1 }
       )
     : animate(
         el,
-        { opacity: [1, 0], scale: [1, 0.96], y: [0, 6] },
-        { duration: 0.16, ease: EASE_OUT }
+        { opacity: [1, 0], scale: [1, 0.97], y: [0, 4] },
+        { duration: 0.14, ease: EASE_OUT }
       );
+  void controls.finished.then(() => {
+    if (el instanceof HTMLElement) el.style.willChange = "";
+  });
+  return controls;
 }
 
 /**
@@ -362,15 +378,20 @@ export function animateMotionPopover(el: Element, opened: boolean) {
   if (isReducedMotion()) {
     return animate(el, { opacity: opened ? [0, 1] : [1, 0] }, { duration: 0.08, ease: EASE_OUT });
   }
-  return opened
+  if (el instanceof HTMLElement) el.style.willChange = "transform, opacity";
+  const controls = opened
     ? animate(
         el,
-        { opacity: [0, 1], scale: [0.96, 1], y: [-4, 0] },
-        { duration: 0.16, ease: EASE_OUT }
+        { opacity: [0, 1], scale: [0.97, 1], y: [-3, 0] },
+        { duration: 0.15, ease: EASE_OUT }
       )
     : animate(
         el,
-        { opacity: [1, 0], scale: [1, 0.96], y: [0, -4] },
-        { duration: 0.12, ease: EASE_OUT }
+        { opacity: [1, 0], scale: [1, 0.97], y: [0, -3] },
+        { duration: 0.11, ease: EASE_OUT }
       );
+  void controls.finished.then(() => {
+    if (el instanceof HTMLElement) el.style.willChange = "";
+  });
+  return controls;
 }

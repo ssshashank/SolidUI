@@ -47,6 +47,11 @@ import { createLocalStorage } from "../../reactive/createLocalStorage";
 import { createSyncSignal } from "../../reactive/createSyncSignal";
 import { useTheme } from "../../reactive/createTheme";
 import { notifyThemeChange } from "../sooner";
+import { Canvas } from "../../components/_common/canvas";
+import { Draggable } from "../../components/_common/draggable";
+import { DiffViewer, type DiffFile } from "../../components/_common/diffViewer";
+import { JsonTreeRenderer } from "../../components/_common/jsonRenderer";
+import { Kanban, type KanbanCard, type KanbanColumn } from "../../components/_common/kanban";
 import { _CN } from "../../utils/cn";
 import { createLocalId } from "../../utils/createLocalId";
 import { deriveFileMeta } from "../../utils/file";
@@ -535,5 +540,395 @@ export function UtilsPreview() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function CanvasPreview() {
+  return <Canvas height={360} />;
+}
+
+export function JsonRendererPreview() {
+  return (
+    <JsonTreeRenderer
+      tree={{
+        type: "Card",
+        props: { title: "JSON-Driven Card", subtitle: "Rendered from a declarative JSON tree." },
+        children: [
+          { type: "Progress", props: { label: "Rollout", value: 72, variant: "success" } },
+          { type: "Button", props: { label: "Trigger Action", variant: "primary" } },
+        ],
+      }}
+    />
+  );
+}
+
+export function DraggablePreview() {
+  const [pos, setPos] = createSignal({ x: 16, y: 16 });
+  const [snapPos, setSnapPos] = createSignal({ x: 240, y: 24 });
+  const [axisPos, setAxisPos] = createSignal({ x: 24, y: 172 });
+
+  return (
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
+        <span>
+          Free Card: <strong class="font-mono text-text-primary">({pos().x}, {pos().y})</strong> · Snap 24px:{" "}
+          <strong class="font-mono text-text-primary">({snapPos().x}, {snapPos().y})</strong>
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setPos({ x: 16, y: 16 });
+            setSnapPos({ x: 240, y: 24 });
+            setAxisPos({ x: 24, y: 172 });
+          }}
+          class="rounded-md border border-border bg-bg-surface px-2.5 py-1 text-[11px] font-medium text-text-primary hover:border-border-strong cursor-pointer"
+        >
+          Reset Positions
+        </button>
+      </div>
+
+      <div
+        style={{
+          "background-image": "radial-gradient(circle, var(--color-border) 1px, transparent 1px)",
+          "background-size": "24px 24px",
+        }}
+        class="relative h-64 w-full overflow-hidden rounded-xl border border-border bg-bg-base"
+      >
+        <Draggable bounds="parent" position={pos()} onDrag={setPos}>
+          <div class="w-44 rounded-xl border border-border bg-bg-surface p-3 shadow-sm">
+            <div class="text-xs font-semibold text-text-primary">Free 2D Draggable</div>
+            <div class="mt-0.5 text-[11px] text-text-secondary">Bounded to parent container</div>
+          </div>
+        </Draggable>
+
+        <Draggable
+          bounds="parent"
+          grid={24}
+          handle="[data-drag-handle]"
+          position={snapPos()}
+          onDrag={setSnapPos}
+        >
+          <div class="w-48 rounded-xl border border-primary-subtle-border bg-bg-surface p-3 shadow-sm">
+            <div
+              data-drag-handle=""
+              class="mb-1.5 flex cursor-grab items-center justify-between rounded bg-bg-surface-2 px-2 py-1 text-[10px] font-mono text-text-tertiary active:cursor-grabbing"
+            >
+              <span>:: DRAG HANDLE</span>
+              <span>24px</span>
+            </div>
+            <div class="text-xs font-semibold text-text-primary">Grid-Snapped Card</div>
+          </div>
+        </Draggable>
+
+        <Draggable bounds="parent" axis="x" position={axisPos()} onDrag={setAxisPos}>
+          <div class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+            ↔ X-Axis Locked Pill
+          </div>
+        </Draggable>
+      </div>
+    </div>
+  );
+}
+
+const KANBAN_DEMO_COLUMNS: KanbanColumn[] = [
+  { id: "backlog", title: "Backlog", color: "#64748b" },
+  { id: "up_next", title: "Up next", color: "#3b82f6", delta: "-1" },
+  { id: "in_progress", title: "In progress", color: "#10b981", wipLimit: 4, delta: "+1" },
+  { id: "in_review", title: "In review", color: "#8b5cf6" },
+  { id: "done", title: "Done this week", color: "#16a34a", delta: "+7", doneMetricLabel: "this week" },
+];
+
+const KANBAN_DEMO_CARDS: KanbanCard[] = [
+  {
+    id: "k1",
+    key: "PLT-230",
+    title: "App Store review",
+    columnId: "backlog",
+    stream: "Release",
+    completedDays: 0,
+    totalDays: 3,
+    targetDate: "3 Dec",
+    assignee: { name: "Maya Chen", initials: "MC" },
+    onPathToLaunch: true,
+  },
+  {
+    id: "k2",
+    key: "PLT-233",
+    title: "Analytics events v3",
+    columnId: "backlog",
+    stream: "Backend",
+    completedDays: 0,
+    totalDays: 2,
+    targetDate: "7 Dec",
+    assignee: { name: "Alex Kim", initials: "AK" },
+  },
+  {
+    id: "k3",
+    key: "PLT-236",
+    title: "Empty states for receipts",
+    columnId: "backlog",
+    stream: "iOS",
+    completedDays: 0,
+    totalDays: 1,
+    targetDate: "8 Dec",
+    assignee: { name: "Maya Chen", initials: "MC" },
+  },
+  {
+    id: "k4",
+    key: "PLT-239",
+    title: "Push notification copy",
+    columnId: "backlog",
+    stream: "Release",
+    completedDays: 0,
+    totalDays: 2,
+    targetDate: "9 Dec",
+    assignee: { name: "Sam Patel", initials: "SP" },
+  },
+  {
+    id: "k5",
+    key: "PLT-224",
+    title: "Regression pass",
+    columnId: "up_next",
+    stream: "QA",
+    completedDays: 0,
+    totalDays: 3,
+    targetDate: "30 Nov",
+    assignee: { name: "Maya Chen", initials: "MC" },
+    onPathToLaunch: true,
+  },
+  {
+    id: "k6",
+    key: "PLT-229",
+    title: "Release notes and What's New",
+    columnId: "up_next",
+    stream: "Release",
+    completedDays: 0,
+    totalDays: 1,
+    targetDate: "9 Dec",
+    assignee: { name: "Sam Patel", initials: "SP" },
+  },
+  {
+    id: "k7",
+    key: "PLT-231",
+    title: "App Store screenshots",
+    columnId: "up_next",
+    stream: "Release",
+    completedDays: 0,
+    totalDays: 2,
+    targetDate: "8 Dec",
+    assignee: { name: "Alex Kim", initials: "AK" },
+  },
+  {
+    id: "k8",
+    key: "PLT-221",
+    title: "Payment sheet QA",
+    columnId: "in_progress",
+    stream: "QA",
+    completedDays: 0,
+    totalDays: 4,
+    targetDate: "30 Nov",
+    assignee: { name: "Maya Chen", initials: "MC" },
+    onPathToLaunch: true,
+  },
+  {
+    id: "k9",
+    key: "PLT-212",
+    title: "iOS checkout",
+    columnId: "in_progress",
+    stream: "iOS",
+    completedDays: 9,
+    totalDays: 6,
+    targetDate: "3 Dec",
+    assignee: { name: "Maya Chen", initials: "MC" },
+    prNumber: "412",
+    onPathToLaunch: true,
+  },
+  {
+    id: "k10",
+    key: "PLT-214",
+    title: "Android checkout",
+    columnId: "in_progress",
+    stream: "Android",
+    completedDays: 6,
+    totalDays: 6,
+    targetDate: "20 Nov",
+    assignee: { name: "Alex Kim", initials: "AK" },
+    prNumber: "410",
+  },
+  {
+    id: "k11",
+    key: "PLT-218",
+    title: "Biometric lock prompt",
+    columnId: "in_progress",
+    stream: "iOS",
+    completedDays: 2,
+    totalDays: 3,
+    targetDate: "2 Dec",
+    assignee: { name: "Sam Patel", initials: "SP" },
+    blocked: true,
+  },
+  {
+    id: "k12",
+    key: "PLT-219",
+    title: "Webhook retry queue",
+    columnId: "in_progress",
+    stream: "Backend",
+    completedDays: 1,
+    totalDays: 2,
+    targetDate: "4 Dec",
+    assignee: { name: "Alex Kim", initials: "AK" },
+  },
+  {
+    id: "k13",
+    key: "PLT-205",
+    title: "Dark mode tokens",
+    columnId: "in_review",
+    stream: "iOS",
+    completedDays: 2,
+    totalDays: 2,
+    targetDate: "23 Nov",
+    assignee: { name: "Maya Chen", initials: "MC" },
+    prNumber: "401",
+  },
+  {
+    id: "k14",
+    key: "PLT-208",
+    title: "Payments API v2",
+    columnId: "in_review",
+    stream: "Backend",
+    completedDays: 4,
+    totalDays: 5,
+    targetDate: "20 Nov",
+    assignee: { name: "Alex Kim", initials: "AK" },
+    onPathToLaunch: true,
+  },
+  {
+    id: "k15",
+    key: "PLT-210",
+    title: "Haptics on successful payment",
+    columnId: "in_review",
+    stream: "iOS",
+    completedDays: 1,
+    totalDays: 1,
+    targetDate: "23 Nov",
+    assignee: { name: "Maya Chen", initials: "MC" },
+    prNumber: "404",
+  },
+  {
+    id: "k16",
+    key: "PLT-188",
+    title: "Apple Pay entitlement",
+    columnId: "done",
+    stream: "iOS",
+    completedDays: 1,
+    totalDays: 1,
+    targetDate: "done",
+    assignee: { name: "Maya Chen", initials: "MC" },
+  },
+  {
+    id: "k17",
+    key: "PLT-176",
+    title: "Checkout designs signed off",
+    columnId: "done",
+    stream: "iOS",
+    completedDays: 3,
+    totalDays: 3,
+    targetDate: "done",
+    assignee: { name: "Sam Patel", initials: "SP" },
+  },
+  {
+    id: "k18",
+    key: "PLT-191",
+    title: "Card scanner",
+    columnId: "done",
+    stream: "Android",
+    completedDays: 2,
+    totalDays: 2,
+    targetDate: "done",
+    assignee: { name: "Alex Kim", initials: "AK" },
+  },
+];
+
+export function KanbanPreview() {
+  return (
+    <Kanban
+      columns={KANBAN_DEMO_COLUMNS}
+      cards={KANBAN_DEMO_CARDS}
+      shipDateLabel="Thu 3 Dec"
+      initialVisiblePerColumn={3}
+    />
+  );
+}
+
+const DIFF_DEMO_FILES: DiffFile[] = [
+  {
+    id: "f1",
+    path: "src/reactive/restoreOnClient.ts",
+    status: "added",
+    additions: 6,
+    deletions: 2,
+    hunks: [
+      {
+        header: "@@ -1,8 +1,12 @@",
+        lines: [
+          { type: "context", oldLine: 1, newLine: 1, content: 'import { isHydrating, onSettled } from "solid-js";' },
+          { type: "context", oldLine: 2, newLine: 2, content: 'import { isServer } from "@solidjs/web";' },
+          { type: "del", oldLine: 4, content: "export function restoreOnClient(fn: () => void) {" },
+          { type: "del", oldLine: 5, content: "  if (!isServer) fn();" },
+          { type: "add", newLine: 4, content: "export function restoreOnClient(restore: () => unknown): void {" },
+          { type: "add", newLine: 5, content: "  const hydrating = !isServer && isHydrating();" },
+          { type: "add", newLine: 6, content: "  if (!isServer && !hydrating) void restore();" },
+          { type: "add", newLine: 7, content: "  onSettled(() => { if (hydrating) void restore(); });" },
+          { type: "context", oldLine: 6, newLine: 8, content: "}" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "f2",
+    path: "src/components/_common/button/index.tsx",
+    status: "modified",
+    additions: 3,
+    deletions: 1,
+    hunks: [
+      {
+        header: "@@ -42,6 +42,8 @@",
+        lines: [
+          { type: "context", oldLine: 42, newLine: 42, content: 'const SIZE_MAP = {' },
+          { type: "del", oldLine: 43, content: '  sm: "px-2.5 py-1 text-xs",' },
+          { type: "add", newLine: 43, content: '  sm: "px-2.5 py-1 text-xs leading-tight",' },
+          { type: "add", newLine: 44, content: '  xs: "px-2 py-0.5 text-[11px]",' },
+          { type: "context", oldLine: 44, newLine: 45, content: "};" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "f3",
+    path: "bun.lock",
+    status: "modified",
+    additions: 48,
+    deletions: 19,
+    isLargeOrGenerated: true,
+    hunks: [
+      {
+        header: "@@ -120,4 +120,6 @@",
+        lines: [
+          { type: "context", oldLine: 120, newLine: 120, content: '    "solid-js": "2.0.0",' },
+          { type: "add", newLine: 121, content: '    "prismjs": "1.29.0",' },
+        ],
+      },
+    ],
+  },
+];
+
+export function DiffViewerPreview() {
+  return (
+    <DiffViewer
+      title="Review Changes"
+      baseRef="main"
+      headRef="feat/solid-2-hydration"
+      files={DIFF_DEMO_FILES}
+    />
   );
 }

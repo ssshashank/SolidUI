@@ -41,6 +41,12 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
+      path: "/canvas";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/canvas"), Extract<"default", keyof typeof import("./src/routes/canvas")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/components/:slug";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/components/[slug]"), Extract<"default", keyof typeof import("./src/routes/components/[slug]")>>>;
@@ -74,6 +80,12 @@ declare module "virtual:file-routes" {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/json-ui";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/json-ui"), Extract<"default", keyof typeof import("./src/routes/json-ui")>>>;
       $$route?: undefined;
     },
     {
@@ -154,6 +166,14 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
+      path: "/canvas";
+      id: "/canvas";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/canvas"), Extract<"default", keyof typeof import("./src/routes/canvas")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
       path: "/graphs";
       id: "/graphs";
       page: true;
@@ -174,6 +194,14 @@ declare module "virtual:file-routes" {
       id: "/guides/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/guides/index"), Extract<"default", keyof typeof import("./src/routes/guides/index")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/json-ui";
+      id: "/json-ui";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/json-ui"), Extract<"default", keyof typeof import("./src/routes/json-ui")>>>;
       $$route?: undefined;
       children?: undefined;
     },

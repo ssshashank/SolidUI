@@ -1,4 +1,4 @@
-import { createSignal, createEffect, omit, onSettled, ParentComponent, Show } from "solid-js";
+import { createSignal, createEffect, createMemo, omit, onSettled, ParentComponent, Show } from "solid-js";
 import { Dynamic, isServer, Portal } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { As, PolymorphicComponent } from "../../../types";
@@ -95,18 +95,20 @@ const PopoverContent = (props: PopoverContentProps) => {
   const rest = omit(props, "children", "style", "ref", "as", "placement");
   const ctx = usePopover();
 
-  const [mounted, setMounted] = createSignal(false);
+  const [closing, setClosing] = createSignal(false);
   const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
+  const mounted = createMemo(() => ctx.isOpen() || closing());
 
   createEffect(
     () => ctx.isOpen(),
     (open) => {
       if (open) {
-        setMounted(true);
+        setClosing(false);
         return;
       }
+      setClosing(true);
       const timer = setTimeout(() => {
-        setMounted(false);
+        setClosing(false);
         setPanelEl(undefined);
         ctx.setContent(undefined);
       }, 140);

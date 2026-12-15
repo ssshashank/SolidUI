@@ -88,6 +88,7 @@ All components live in `src/components/_common/<name>/` (with inspector docs & l
 | `Skeleton` | `skeleton` | `Skeleton.Box/Circle/Text/Pill`, `SidebarPanelSkeleton`, `TableSkeleton`, `DashboardSkeleton`, etc. |
 | `SolidLoader` | `loader` | Animated SVG `"S"` stroke-completion loader (`.solid-s-stroke`) |
 | `Spinner` | `spinner` | Lightweight SVG spinner (`size`, `strokeWidth`, `color`) |
+| `UnicodeSpinner` | `unicodeSpinner` | Zero-dependency text-based loader — 40 curated braille/block/arrow glyph sets (`name`, grouped via `UNICODE_SPINNER_CATEGORIES`), `colorMode="solid\|gradient\|cycle"`, `shimmerLabel` for AI "Thinking…" states |
 | `StatusDot` | `statusDot` | `StatusDot`, `StatusLabel`, `ContainerStatus` |
 | `Copyable` | `copyable` | Click-to-copy text with `createClipboard` + Sooner feedback |
 | `Pills` | `pills` | Deterministic or themed status pills |

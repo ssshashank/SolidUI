@@ -33,7 +33,7 @@
 | ⏳ **Unicode Text Spinners** | `/components/unicode-spinner` | 40 glyph loaders · solid/gradient/cycle color |
 | ⏱️ **Performance Speed Lab** | `/performance` | Live Core Web Vitals & mount benchmarks |
 | 💧 **Hydration & SSG Guides** | `/guides` | Static Markdown, prerendered via `bun run build:ssg` |
-| 🤖 **20 AI Agent Skills & MCP** | `/skills`, `/mcp` | `SKILL.md` playbooks + JSON-RPC 2.0 MCP server |
+| 🤖 **21 AI Agent Skills & MCP** | `/skills`, `/mcp` | `SKILL.md` playbooks + JSON-RPC 2.0 MCP server |
 
 ---
 

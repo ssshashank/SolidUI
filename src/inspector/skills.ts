@@ -18,6 +18,7 @@ import canvasSkillRaw from "../../skills/solidui-canvas/SKILL.md?raw";
 import designThinkingSkillRaw from "../../skills/solidui-design-thinking/SKILL.md?raw";
 import jsonUiSkillRaw from "../../skills/solidui-json-ui/SKILL.md?raw";
 import hydrationSkillRaw from "../../skills/solidui-hydration/SKILL.md?raw";
+import migrationSkillRaw from "../../skills/solidui-migration/SKILL.md?raw";
 
 export interface SkillEntry {
   slug: string;
@@ -39,7 +40,8 @@ export interface SkillEntry {
     | "Forms"
     | "Validation"
     | "WebAssembly"
-    | "Canvas";
+    | "Canvas"
+    | "Migration";
   description: string;
   filePath: string;
   rawMarkdown: string;
@@ -108,6 +110,7 @@ export const SKILLS_CATALOG: SkillEntry[] = [
   buildEntry("solidui-design-thinking", "Interface Craft", designThinkingSkillRaw),
   buildEntry("solidui-json-ui", "Core UI", jsonUiSkillRaw),
   buildEntry("solidui-hydration", "State & Hooks", hydrationSkillRaw),
+  buildEntry("solidui-migration", "Migration", migrationSkillRaw),
 ];
 
 const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
@@ -143,6 +146,8 @@ const CATEGORY_BADGE_CLASSES: Record<SkillEntry["category"], string> = {
     "border-pending-subtle-border bg-pending-subtle-bg text-pending-subtle-text",
   Canvas:
     "border-success-subtle-border bg-success-subtle-bg text-success-subtle-text",
+  Migration:
+    "border-secondary-subtle-border bg-secondary-subtle-bg text-secondary-500 dark:text-secondary-300",
 };
 
 const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
@@ -162,6 +167,7 @@ const CATEGORY_DOT_CLASSES: Record<SkillEntry["category"], string> = {
   "State & Hooks": "bg-info-500",
   WebAssembly: "bg-pending-500",
   Canvas: "bg-success-500",
+  Migration: "bg-secondary-500",
 };
 
 export function getSkillCategoryBadgeClass(category: SkillEntry["category"]): string {

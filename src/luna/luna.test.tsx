@@ -3,6 +3,7 @@ import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import counter from "./fixtures/solidui-counter.artifact.json";
 import demo from "./fixtures/solidui-kit-demo.artifact.json";
+import table from "./fixtures/solidui-table.artifact.json";
 import demo2 from "./fixtures/solidui-kit-demo2.artifact.json";
 import { formatDate, parseDate } from "./components";
 import { LunaRenderer } from "./LunaRenderer";
@@ -154,6 +155,14 @@ describe("<LunaRenderer /> with solidUI components", () => {
     expect(parseDate("17/12/2026")).toBeNull();
     const { host, dispose } = mount(demo2);
     expect(host.textContent).toContain("Starts: 2026-12-17");
+    dispose();
+  });
+
+  it("Table renders headers and rows from typed array props, right-aligned numbers", () => {
+    const { host, dispose } = mount(table);
+    expect([...host.querySelectorAll("th")].map((e) => e.textContent)).toEqual(["Item", "Qty"]);
+    expect([...host.querySelectorAll("tbody tr")].map((r) => r.textContent)).toEqual(["Tea2", "Rice10"]);
+    expect(host.querySelector("td:nth-child(2)")?.className).toContain("text-right");
     dispose();
   });
 });

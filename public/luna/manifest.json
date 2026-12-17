@@ -1,6 +1,6 @@
 {
   "id": "solidui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compat": {
     "spec": "^1"
   },
@@ -186,6 +186,15 @@
             "title": "title",
             "open": "open"
           }
+        },
+        "Table": {
+          "slug": "table",
+          "props": {
+            "caption": "$none",
+            "columns": "$none",
+            "rows": "$none"
+          },
+          "note": "catalog documents the TanStack-style 'table' prop; the kit renders a plain table from columns/rows"
         }
       }
     }
@@ -498,7 +507,8 @@
         "options": {
           "type": "array",
           "description": "The choices, as an array of strings.",
-          "required": true
+          "required": true,
+          "items": "string"
         },
         "value": {
           "type": "string",
@@ -769,6 +779,52 @@
       },
       "children": {
         "allow": "any"
+      }
+    },
+    "Table": {
+      "semantics": "A grid of rows and columns for comparing records. Columns say what to show, rows hold the values.",
+      "props": {
+        "caption": {
+          "type": "string",
+          "description": "Optional title above the table."
+        },
+        "columns": {
+          "type": "array",
+          "required": true,
+          "description": "The columns, left to right. Each is {key, label}: key names the row field to show, label is the header text.",
+          "items": {
+            "type": "object",
+            "fields": {
+              "key": {
+                "type": "string",
+                "required": true
+              },
+              "label": {
+                "type": "string",
+                "required": true
+              },
+              "align": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "required": true,
+          "description": "The rows. Each is an object whose keys are column keys and whose values are text, numbers or booleans.",
+          "items": {
+            "type": "object",
+            "values": "scalar"
+          }
+        }
+      },
+      "children": {
+        "allow": "none"
       }
     }
   }

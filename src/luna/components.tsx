@@ -140,6 +140,32 @@ export const LUNA_COMPONENTS: Record<string, (c: Ctx) => JSX.Element> = {
   Spinner: (c) => <Spinner size={Number(c.p("size") ?? 16)} />,
   // catalog.ts documents this prop as 'message'; the component's real prop is 'description'
   EmptyState: (c) => <EmptyState title={str(c.p("title"))} description={c.p("message")} />,
+  // Plain table: solidUI's `table` component is a TanStack-style store API, not columns/rows props.
+  Table: (c) => {
+    const cols = () => (c.p("columns") ?? []) as { key: string; label: string; align?: string }[];
+    const rows = () => (c.p("rows") ?? []) as Record<string, unknown>[];
+    return (
+      <table class="w-full border-collapse text-xs text-text-primary">
+        <Show when={c.p("caption")}>
+          <caption class="mb-2 text-left text-sm font-semibold">{str(c.p("caption"))}</caption>
+        </Show>
+        <thead>
+          <tr class="border-b border-border">
+            <For each={cols()}>{(col) => <th class={["px-2 py-1.5 font-medium text-text-secondary", col.align === "right" ? "text-right" : "text-left"]}>{col.label}</th>}</For>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={rows()}>
+            {(row) => (
+              <tr class="border-b border-border-subtle">
+                <For each={cols()}>{(col) => <td class={["px-2 py-1.5", col.align === "right" ? "text-right" : "text-left"]}>{str(row[col.key])}</td>}</For>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    );
+  },
   Skeleton: (c) => <Skeleton.Text lines={Number(c.p("lines") ?? 3)} />,
   Avatar: (c) => (
     <Avatar.Root shape={c.p("shape") ?? "circle"}>

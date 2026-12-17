@@ -1,0 +1,44 @@
+{
+  "artifactVersion": "1",
+  "pins": {
+    "spec": "1",
+    "compiler": "0.1.0",
+    "registry": {
+      "solidui": "0.3.0#sha256:1158db4e0dc13921f5573c092d92a589cb9cd70b1d7581c7b2e2945b42aa068e"
+    }
+  },
+  "nodes": [
+    {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Table",
+      "parent": null,
+      "props": {
+        "caption": "Order",
+        "columns": [
+          {
+            "key": "item",
+            "label": "Item"
+          },
+          {
+            "align": "right",
+            "key": "qty",
+            "label": "Qty"
+          }
+        ],
+        "rows": [
+          {
+            "item": "Tea",
+            "qty": 2
+          },
+          {
+            "item": "Rice",
+            "qty": 10
+          }
+        ]
+      },
+      "source": "/root"
+    }
+  ],
+  "contentHash": "sha256:923fb60fb51ea08dc7b66204920fb7796b59635a19b54fda227037934596d990"
+}

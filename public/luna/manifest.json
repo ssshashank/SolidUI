@@ -108,8 +108,7 @@
             "options": "options",
             "value": "value",
             "placeholder": "$none"
-          },
-          "kit": "not implemented in the solidUI Luna kit yet (renders a placeholder)"
+          }
         },
         "DatePicker": {
           "slug": "date-picker",
@@ -117,8 +116,7 @@
             "label": "$none",
             "value": "$none",
             "mode": "mode"
-          },
-          "kit": "not implemented in the solidUI Luna kit yet (renders a placeholder)"
+          }
         },
         "Progress": {
           "slug": "progress",
@@ -139,8 +137,7 @@
           "slug": "skeleton",
           "props": {
             "lines": "lines"
-          },
-          "kit": "not implemented in the solidUI Luna kit yet (renders a placeholder)"
+          }
         },
         "Avatar": {
           "slug": "avatar",
@@ -148,8 +145,7 @@
             "name": "text",
             "src": "src",
             "shape": "shape"
-          },
-          "kit": "not implemented in the solidUI Luna kit yet (renders a placeholder)"
+          }
         },
         "Image": {
           "slug": "image",
@@ -174,8 +170,7 @@
           "props": {
             "title": "title",
             "placement": "placement"
-          },
-          "kit": "not implemented in the solidUI Luna kit yet (renders a placeholder)"
+          }
         },
         "Modal": {
           "slug": "modal",
@@ -183,8 +178,7 @@
             "open": "open",
             "title": "$none",
             "placement": "placement"
-          },
-          "kit": "not implemented in the solidUI Luna kit yet (renders a placeholder)"
+          }
         },
         "Accordion": {
           "slug": "accordion",
@@ -541,12 +535,10 @@
         },
         "mode": {
           "type": "string",
-          "description": "What can be picked.",
+          "description": "What can be picked: a day (value is YYYY-MM-DD) or a month (value is the first day of it).",
           "enum": [
             "single",
-            "range",
-            "month",
-            "datetime"
+            "month"
           ],
           "default": "single"
         }

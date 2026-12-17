@@ -1,0 +1,311 @@
+{
+  "artifactVersion": "1",
+  "pins": {
+    "spec": "1",
+    "compiler": "0.1.0",
+    "registry": {
+      "solidui": "0.2.0#sha256:2e620231692ea7b8dff2291b13e4a4436ebe3458310d29d8b82b2badf3a13e3a"
+    }
+  },
+  "state": {
+    "confirm": {
+      "initial": false,
+      "type": "boolean"
+    },
+    "day": {
+      "initial": "2026-12-17",
+      "type": "string"
+    },
+    "done": {
+      "initial": false,
+      "type": "boolean"
+    },
+    "plan": {
+      "initial": "Free",
+      "type": "string"
+    }
+  },
+  "nodes": [
+    {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Card",
+      "parent": null,
+      "props": {
+        "title": "More components"
+      },
+      "source": "/root"
+    },
+    {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Row",
+      "parent": 0,
+      "props": {
+        "gap": "md"
+      },
+      "source": "/root/children/0"
+    },
+    {
+      "key": "@/root/children/0/children/0",
+      "kind": "component",
+      "name": "Avatar",
+      "parent": 1,
+      "props": {
+        "name": "Asha Rao",
+        "shape": "circle"
+      },
+      "source": "/root/children/0/children/0"
+    },
+    {
+      "key": "@/root/children/0/children/1",
+      "kind": "component",
+      "name": "Tooltip",
+      "parent": 1,
+      "props": {
+        "placement": "top",
+        "title": "Your current plan"
+      },
+      "source": "/root/children/0/children/1"
+    },
+    {
+      "key": "@/root/children/0/children/1/children/0",
+      "kind": "component",
+      "name": "Badge",
+      "parent": 3,
+      "props": {
+        "label": {
+          "bind": "state.plan"
+        }
+      },
+      "source": "/root/children/0/children/1/children/0"
+    },
+    {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Select",
+      "parent": 0,
+      "props": {
+        "label": "Plan",
+        "options": [
+          "Free",
+          "Pro",
+          "Team"
+        ],
+        "placeholder": "Select...",
+        "value": {
+          "bind": "state.plan"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "action": "state.set",
+            "target": "plan",
+            "value": {
+              "bind": "event.value"
+            }
+          }
+        ]
+      },
+      "source": "/root/children/1"
+    },
+    {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+        "text": {
+          "args": [
+            "Plan: ",
+            {
+              "bind": "state.plan"
+            }
+          ],
+          "fn": "concat"
+        }
+      },
+      "source": "/root/children/2"
+    },
+    {
+      "key": "@/root/children/3",
+      "kind": "component",
+      "name": "DatePicker",
+      "parent": 0,
+      "props": {
+        "label": "Start date",
+        "mode": "single",
+        "value": {
+          "bind": "state.day"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "action": "state.set",
+            "target": "day",
+            "value": {
+              "bind": "event.value"
+            }
+          }
+        ]
+      },
+      "source": "/root/children/3"
+    },
+    {
+      "key": "@/root/children/4",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+        "text": {
+          "args": [
+            "Starts: ",
+            {
+              "bind": "state.day"
+            }
+          ],
+          "fn": "concat"
+        }
+      },
+      "source": "/root/children/4"
+    },
+    {
+      "key": "@/root/children/5",
+      "kind": "component",
+      "name": "Skeleton",
+      "parent": 0,
+      "props": {
+        "lines": 3
+      },
+      "visible": {
+        "args": [
+          {
+            "bind": "state.done"
+          }
+        ],
+        "fn": "not"
+      },
+      "source": "/root/children/5"
+    },
+    {
+      "key": "@/root/children/6",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+        "disabled": false,
+        "label": "Delete account",
+        "loading": false,
+        "size": "sm",
+        "variant": "danger"
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.set",
+            "target": "confirm",
+            "value": true
+          }
+        ]
+      },
+      "source": "/root/children/6"
+    },
+    {
+      "key": "@/root/children/7",
+      "kind": "component",
+      "name": "Modal",
+      "parent": 0,
+      "props": {
+        "open": {
+          "bind": "state.confirm"
+        },
+        "placement": "center",
+        "title": "Delete account?"
+      },
+      "on": {
+        "close": [
+          {
+            "action": "state.set",
+            "target": "confirm",
+            "value": false
+          }
+        ]
+      },
+      "source": "/root/children/7"
+    },
+    {
+      "key": "@/root/children/7/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 11,
+      "props": {
+        "text": "This cannot be undone."
+      },
+      "source": "/root/children/7/children/0"
+    },
+    {
+      "key": "@/root/children/7/children/1",
+      "kind": "component",
+      "name": "Row",
+      "parent": 11,
+      "props": {
+        "gap": "md"
+      },
+      "source": "/root/children/7/children/1"
+    },
+    {
+      "key": "@/root/children/7/children/1/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 13,
+      "props": {
+        "disabled": false,
+        "label": "Cancel",
+        "loading": false,
+        "size": "sm",
+        "variant": "secondary"
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.set",
+            "target": "confirm",
+            "value": false
+          }
+        ]
+      },
+      "source": "/root/children/7/children/1/children/0"
+    },
+    {
+      "key": "@/root/children/7/children/1/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 13,
+      "props": {
+        "disabled": false,
+        "label": "Confirm",
+        "loading": false,
+        "size": "sm",
+        "variant": "danger"
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.set",
+            "target": "done",
+            "value": true
+          },
+          {
+            "action": "state.set",
+            "target": "confirm",
+            "value": false
+          }
+        ]
+      },
+      "source": "/root/children/7/children/1/children/1"
+    }
+  ],
+  "contentHash": "sha256:cf8c12e69b0aef18cd27ce5eacad8471ce6ff6a5cfb25b321dee5485264dcd9e"
+}

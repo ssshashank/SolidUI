@@ -1,16 +1,22 @@
-import { Show } from "solid-js";
+import { For, Show } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { Accordion, AccordionItem } from "../components/_common/accordion";
 import { Button, type ButtonSize, type ButtonVariant } from "../components/_common/button";
+import { Avatar } from "../components/_common/avatar";
 import { Card } from "../components/_common/card";
+import { DatePicker } from "../components/_common/datePicker";
 import { EmptyState } from "../components/_common/emptyState";
 import { Image } from "../components/_common/image";
 import { Input } from "../components/_common/inputField";
+import { Modal } from "../components/_common/modal";
 import { Pills, PillsLabel } from "../components/_common/pills";
 import { Progress, type ProgressVariant } from "../components/_common/progress";
 import { Spinner } from "../components/_common/spinner";
+import { Select, SelectContent, SelectItem, SelectPlaceholder, SelectTrigger } from "../components/_common/select";
+import { Skeleton } from "../components/_common/skeleton";
 import SwitchControl from "../components/_common/switch";
+import Tooltip from "../components/_common/tooltip";
 import type { LunaAction } from "./types";
 
 /** What every Luna component implementation receives: reactive prop readers, event runners, rendered children. */
@@ -27,6 +33,13 @@ const GAP = { sm: "gap-2", md: "gap-3", lg: "gap-5" } as Record<string, string>;
 const COLS = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4" } as Record<number, string>;
 const HEADING = { 1: "text-xl", 2: "text-base", 3: "text-sm" } as Record<number, string>;
 const str = (v: unknown) => (v == null ? "" : String(v));
+const pad = (n: number) => String(n).padStart(2, "0");
+/** Luna carries dates as YYYY-MM-DD strings. Parsed and formatted in local time so the day never shifts with the time zone. */
+export const parseDate = (v: unknown): Date | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(v));
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+};
+export const formatDate = (d: Date | null) => (d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "");
 
 export const LUNA_COMPONENTS: Record<string, (c: Ctx) => JSX.Element> = {
   Stack: (c) => <div class={["flex flex-col", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
@@ -127,8 +140,65 @@ export const LUNA_COMPONENTS: Record<string, (c: Ctx) => JSX.Element> = {
   Spinner: (c) => <Spinner size={Number(c.p("size") ?? 16)} />,
   // catalog.ts documents this prop as 'message'; the component's real prop is 'description'
   EmptyState: (c) => <EmptyState title={str(c.p("title"))} description={c.p("message")} />,
+  Skeleton: (c) => <Skeleton.Text lines={Number(c.p("lines") ?? 3)} />,
+  Avatar: (c) => (
+    <Avatar.Root shape={c.p("shape") ?? "circle"}>
+      <Avatar.Container>
+        <Show when={c.p("src")}>
+          <Avatar.Image src={str(c.p("src"))} alt={str(c.p("name"))} />
+        </Show>
+        <Avatar.Fallback text={str(c.p("name"))} />
+      </Avatar.Container>
+    </Avatar.Root>
+  ),
+  Tooltip: (c) => (
+    <Tooltip as="span" title={str(c.p("title"))} placement={c.p("placement") ?? "top"}>
+      {c.children}
+    </Tooltip>
+  ),
+  // The component renders only while open; Escape and backdrop dismissal call onOpenChange(false), which Luna reports as 'close'.
+  Modal: (c) => (
+    <Modal.Root open={c.p("open") === true} onOpenChange={(v) => !v && c.emit("close")}>
+      <Modal.Body placement={c.p("placement") ?? "center"} class="w-full max-w-md rounded-2xl border border-border bg-bg-surface p-4">
+        <Show when={c.p("title")}>
+          <h3 class="mb-3 text-sm font-semibold text-text-primary">{str(c.p("title"))}</h3>
+        </Show>
+        <div class="space-y-3">{c.children}</div>
+      </Modal.Body>
+    </Modal.Root>
+  ),
+  Select: (c) => {
+    const items = () => (Array.isArray(c.p("options")) ? (c.p("options") as unknown[]).map((o) => ({ key: str(o), value: str(o) })) : []);
+    return (
+      <div class="flex flex-col gap-1">
+        <Show when={c.p("label")}>
+          <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
+        </Show>
+        <Select options={items()} value={str(c.p("value"))} onValueChange={(item) => c.emit("change", { value: item.value })}>
+          <SelectTrigger style="border border-border bg-bg-surface-2 text-text-primary px-3 py-2">
+            <SelectPlaceholder>{str(c.p("placeholder"))}</SelectPlaceholder>
+          </SelectTrigger>
+          <SelectContent style="p-2 min-w-[200px]">
+            <For each={items()}>{(item) => <SelectItem item={item}>{item.value}</SelectItem>}</For>
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  },
+  DatePicker: (c) => (
+    <div class="flex flex-col gap-1">
+      <Show when={c.p("label")}>
+        <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
+      </Show>
+      <DatePicker
+        mode={c.p("mode") === "month" ? "month" : "single"}
+        value={parseDate(c.p("value"))}
+        onChange={(d) => c.emit("change", { value: formatDate(d) })}
+      />
+    </div>
+  ),
 };
 
 /** Components named in registry/solidui that this kit does not implement yet (see Unsupported in LunaRenderer). */
-export const NOT_IMPLEMENTED = ["Select", "DatePicker", "Skeleton", "Avatar", "Tooltip", "Modal"];
+export const NOT_IMPLEMENTED: string[] = [];
 export type { LunaAction };

@@ -1,4 +1,5 @@
 import { createSignal, Show } from "solid-js";
+import demo2 from "../luna/fixtures/solidui-kit-demo2.artifact.json";
 import counter from "../luna/fixtures/solidui-counter.artifact.json";
 import demo from "../luna/fixtures/solidui-kit-demo.artifact.json";
 import { LunaRenderer } from "../luna/LunaRenderer";
@@ -6,6 +7,7 @@ import type { LunaArtifact } from "../luna/types";
 
 const SAMPLES: Record<string, LunaArtifact> = {
   "Kit demo": demo as unknown as LunaArtifact,
+  "More components": demo2 as unknown as LunaArtifact,
   Counter: counter as unknown as LunaArtifact,
 };
 

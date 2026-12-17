@@ -3,6 +3,8 @@ import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import counter from "./fixtures/solidui-counter.artifact.json";
 import demo from "./fixtures/solidui-kit-demo.artifact.json";
+import demo2 from "./fixtures/solidui-kit-demo2.artifact.json";
+import { formatDate, parseDate } from "./components";
 import { LunaRenderer } from "./LunaRenderer";
 import { createLunaRuntime } from "./runtime";
 import type { LunaArtifact } from "./types";
@@ -15,6 +17,7 @@ const mount = (art: unknown) => {
   return { host, dispose };
 };
 const button = (host: HTMLElement, label: string) => [...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === label) as HTMLButtonElement;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const click = (el: Element) => {
   (el as HTMLElement).click();
   flush();
@@ -93,9 +96,64 @@ describe("<LunaRenderer /> with solidUI components", () => {
   });
 
   it("unimplemented components render a visible placeholder, not a crash", () => {
-    const art = { ...demo, nodes: [{ key: "x", kind: "component", name: "Modal", parent: null, props: {}, on: {} }] };
+    const art = { ...demo, nodes: [{ key: "x", kind: "component", name: "Chart", parent: null, props: {}, on: {} }] };
     const { host, dispose } = mount(art);
-    expect(host.querySelector("[data-luna-unsupported=Modal]")).toBeTruthy();
+    expect(host.querySelector("[data-luna-unsupported=Chart]")).toBeTruthy();
+    dispose();
+  });
+
+  it("Avatar shows initials, Tooltip keeps its child, Skeleton shows 3 lines until done", () => {
+    const { host, dispose } = mount(demo2);
+    expect(host.textContent).toContain("AR");
+    expect(host.textContent).toContain("Free");
+    expect(host.querySelectorAll(".skeleton-shimmer").length).toBe(3);
+    dispose();
+  });
+
+  it("Modal: closed at start, Delete opens it, Cancel closes it, Confirm finishes and hides the skeleton", async () => {
+    const { host, dispose } = mount(demo2);
+    expect(document.body.textContent).not.toContain("This cannot be undone.");
+    click(button(host, "Delete account"));
+    expect(document.body.textContent).toContain("This cannot be undone.");
+    click(button(document.body, "Cancel"));
+    await wait(500);
+    expect(document.body.textContent).not.toContain("This cannot be undone.");
+    click(button(host, "Delete account"));
+    click(button(document.body, "Confirm"));
+    expect(host.querySelectorAll(".skeleton-shimmer").length).toBe(0);
+    dispose();
+  });
+
+  it("Modal: Escape reports close, which sets the state behind open to false", async () => {
+    const { host, dispose } = mount(demo2);
+    click(button(host, "Delete account"));
+    expect(document.body.textContent).toContain("This cannot be undone.");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    flush();
+    await wait(500);
+    expect(document.body.textContent).not.toContain("This cannot be undone.");
+    dispose();
+  });
+
+  it("Select: choosing an option writes event.value into state", async () => {
+    const { host, dispose } = mount(demo2);
+    expect(host.textContent).toContain("Plan: Free");
+    click(host.querySelector("[role=combobox]")!);
+    const option = [...document.body.querySelectorAll("[role=option]")].find((e) => e.textContent?.includes("Pro")) as HTMLElement;
+    expect(option).toBeTruthy();
+    click(option);
+    expect(host.textContent).toContain("Plan: Pro");
+    dispose();
+  });
+
+  it("DatePicker value roundtrips as a local YYYY-MM-DD string", () => {
+    const d = parseDate("2026-12-17")!;
+    expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 11, 17]);
+    expect(formatDate(d)).toBe("2026-12-17");
+    expect(parseDate("")).toBeNull();
+    expect(parseDate("17/12/2026")).toBeNull();
+    const { host, dispose } = mount(demo2);
+    expect(host.textContent).toContain("Starts: 2026-12-17");
     dispose();
   });
 });

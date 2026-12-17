@@ -14,13 +14,13 @@ const STEPS = [
 const NUMBERS = [
   ["138", "conformance fixtures every implementation must pass"],
   ["27 + 20", "runtime tests and real-Chrome SDK checks"],
-  ["24", "components in the solidui registry"],
+  ["29", "components in the solidui registry"],
   ["~112 KB", "runtime, wasm, gzip"],
 ];
 
 const WHAT_RUNS_WHERE = [
   ["/luna/components", "Every component as an agent writes it and as it renders. Switch the engine: Rust runtime (wasm) or the Solid kit's own signals runtime."],
-  ["/luna/lists, /luna/studio, /luna/playground", "The Rust runtime decides what changes (state, each, resources); the components are the solidUI Solid kit."],
+  ["/luna/setup", "Eight steps to render Luna screens with the solidUI kit in your own Solid app. The Rust runtime decides what changes (state, each, resources); the components are the solidUI Solid kit."],
 ];
 
 export default function LunaOverview() {
@@ -35,6 +35,17 @@ export default function LunaOverview() {
           wrong when they get it wrong. solidUI is the first registry and the first renderer.
         </p>
       </header>
+
+      <a
+        href="/luna/setup"
+        class="flex items-center justify-between gap-3 rounded-lg border border-border bg-bg-surface p-4 no-underline hover:bg-bg-surface-2 hover:no-underline"
+      >
+        <span class="flex flex-col gap-0.5">
+          <span class="text-sm font-semibold text-text-primary">Set up Luna with solidUI</span>
+          <span class="text-xs text-text-secondary">Eight steps: build the compiler, point at the registry, write and check a document, render it in your Solid app.</span>
+        </span>
+        <span class="font-mono text-xs text-primary-500">Setup →</span>
+      </a>
 
       <section class="grid gap-3 sm:grid-cols-3" aria-label="Pipeline">
         <For each={STEPS}>

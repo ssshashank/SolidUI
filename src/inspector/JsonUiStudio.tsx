@@ -742,8 +742,8 @@ export function JsonUiStudio() {
                 <code class="rounded bg-bg-surface-2 px-1 py-0.5 font-mono text-[11px]">onAction</code>.
               </li>
               <li>
-                <strong class="text-text-primary">3. Inspect any component&apos;s JSON:</strong> Open any component page and switch to the{" "}
-                <strong class="text-text-primary">JSON</strong> tab next to Preview &amp; Code to copy its declarative tree.
+                <strong class="text-text-primary">3. Inspect any component&apos;s Luna document:</strong> Open any component page and switch to the{" "}
+                <strong class="text-text-primary">Luna</strong> tab next to Preview &amp; Code to copy the document an AI agent writes for it.
               </li>
             </ol>
             <pre class="mt-3 overflow-x-auto rounded-lg border border-border-subtle bg-code-bg p-3 font-mono text-[11px] text-code-text">

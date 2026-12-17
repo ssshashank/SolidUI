@@ -10,6 +10,11 @@ import { COMPONENT_CATALOG, getComponentBySlug } from "./catalog";
 import { CodeBlock, HighlightedTokens } from "./CodeBlock";
 import { PREVIEW_REGISTRY } from "./previews";
 import { motionEnter, motionPress } from "../utils/motion";
+import gallery from "../luna/gallery.json";
+
+/** Catalog names that differ from their Luna component name. */
+const LUNA_ALIAS: Record<string, string> = { Pills: "Badge", "Skeleton & Presets": "Skeleton" };
+const lunaItem = (name: string) => (gallery.items as { name: string; code: string }[]).find((i) => i.name === (LUNA_ALIAS[name] ?? name));
 
 export interface ComponentInspectorProps {
   slug: string;
@@ -31,43 +36,13 @@ export function ComponentInspector(props: ComponentInspectorProps) {
       : undefined;
   });
   const PreviewComponent = createMemo(() => PREVIEW_REGISTRY[props.slug]);
-  const [stageTab, setStageTab] = createSignal<"preview" | "code" | "json">("preview");
+  const [stageTab, setStageTab] = createSignal<"preview" | "code" | "luna">("preview");
   const [activeSection, setActiveSection] = createSignal<string>("preview");
 
-  const componentJsonCode = createMemo(() => {
+  /** The Luna document for this component, from the same examples that the Luna registry is tested with. */
+  const lunaDoc = createMemo(() => {
     const doc = entry();
-    if (!doc) return "{}";
-    if (doc.jsonCode !== undefined) {
-      return typeof doc.jsonCode === "string"
-        ? doc.jsonCode
-        : JSON.stringify(doc.jsonCode, null, 2);
-    }
-    const sampleProps: Record<string, unknown> = {};
-    for (const p of doc.props.slice(0, 5)) {
-      if (p.defaultVal !== undefined) {
-        const clean = p.defaultVal.replace(/^"|"$/g, "");
-        if (clean === "true") sampleProps[p.name] = true;
-        else if (clean === "false") sampleProps[p.name] = false;
-        else if (!Number.isNaN(Number(clean)) && clean !== "") sampleProps[p.name] = Number(clean);
-        else sampleProps[p.name] = clean;
-      } else {
-        sampleProps[p.name] = `<${p.type.split("|")[0].trim()}>`;
-      }
-    }
-    const jsonTree = {
-      type: "Card",
-      props: {
-        title: doc.name,
-        subtitle: doc.summary,
-      },
-      children: [
-        {
-          type: doc.name.replace(/\s+/g, ""),
-          props: sampleProps,
-        },
-      ],
-    };
-    return JSON.stringify(jsonTree, null, 2);
+    return doc ? lunaItem(doc.name) : undefined;
   });
 
   createEffect(
@@ -225,24 +200,24 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       <button
                         type="button"
                         ref={motionPress()}
-                        onClick={() => setStageTab("json")}
+                        onClick={() => setStageTab("luna")}
                         class={[
                           "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          stageTab() === "json"
+                          stageTab() === "luna"
                             ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
                             : "text-text-secondary hover:text-text-primary",
                         ]}
                       >
-                        JSON
+                        Luna
                       </button>
                     </div>
 
                     <div class="flex items-center gap-3">
                       <a
-                        href="/json-ui"
+                        href="/luna/setup"
                         class="font-mono text-[11px] text-primary-500 hover:underline"
                       >
-                        JSON Studio →
+                        Set up Luna →
                       </a>
                       <span class="font-mono text-[11px] text-text-tertiary">
                         &lt;{doc().name} /&gt;
@@ -279,12 +254,26 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       code={doc().usageCode}
                     />
                   </Show>
-                  <Show when={stageTab() === "json"}>
-                    <CodeBlock
-                      title={`${doc().name} — Declarative JSON`}
-                      language="json"
-                      code={componentJsonCode()}
-                    />
+                  <Show when={stageTab() === "luna"}>
+                    <Show
+                      when={lunaDoc()}
+                      fallback={
+                        <div class="rounded-lg border border-border bg-bg-surface p-5 text-left">
+                          <p class="text-sm font-medium text-text-primary">{doc().name} is not in the Luna registry yet</p>
+                          <p class="mt-1 text-xs text-text-secondary">
+                            Agents can only use components the registry lists, so there is no Luna document for it. The Setup page shows how to add a
+                            component to the registry.
+                          </p>
+                          <a class="mt-3 inline-block font-mono text-[11px] text-primary-500 hover:underline" href="/luna/setup">
+                            Set up Luna with solidUI →
+                          </a>
+                        </div>
+                      }
+                    >
+                      {(item) => (
+                        <CodeBlock title={`${doc().name} — Luna document`} language="json" code={item().code} />
+                      )}
+                    </Show>
                   </Show>
                 </section>
 

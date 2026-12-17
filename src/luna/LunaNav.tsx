@@ -2,14 +2,9 @@ import { For } from "solid-js";
 import { useLocation } from "@solidjs/router";
 
 const TABS = [
-  { href: "/luna-docs", label: "Documentation" },
   { href: "/luna", label: "Overview" },
-  { href: "/luna/studio", label: "Studio" },
-  { href: "/luna/playground", label: "Playground" },
+  { href: "/luna/setup", label: "Setup" },
   { href: "/luna/components", label: "Components" },
-  { href: "/luna/lists", label: "Lists & data" },
-  { href: "/luna/skill", label: "Agent skill" },
-  { href: "/luna/eval", label: "Agent eval" },
 ] as const;
 
 /** Tabs shared by every /luna page. */

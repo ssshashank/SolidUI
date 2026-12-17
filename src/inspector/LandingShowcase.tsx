@@ -7,7 +7,7 @@ import { createOutsideClick } from "../reactive/createOutsideClick";
 import { motionEnter, motionHoverLift, motionPress } from "../utils/motion";
 import { ThemeModeToggle } from "./ThemeControls";
 
-type NavMenuKey = "overview" | "realtime" | "canvas" | "graphs" | "motion" | "skills" | "luna";
+type NavMenuKey = "overview" | "realtime" | "canvas" | "graphs" | "motion" | "skills";
 
 interface NavDropdownData {
   key: NavMenuKey;
@@ -25,25 +25,6 @@ interface NavDropdownData {
 }
 
 const NAV_MENUS: NavDropdownData[] = [
-  {
-    key: "luna",
-    label: "Luna",
-    eyebrow: "JSON UI LANGUAGE FOR AI AGENTS",
-    description: "AI agents write JSON, a Rust compiler checks it and explains every mistake, a Rust runtime runs it. Tutorials, every component with live preview, and a playground.",
-    ctaLabel: "Open Luna Docs",
-    ctaHref: "/luna-docs",
-    metric: "24 components",
-    surfaceClass: "bg-gradient-to-br from-sky-500/[0.09] via-bg-surface-2 to-bg-surface",
-    badgeClass: "border-sky-500/25 bg-sky-500/10 text-sky-600 dark:text-sky-300",
-    ctaClass: "text-sky-600 dark:text-sky-300",
-    dotClass: "bg-sky-500",
-    links: [
-      { title: "Get started", desc: "Install, check a document, run it in a page.", href: "/luna-docs/getting-started", badge: "Start" },
-      { title: "Tutorials", desc: "State, functions, lists and API calls, step by step.", href: "/luna-docs/tutorial-state", badge: "Learn" },
-      { title: "Components", desc: "All 24: Luna JSON, live preview, props and events.", href: "/luna-docs/components", badge: "24" },
-      { title: "Playground", desc: "Write Luna JSON, see errors and the UI live.", href: "/luna-docs/playground", badge: "Try" },
-    ],
-  },
   {
     key: "overview",
     label: "Overview",

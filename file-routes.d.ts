@@ -149,6 +149,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/luna/setup";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/setup"), Extract<"default", keyof typeof import("./src/routes/luna/setup")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/luna/skill";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/skill"), Extract<"default", keyof typeof import("./src/routes/luna/skill")>>>;
@@ -344,6 +350,14 @@ declare module "virtual:file-routes" {
       id: "/luna/lists";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/lists"), Extract<"default", keyof typeof import("./src/routes/luna/lists")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/luna/setup";
+      id: "/luna/setup";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/setup"), Extract<"default", keyof typeof import("./src/routes/luna/setup")>>>;
       $$route?: undefined;
       children?: undefined;
     },

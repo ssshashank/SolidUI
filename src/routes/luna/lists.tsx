@@ -1,8 +1,9 @@
-import { createSignal, For } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { Title } from "@solidjs/meta";
 import { CodeBlock } from "../../inspector/CodeBlock";
 import { LunaNav } from "../../luna/LunaNav";
 import { WasmLuna, type Mocks } from "../../luna/WasmLuna";
+import { createNear } from "../../luna/LazyMount";
 import lists from "../../luna/lists.json";
 
 interface Demo {
@@ -16,6 +17,12 @@ const mocks = lists.mocks as Mocks;
 
 function DemoCard(props: { demo: Demo }) {
   const [tab, setTab] = createSignal<"preview" | "code">("preview");
+  const [codeSeen, setCodeSeen] = createSignal(false);
+  const [nearRef, near] = createNear();
+  const open = (t: "preview" | "code") => {
+    if (t === "code") setCodeSeen(true);
+    setTab(t);
+  };
   const tabClass = (t: "preview" | "code") =>
     `cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium ${tab() === t ? "bg-bg-surface-2 text-text-primary" : "text-text-secondary hover:text-text-primary"}`;
   return (
@@ -26,15 +33,21 @@ function DemoCard(props: { demo: Demo }) {
           <p class="text-xs text-text-secondary">{props.demo.about}</p>
         </div>
         <div class="flex shrink-0 gap-1" role="group" aria-label={`${props.demo.name} view`}>
-          <button type="button" class={tabClass("preview")} aria-pressed={tab() === "preview" ? "true" : "false"} onClick={() => setTab("preview")}>Preview</button>
-          <button type="button" class={tabClass("code")} aria-pressed={tab() === "code" ? "true" : "false"} onClick={() => setTab("code")}>Code</button>
+          <button type="button" class={tabClass("preview")} aria-pressed={tab() === "preview" ? "true" : "false"} onClick={() => open("preview")}>Preview</button>
+          <button type="button" class={tabClass("code")} aria-pressed={tab() === "code" ? "true" : "false"} onClick={() => open("code")}>Code</button>
         </div>
       </header>
       <div class={["p-4", tab() !== "preview" && "hidden"]}>
-        <WasmLuna artifact={props.demo.artifact} mocks={mocks} />
+        <div ref={nearRef} style={near() ? undefined : { "min-height": "8rem" }}>
+          <Show when={near()}>
+            <WasmLuna artifact={props.demo.artifact} mocks={mocks} />
+          </Show>
+        </div>
       </div>
       <div class={["p-3", tab() !== "code" && "hidden"]}>
-        <CodeBlock code={props.demo.code} title={`${props.demo.name}.json`} language="json" maxHeight="420px" />
+        <Show when={codeSeen()}>
+          <CodeBlock code={props.demo.code} title={`${props.demo.name}.json`} language="json" maxHeight="420px" />
+        </Show>
       </div>
     </section>
   );

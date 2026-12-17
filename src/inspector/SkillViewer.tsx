@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Sw
 import { createClipboard } from "../reactive/createClipboard";
 import { motionEnter, motionPress } from "../utils/motion";
 import { CodeBlock } from "./CodeBlock";
+import { createNear } from "../luna/LazyMount";
 import { PackageManagerTabs } from "./PackageManagerTabs";
 import {
   getSkillCategoryBadgeClass,
@@ -19,6 +20,19 @@ type MarkdownBlock =
   | { type: "ol"; items: string[] }
   | { type: "code"; lang: string; code: string }
   | { type: "table"; headers: string[]; rows: string[][] };
+
+/** A code block that is highlighted when it scrolls near (about 1.25rem per line until then), so a long skill opens fast. */
+function LazyCode(props: { code: string; language: string; title: string }) {
+  const [nearRef, near] = createNear();
+  const minHeight = () => `${Math.min(40, 3 + props.code.split("\n").length * 1.25)}rem`;
+  return (
+    <div ref={nearRef} style={near() ? undefined : { "min-height": minHeight() }}>
+      <Show when={near()}>
+        <CodeBlock code={props.code} language={props.language} title={props.title} />
+      </Show>
+    </div>
+  );
+}
 
 function parseMarkdownBlocks(md: string): MarkdownBlock[] {
   const lines = md.split(/\r?\n/);
@@ -427,7 +441,7 @@ export function SkillViewer(props: {
                 </ol>
               </Match>
               <Match when={block.type === "code"}>
-                <CodeBlock
+                <LazyCode
                   code={(block as { type: "code"; lang: string; code: string }).code}
                   language={(block as { type: "code"; lang: string; code: string }).lang}
                   title={props.skill.name}

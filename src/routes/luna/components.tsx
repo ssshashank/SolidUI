@@ -8,6 +8,7 @@ import { LunaRenderer } from "../../luna/LunaRenderer";
 import type { LunaArtifact } from "../../luna/types";
 import { LunaNav } from "../../luna/LunaNav";
 import { WasmLuna } from "../../luna/WasmLuna";
+import { createNear } from "../../luna/LazyMount";
 
 type Engine = "rust" | "signals";
 /** The same artifact on the Rust runtime (wasm) or on the Solid kit's own signals runtime. */
@@ -37,6 +38,13 @@ const DEMOS: Record<string, LunaArtifact> = {
 /** One component: live preview of the compiled artifact, or the Luna JSON an agent writes for it. */
 function Example(props: { item: Item; engine: Engine }) {
   const [tab, setTab] = createSignal<"preview" | "code">("preview");
+  // the code block is highlighted only once somebody opens Code
+  const [codeSeen, setCodeSeen] = createSignal(false);
+  const [nearRef, near] = createNear();
+  const open = (t: "preview" | "code") => {
+    if (t === "code") setCodeSeen(true);
+    setTab(t);
+  };
   const tabClass = (t: "preview" | "code") =>
     `cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
       tab() === t ? "bg-bg-surface-2 text-text-primary" : "text-text-secondary hover:text-text-primary"
@@ -49,20 +57,26 @@ function Example(props: { item: Item; engine: Engine }) {
           <p class="truncate text-xs text-text-secondary">{props.item.about}</p>
         </div>
         <div class="flex shrink-0 gap-1" role="group" aria-label={`${props.item.name} view`}>
-          <button type="button" class={tabClass("preview")} aria-pressed={tab() === "preview" ? "true" : "false"} onClick={() => setTab("preview")}>
+          <button type="button" class={tabClass("preview")} aria-pressed={tab() === "preview" ? "true" : "false"} onClick={() => open("preview")}>
             Preview
           </button>
-          <button type="button" class={tabClass("code")} aria-pressed={tab() === "code" ? "true" : "false"} onClick={() => setTab("code")}>
+          <button type="button" class={tabClass("code")} aria-pressed={tab() === "code" ? "true" : "false"} onClick={() => open("code")}>
             Code
           </button>
         </div>
       </header>
       {/* both stay mounted: switching to Code and back keeps the preview's state */}
       <div class={["p-4", tab() !== "preview" && "hidden"]}>
-        <Run artifact={props.item.artifact as LunaArtifact} engine={props.engine} />
+        <div ref={nearRef} style={near() ? undefined : { "min-height": "7rem" }}>
+          <Show when={near()}>
+            <Run artifact={props.item.artifact as LunaArtifact} engine={props.engine} />
+          </Show>
+        </div>
       </div>
       <div class={["p-3", tab() !== "code" && "hidden"]}>
-        <CodeBlock code={props.item.code} title={`${props.item.name}.json`} language="json" maxHeight="360px" />
+        <Show when={codeSeen()}>
+          <CodeBlock code={props.item.code} title={`${props.item.name}.json`} language="json" maxHeight="360px" />
+        </Show>
       </div>
     </section>
   );

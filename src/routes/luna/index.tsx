@@ -2,6 +2,7 @@ import { For } from "solid-js";
 import { Title } from "@solidjs/meta";
 import { LunaNav } from "../../luna/LunaNav";
 import { WasmLuna } from "../../luna/WasmLuna";
+import { Flowchart } from "../../luna/Flowchart";
 import lists from "../../luna/lists.json";
 
 const STEPS = [
@@ -11,7 +12,7 @@ const STEPS = [
 ];
 
 const NUMBERS = [
-  ["125", "conformance fixtures every implementation must pass"],
+  ["138", "conformance fixtures every implementation must pass"],
   ["27 + 20", "runtime tests and real-Chrome SDK checks"],
   ["24", "components in the solidui registry"],
   ["~99 KB", "runtime, wasm, gzip"],
@@ -45,6 +46,15 @@ export default function LunaOverview() {
             </div>
           )}
         </For>
+      </section>
+
+      <section class="flex flex-col gap-3" aria-label="How it fits together">
+        <h2 class="text-base font-semibold text-text-primary">From prompt to UI</h2>
+        <p class="text-sm text-text-secondary">
+          The agent never picks a framework. It writes Luna JSON against a registry; the compiler tells it what is wrong; the host
+          decides which components draw the result.
+        </p>
+        <Flowchart />
       </section>
 
       <section class="flex flex-col gap-3">

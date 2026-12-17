@@ -13,3 +13,8 @@ import { LunaRenderer } from "./luna/LunaRenderer";
 - Dates are YYYY-MM-DD strings (local time). DatePicker supports modes `single` and `month`.
 - An artifact is immutable; mount a new `<LunaRenderer>` to show another.
 - Tests: `bunx vitest run src/luna`. Fixtures in `fixtures/` are compiled by the Luna CLI from `spec/examples/solidui-*.json`.
+
+## Gallery (`/luna`)
+`gallery.json` is generated, not hand-written: in the Luna repo run `node registry/solidui/gallery.mjs --out <solidUI>/src/luna/gallery.json`.
+It compiles one example per component (`registry/solidui/examples.mjs`) against the manifest, so an example that stops compiling fails there.
+`gallery.test.tsx` checks the gallery covers exactly the components in `public/luna/manifest.json`.

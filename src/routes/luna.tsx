@@ -1,38 +1,117 @@
-import { createSignal, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
+import gallery from "../luna/gallery.json";
 import demo2 from "../luna/fixtures/solidui-kit-demo2.artifact.json";
 import counter from "../luna/fixtures/solidui-counter.artifact.json";
 import demo from "../luna/fixtures/solidui-kit-demo.artifact.json";
+import { CodeBlock } from "../inspector/CodeBlock";
 import { LunaRenderer } from "../luna/LunaRenderer";
 import type { LunaArtifact } from "../luna/types";
 
-const SAMPLES: Record<string, LunaArtifact> = {
+interface Item {
+  name: string;
+  group: string;
+  about: string;
+  code: string;
+  artifact: unknown;
+}
+const items = gallery.items as Item[];
+
+const DEMOS: Record<string, LunaArtifact> = {
   "Kit demo": demo as unknown as LunaArtifact,
   "More components": demo2 as unknown as LunaArtifact,
   Counter: counter as unknown as LunaArtifact,
 };
 
-/** Dev page for the Luna kit: renders compiled Luna artifacts (src/luna/fixtures) with solidUI components. */
-export default function LunaRoute() {
-  const [name, setName] = createSignal("Kit demo");
+/** One component: live preview of the compiled artifact, or the Luna JSON an agent writes for it. */
+function Example(props: { item: Item }) {
+  const [tab, setTab] = createSignal<"preview" | "code">("preview");
+  const tabClass = (t: "preview" | "code") =>
+    `cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+      tab() === t ? "bg-bg-surface-2 text-text-primary" : "text-text-secondary hover:text-text-primary"
+    }`;
   return (
-    <main class="mx-auto flex max-w-xl flex-col gap-4 p-6">
-      <header class="flex items-center justify-between gap-3">
-        <h1 class="text-lg font-semibold text-text-primary">Luna kit</h1>
-        <select
-          class="rounded-md border border-border bg-bg-surface px-2 py-1 text-xs text-text-primary"
-          value={name()}
-          onChange={(e) => setName(e.currentTarget.value)}
-        >
-          {Object.keys(SAMPLES).map((k) => (
-            <option value={k}>{k}</option>
-          ))}
-        </select>
+    <section id={props.item.name} class="scroll-mt-6 rounded-lg border border-border bg-bg-surface">
+      <header class="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-2.5">
+        <div class="min-w-0">
+          <h3 class="font-mono text-sm font-semibold text-text-primary">{props.item.name}</h3>
+          <p class="truncate text-xs text-text-secondary">{props.item.about}</p>
+        </div>
+        <div class="flex shrink-0 gap-1" role="group" aria-label={`${props.item.name} view`}>
+          <button type="button" class={tabClass("preview")} aria-pressed={tab() === "preview" ? "true" : "false"} onClick={() => setTab("preview")}>
+            Preview
+          </button>
+          <button type="button" class={tabClass("code")} aria-pressed={tab() === "code" ? "true" : "false"} onClick={() => setTab("code")}>
+            Code
+          </button>
+        </div>
       </header>
-      <p class="text-xs text-text-secondary">A compiled Luna artifact rendered with solidUI components. State lives in signals.</p>
-      {/* an artifact is immutable: keyed so choosing another one mounts a fresh renderer */}
-      <Show when={SAMPLES[name()]} keyed>
-        {(art) => <LunaRenderer artifact={art} />}
-      </Show>
+      {/* both stay mounted: switching to Code and back keeps the preview's state */}
+      <div class={["p-4", tab() !== "preview" && "hidden"]}>
+        <LunaRenderer artifact={props.item.artifact as LunaArtifact} />
+      </div>
+      <div class={["p-3", tab() !== "code" && "hidden"]}>
+        <CodeBlock code={props.item.code} title={`${props.item.name}.json`} language="json" maxHeight="360px" />
+      </div>
+    </section>
+  );
+}
+
+/** Luna kit docs: every component of the solidui registry, as the JSON an agent writes and the UI it compiles to. */
+export default function LunaRoute() {
+  const [demoName, setDemoName] = createSignal("Kit demo");
+  return (
+    <main class="mx-auto flex max-w-3xl flex-col gap-8 p-6">
+      <header class="flex flex-col gap-2">
+        <h1 class="text-xl font-semibold text-text-primary">Luna</h1>
+        <p class="text-sm text-text-secondary">
+          Luna is a JSON UI language that AI agents write. A compiler checks it against a registry of components and
+          produces an artifact; this kit renders that artifact with solidUI components, and state lives in signals.
+          Every component below is one small Luna document: the preview is live, and Code is the document itself.
+        </p>
+        <p class="text-xs text-text-tertiary">
+          Registry <code class="font-mono">{gallery.registry}</code> · {items.length} components · manifest at{" "}
+          <a class="underline" href="/luna/manifest.json">/luna/manifest.json</a>
+        </p>
+        <nav class="flex flex-wrap gap-1.5 pt-1" aria-label="Components">
+          <For each={gallery.groups}>
+            {(g) => (
+              <a href={`#group-${g.replace(/\W+/g, "-")}`} class="rounded-full border border-border px-2.5 py-0.5 text-xs text-text-secondary hover:text-text-primary">
+                {g}
+              </a>
+            )}
+          </For>
+          <a href="#demos" class="rounded-full border border-border px-2.5 py-0.5 text-xs text-text-secondary hover:text-text-primary">
+            Full demos
+          </a>
+        </nav>
+      </header>
+
+      <For each={gallery.groups}>
+        {(g) => (
+          <section id={`group-${g.replace(/\W+/g, "-")}`} class="flex scroll-mt-6 flex-col gap-3">
+            <h2 class="text-base font-semibold text-text-primary">{g}</h2>
+            <For each={items.filter((i) => i.group === g)}>{(item) => <Example item={item} />}</For>
+          </section>
+        )}
+      </For>
+
+      <section id="demos" class="flex scroll-mt-6 flex-col gap-3">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-base font-semibold text-text-primary">Full demos</h2>
+          <select
+            aria-label="Demo"
+            class="rounded-md border border-border bg-bg-surface px-2 py-1 text-xs text-text-primary"
+            value={demoName()}
+            onChange={(e) => setDemoName(e.currentTarget.value)}
+          >
+            <For each={Object.keys(DEMOS)}>{(k) => <option value={k}>{k}</option>}</For>
+          </select>
+        </div>
+        {/* an artifact is immutable: keyed so choosing another one mounts a fresh renderer */}
+        <Show when={DEMOS[demoName()]} keyed>
+          {(art) => <LunaRenderer artifact={art} />}
+        </Show>
+      </section>
     </main>
   );
 }

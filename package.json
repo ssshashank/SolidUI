@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "luna:check": "luna check --dir luna/screens --registry public/luna/manifest.json",
+    "luna:build": "luna build --dir luna/screens --out src/luna/artifacts --registry public/luna/manifest.json --strip",
     "build:ssg": "vite build && bun scripts/prerender.mjs",
     "serve": "vite preview",
     "test": "vitest",

@@ -104,7 +104,7 @@ const NAV_MENUS: NavDropdownData[] = [
   {
     key: "canvas",
     label: "Canvas",
-    eyebrow: "CANVAS, FLOW & JSON UI",
+    eyebrow: "CANVAS, FLOW & LUNA",
     description: "Freehand drawing, interactive node graphs, FlowScript flowcharts, MiniMap, and JSON Tree → Live UI Playground.",
     ctaLabel: "Open Canvas Playground",
     ctaHref: "/canvas",
@@ -115,7 +115,7 @@ const NAV_MENUS: NavDropdownData[] = [
     dotClass: "bg-emerald-500",
     links: [
       { title: "Canvas & Flow Playground", desc: "Freehand draw, node handles, FlowScript & dark mode.", href: "/canvas", badge: "Flow" },
-      { title: "JSON → UI Playground", desc: "Full-screen split editor with syntax colors & SSR/CSR.", href: "/json-ui", badge: "JSON" },
+      { title: "Luna: set up with solidUI", desc: "Agents write Luna JSON, a Rust compiler checks it, solidUI draws it.", href: "/luna/setup", badge: "Luna" },
       { title: "Canvas Component Docs", desc: "API reference and props for <Canvas />.", href: "/components/canvas", badge: "Docs" },
       { title: "Solid Canvas Skill", desc: "Agent playbook for spatial boards & flows.", href: "/skills/solidui-canvas", badge: "Skill" },
     ],
@@ -124,7 +124,7 @@ const NAV_MENUS: NavDropdownData[] = [
     key: "skills",
     label: "Skills",
     eyebrow: "PLAYBOOKS & SSG DOCS",
-    description: "20 AI agent skill playbooks (including Hydration, Design Thinking & JSON UI) and static Markdown guides.",
+    description: "20 AI agent skill playbooks (including Hydration, Design Thinking & Luna) and static Markdown guides.",
     ctaLabel: "Browse All Skills",
     ctaHref: "/skills",
     metric: "20 skills",
@@ -160,8 +160,8 @@ const PROCESS_ROWS = [
   },
   {
     phase: "STEP 03",
-    title: "Canvas, JSON UI & Motion",
-    desc: "Freehand Canvas + FlowScript, syntax-colored JSON → UI Playground (SSR/CSR), and View Transition morphing.",
+    title: "Canvas, Luna & Motion",
+    desc: "Freehand Canvas + FlowScript, Luna (JSON UI that agents write and a compiler checks), and View Transition morphing.",
   },
   {
     phase: "STEP 04",
@@ -974,13 +974,13 @@ export function LandingShowcase() {
                   <div class="absolute inset-x-0 bottom-0 h-0.5 w-1/3 bg-white" />
                 </a>
                 <a
-                  href="/json-ui"
+                  href="/luna"
                   class="rounded-2xl border border-transparent p-5 no-underline transition-colors hover:border-zinc-800 hover:no-underline"
                 >
                   <div class="font-mono text-[10px] text-zinc-500">[02]</div>
-                  <h3 class="mt-2 text-lg font-medium text-zinc-100">JSON Tree → Live UI</h3>
+                  <h3 class="mt-2 text-lg font-medium text-zinc-100">Luna → Live UI</h3>
                   <p class="mt-2 text-xs leading-relaxed text-zinc-400">
-                    Render live, interactive solidUI components straight from a JSON tree.
+                    Agents write Luna JSON, a compiler checks it, and solidUI components draw it.
                   </p>
                 </a>
               </div>
@@ -1001,7 +1001,7 @@ export function LandingShowcase() {
                     </span>
                   </div>
                   <div class="flex items-center justify-between rounded-xl border border-white/40 bg-white/90 px-3.5 py-2.5 text-zinc-800 backdrop-blur-sm">
-                    <span class="font-mono text-[11px]">JSON UI</span>
+                    <span class="font-mono text-[11px]">Luna</span>
                     <span class="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-700">
                       Pending
                     </span>
@@ -1064,10 +1064,10 @@ export function LandingShowcase() {
           </div>
 
           <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {/* Card 1: Natural Language & JSON UI */}
+            {/* Card 1: Natural Language & Luna */}
             <a
               ref={motionHoverLift()}
-              href="/json-ui"
+              href="/luna"
               style={{
                 "background-image":
                   "radial-gradient(circle at 50% 95%, rgba(37, 99, 235, 0.36), transparent 62%), radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px)",
@@ -1077,9 +1077,9 @@ export function LandingShowcase() {
             >
               <span class="absolute top-3 right-3 h-2.5 w-2.5 bg-gradient-to-br from-blue-400 to-indigo-600" />
               <div>
-                <h3 class="text-sm font-semibold text-text-primary">Declarative JSON → UI</h3>
+                <h3 class="text-sm font-semibold text-text-primary">Luna: JSON UI for agents</h3>
                 <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
-                  Generate and preview live Solid 2.0 interfaces from JSON trees across SSR and CSR.
+                  Agents write Luna JSON, a Rust compiler checks it, and solidUI renders it in Solid 2.0.
                 </p>
               </div>
 
@@ -1325,8 +1325,8 @@ export function LandingShowcase() {
               <a href="/canvas" class="no-underline hover:text-text-primary hover:no-underline">
                 Canvas
               </a>
-              <a href="/json-ui" class="no-underline hover:text-text-primary hover:no-underline">
-                JSON UI
+              <a href="/luna" class="no-underline hover:text-text-primary hover:no-underline">
+                Luna
               </a>
               <a href="/components/kanban" class="no-underline hover:text-text-primary hover:no-underline">
                 Kanban

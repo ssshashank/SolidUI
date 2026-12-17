@@ -58,7 +58,6 @@ import { notifyThemeChange } from "../sooner";
 import { Canvas } from "../../components/_common/canvas";
 import { Draggable } from "../../components/_common/draggable";
 import { DiffViewer, type DiffFile } from "../../components/_common/diffViewer";
-import { JsonTreeRenderer } from "../../components/_common/jsonRenderer";
 import { Kanban, type KanbanCard, type KanbanColumn } from "../../components/_common/kanban";
 import { StickyNotes, type StickyNoteItem } from "../../components/_common/stickyNotes";
 import { Highlighter } from "../../components/_common/highlighter";
@@ -556,21 +555,6 @@ export function UtilsPreview() {
 
 export function CanvasPreview() {
   return <Canvas height={360} />;
-}
-
-export function JsonRendererPreview() {
-  return (
-    <JsonTreeRenderer
-      tree={{
-        type: "Card",
-        props: { title: "JSON-Driven Card", subtitle: "Rendered from a declarative JSON tree." },
-        children: [
-          { type: "Progress", props: { label: "Rollout", value: 72, variant: "success" } },
-          { type: "Button", props: { label: "Trigger Action", variant: "primary" } },
-        ],
-      }}
-    />
-  );
 }
 
 export function DraggablePreview() {

@@ -3354,36 +3354,6 @@ export function CanvasExample() {
 }`,
   },
   {
-    slug: "json-renderer",
-    name: "JsonTreeRenderer",
-    category: "Icons & Utilities",
-    summary: "Render declarative JSON UI trees or uploaded .json files into live interactive solidUI components.",
-    sourcePath: "src/components/_common/jsonRenderer/index.tsx",
-    importStatement: 'import { JsonTreeRenderer } from "../components/_common/jsonRenderer";',
-    exports: ["JsonTreeRenderer", "JsonTreeRendererProps", "JsonUiNode"],
-    details: [
-      "Maps JSON node types (Card, Stack, Row, Grid, Heading, Text, Badge, Button, Input, Progress, Switch, Accordion, Canvas) to solidUI components.",
-      "Supports interactive onAction callbacks and graceful fallback rendering for unknown node types.",
-    ],
-    props: [
-      { name: "tree", type: "JsonUiNode | JsonUiNode[]", description: "Root JSON UI node or array of nodes." },
-      { name: "onAction", type: "(action: string, node: JsonUiNode) => void", description: "Callback fired on button clicks, switch toggles, and input changes." },
-    ],
-    usageCode: `import { JsonTreeRenderer } from "../components/_common/jsonRenderer";
-
-export function DynamicCard() {
-  return (
-    <JsonTreeRenderer
-      tree={{
-        type: "Card",
-        props: { title: "Dynamic UI" },
-        children: [{ type: "Button", props: { label: "Run", variant: "primary" } }],
-      }}
-    />
-  );
-}`,
-  },
-  {
     slug: "draggable",
     name: "Draggable",
     category: "Icons & Utilities",

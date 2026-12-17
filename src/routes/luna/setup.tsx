@@ -3,14 +3,21 @@ import type { JSX } from "@solidjs/web/jsx-runtime";
 import { Title } from "@solidjs/meta";
 import { CodeBlock } from "../../inspector/CodeBlock";
 import { LunaNav } from "../../luna/LunaNav";
+import { WasmLuna } from "../../luna/WasmLuna";
+import counterDoc from "../../../luna/screens/counter.json?raw";
+import counterArtifact from "../../luna/artifacts/counter.artifact.json";
 
 interface Step {
   title: string;
   body: JSX.Element;
   code?: { title: string; language: string; code: string };
+  /** a live result, drawn by the thing the step set up */
+  demo?: () => JSX.Element;
 }
 
 const MANIFEST = "https://solid-ui-eta.vercel.app/luna/manifest.json";
+/** sha256 of public/luna/manifest.json; `shasum -a 256 public/luna/manifest.json` prints it. Update it when the manifest changes. */
+const MANIFEST_SHA = "239c655330a5ae6920c555e92125e48c63191a8938bdd57628c56591dd37c965";
 
 /** A function, so the JSX is built while rendering (Solid cannot build it at import time). */
 const makeSteps = (): Step[] => [
@@ -25,11 +32,11 @@ const makeSteps = (): Step[] => [
     code: {
       title: "Terminal",
       language: "sh",
-      code: `git clone <the Luna repository> luna
+      code: `git clone https://github.com/ssshashank/Luna.git luna
 cd luna
 cargo build --release
-export PATH="$PWD/target/release:$PATH"
-luna        # prints usage`,
+export PATH="$PWD/target/release:$PATH"   # or: export LUNA_BIN=$PWD/target/release/luna
+luna                                       # prints usage`,
     },
   },
   {
@@ -43,9 +50,12 @@ luna        # prints usage`,
     code: {
       title: "Terminal",
       language: "sh",
-      code: `# the registry, from the link
-curl -s ${MANIFEST} | shasum -a 256
-export REGISTRY="${MANIFEST}#sha256=<the hash from the line above>"`,
+      code: `# in this repo the manifest is a file: public/luna/manifest.json
+export REGISTRY=public/luna/manifest.json
+
+# in another app, use the published link, pinned by hash
+curl -s ${MANIFEST} | shasum -a 256       # ${MANIFEST_SHA}
+export REGISTRY="${MANIFEST}#sha256=${MANIFEST_SHA}"`,
     },
   },
   {
@@ -57,21 +67,9 @@ export REGISTRY="${MANIFEST}#sha256=<the hash from the line above>"`,
       </p>
     ),
     code: {
-      title: "counter.json",
+      title: "luna/screens/counter.json",
       language: "json",
-      code: `{
-  "specVersion": "1",
-  "state": { "count": { "type": "number", "initial": 0 } },
-  "root": {
-    "kind": "component", "name": "Card", "props": { "title": "Counter" },
-    "children": [
-      { "kind": "component", "name": "Text",
-        "props": { "text": { "fn": "concat", "args": ["Count: ", { "bind": "state.count" }] } } },
-      { "kind": "component", "name": "Button", "props": { "label": "Add", "variant": "primary" },
-        "on": { "press": [{ "action": "state.update", "target": "count", "op": "inc" }] } }
-    ]
-  }
-}`,
+      code: counterDoc.trim(),
     },
   },
   {
@@ -85,15 +83,23 @@ export REGISTRY="${MANIFEST}#sha256=<the hash from the line above>"`,
     code: {
       title: "Terminal",
       language: "sh",
-      code: `luna check counter.json --registry "$REGISTRY"
-luna build counter.json --registry "$REGISTRY" --strip -o src/counter.artifact.json`,
+      code: `luna check luna/screens/counter.json --registry "$REGISTRY"
+luna build luna/screens/counter.json --registry "$REGISTRY" --strip -o src/luna/artifacts/counter.artifact.json
+
+# or, every file in luna/screens at once (no Node needed)
+luna check --dir luna/screens --registry "$REGISTRY"
+luna build --dir luna/screens --out src/luna/artifacts --registry "$REGISTRY" --strip
+
+# the same two, as npm scripts in this repo
+npm run luna:check
+npm run luna:build`,
     },
   },
   {
     title: "Add the Luna kit to your Solid app",
     body: (
       <>
-        <p>Copy two folders from solidUI into your app. Nothing in solidUI itself changes.</p>
+        <p>This repo already has them. In your own app, copy these into <code>src/luna</code>. Nothing in solidUI itself changes.</p>
         <ul class="mt-2 list-disc pl-5">
           <li>
             <code>src/luna/web/</code>: the Rust runtime compiled to wasm (about 112 KB gzip) and its small DOM host. It is generated, so do
@@ -122,12 +128,18 @@ luna build counter.json --registry "$REGISTRY" --strip -o src/counter.artifact.j
       title: "src/routes/counter.tsx",
       language: "tsx",
       code: `import { WasmLuna } from "../luna/WasmLuna";
-import artifact from "../counter.artifact.json";
+import artifact from "../luna/artifacts/counter.artifact.json";
 
 export default function Counter() {
   return <WasmLuna artifact={artifact} />;
 }`,
     },
+    demo: () => (
+      <div class="rounded-md border border-border-subtle bg-bg-surface-2 p-3">
+        <p class="mb-2 font-mono text-[10px] uppercase tracking-wider text-text-tertiary">Result: this is the artifact above, running</p>
+        <WasmLuna artifact={counterArtifact} />
+      </div>
+    ),
   },
   {
     title: "Let an AI agent write the documents",
@@ -301,6 +313,7 @@ export default function LunaSetup() {
                       <CodeBlock title={s.code.title} language={s.code.language} code={s.code.code} />
                     </div>
                   )}
+                  {s.demo && <div class="mt-3">{s.demo()}</div>}
                 </div>
               </div>
             </li>

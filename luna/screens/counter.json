@@ -1,0 +1,14 @@
+{
+  "specVersion": "1",
+  "meta": { "registry": "solidui" },
+  "state": { "count": { "type": "number", "initial": 0 } },
+  "root": {
+    "kind": "component", "name": "Card", "props": { "title": "Counter" },
+    "children": [
+      { "kind": "component", "name": "Text",
+        "props": { "text": { "fn": "concat", "args": ["Count: ", { "bind": "state.count" }] } } },
+      { "kind": "component", "name": "Button", "props": { "label": "Add", "variant": "primary" },
+        "on": { "press": [{ "action": "state.update", "target": "count", "op": "inc" }] } }
+    ]
+  }
+}

@@ -374,9 +374,6 @@ export function CanvasStudio() {
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm font-semibold text-text-primary">Embed in Solid 2.0</h2>
               <div class="flex items-center gap-3 text-xs">
-                <a href="/json-ui" class="font-medium text-primary-500 no-underline hover:underline">
-                  Test JSON in Studio →
-                </a>
                 <a href="/guides/canvas-flow-and-draggable" class="font-medium text-text-secondary no-underline hover:text-text-primary hover:underline">
                   Read Guide →
                 </a>

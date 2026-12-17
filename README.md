@@ -22,11 +22,11 @@
 
 | Module | Route | Highlights |
 | :--- | :--- | :--- |
-| 🧩 **Component Catalog** | `/overview` | 79+ primitives · Preview \| Code \| JSON tabs |
+| 🧩 **Component Catalog** | `/overview` | 79+ primitives · Preview \| Code \| Luna tabs |
 | 📋 **Sprint Kanban & Draggable** | `/components/kanban` | Flicker-free drag-and-drop · Undo toast |
 | 🔀 **Code Diff Viewer** | `/components/diff-viewer` | Split/Unified diffs · `j/k/v/s/?` shortcuts |
 | 🎨 **Canvas & Workflow Builder** | `/canvas` | FlowScript syntax · `Trigger`/`Action`/`If-Else` nodes |
-| 🧠 **JSON Tree → Live UI** | `/json-ui` | Split editor/preview · SSR & CSR recipes |
+| 🌙 **Luna** | `/luna` | JSON UI that agents write · compiler-checked · Setup guide |
 | ⚡ **Solid Realtime Engine** | `/realtime` | 20 primitives · rooms, locks, offline queues |
 | 📊 **SVG Graphs & Charts** | `/graphs` | 13 zero-dependency chart types |
 | 🎞️ **Motion & View Transitions** | `/motion` | 17 spring/easing & `startViewTransition()` demos |
@@ -87,23 +87,16 @@ export function ProfileCard() {
 }
 ```
 
-### 2. Declarative JSON → Live UI (SSR & CSR)
+### 2. Luna: JSON UI that agents write
+
+An agent writes Luna JSON, a Rust compiler checks it against the solidUI registry, and solidUI components draw it. Steps: `/luna/setup`.
 
 ```tsx
-import { JsonTreeRenderer, type JsonUiNode } from "./src/components/_common/jsonRenderer";
-
-const tree: JsonUiNode = {
-  type: "Card",
-  props: { title: "Edge Cluster Deployment", subtitle: "Rendered from JSON" },
-  children: [
-    { type: "Badge", props: { label: "Solid 2.0 SSR" } },
-    { type: "Progress", props: { label: "Hydration", value: 92, variant: "success" } },
-    { type: "Button", props: { label: "Deploy", variant: "primary", action: "deploy:start" } },
-  ],
-};
+import { WasmLuna } from "./src/luna/WasmLuna";
+import artifact from "./counter.artifact.json";   // from: luna build counter.json --registry <manifest> --strip
 
 export function DynamicPanel() {
-  return <JsonTreeRenderer tree={tree} onAction={(action) => console.log(action)} />;
+  return <WasmLuna artifact={artifact} />;
 }
 ```
 

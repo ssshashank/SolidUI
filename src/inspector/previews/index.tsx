@@ -69,7 +69,7 @@ import {
   VirtualizedTablePreview,
   WithLoaderPreview,
 } from "./feedback";
-import { A11yPreview, CanvasPreview, DiffViewerPreview, DraggablePreview, HighlighterPreview, IconsPreview, JsonRendererPreview, KanbanPreview, ReactivePreview, StickyNotesPreview, UtilsPreview } from "./utilities";
+import { A11yPreview, CanvasPreview, DiffViewerPreview, DraggablePreview, HighlighterPreview, IconsPreview, KanbanPreview, ReactivePreview, StickyNotesPreview, UtilsPreview } from "./utilities";
 import {
   WasmBridgePreview,
   WasmHasherPreview,
@@ -176,7 +176,6 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   "ai-context": AIContextPreview,
   "ai-artifact": AIArtifactPreview,
   canvas: CanvasPreview,
-  "json-renderer": JsonRendererPreview,
   draggable: DraggablePreview,
   kanban: KanbanPreview,
   "sticky-notes": StickyNotesPreview,

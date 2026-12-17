@@ -83,12 +83,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/json-ui";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/json-ui"), Extract<"default", keyof typeof import("./src/routes/json-ui")>>>;
-      $$route?: undefined;
-    },
-    {
       path: "/luna-docs/:slug";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/[slug]"), Extract<"default", keyof typeof import("./src/routes/luna-docs/[slug]")>>>;
@@ -294,14 +288,6 @@ declare module "virtual:file-routes" {
       id: "/guides/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/guides/index"), Extract<"default", keyof typeof import("./src/routes/guides/index")>>>;
-      $$route?: undefined;
-      children?: undefined;
-    },
-    {
-      path: "/json-ui";
-      id: "/json-ui";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/json-ui"), Extract<"default", keyof typeof import("./src/routes/json-ui")>>>;
       $$route?: undefined;
       children?: undefined;
     },

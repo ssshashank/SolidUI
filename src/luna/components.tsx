@@ -10,6 +10,9 @@ import { Tabs, TabsList, TabsTrigger, useTabs } from "../components/_common/tabs
 import { TimePicker } from "../components/_common/timePicker";
 import { Avatar } from "../components/_common/avatar";
 import { Card } from "../components/_common/card";
+import { Drawer } from "../components/_common/drawer";
+import { FileTree, type FileTreeNode } from "../components/_common/fileTree";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/_common/popover";
 import { DatePicker } from "../components/_common/datePicker";
 import { EmptyState } from "../components/_common/emptyState";
 import { Image } from "../components/_common/image";
@@ -253,6 +256,65 @@ export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
       />
     </div>
   ),
+  // Compound: the panel is Drawer + Content + Header + Title + Body; closing it (button, Escape, backdrop) fires "close"
+  Drawer: (c) => (
+    <Drawer open={c.p("open") === true} side={c.p("side") ?? "right"} size={c.p("size") ?? "md"} onOpenChange={(v) => !v && c.emit("close")}>
+      <Drawer.Content side={c.p("side") ?? "right"} size={c.p("size") ?? "md"}>
+        <Show when={c.p("title")}>
+          <Drawer.Header>
+            <Drawer.Title>{str(c.p("title"))}</Drawer.Title>
+          </Drawer.Header>
+        </Show>
+        <Drawer.Body>{c.children}</Drawer.Body>
+      </Drawer.Content>
+    </Drawer>
+  ),
+  Popover: (c) => (
+    <Popover>
+      <PopoverTrigger>{str(c.p("label"))}</PopoverTrigger>
+      <PopoverContent>{c.children}</PopoverContent>
+    </Popover>
+  ),
+  // solidUI's Breadcrumb reads the router; a document gives a plain list, so the kit draws it. Only safe links are made links.
+  Breadcrumb: (c) => {
+    const items = () => (Array.isArray(c.p("items")) ? (c.p("items") as { label?: unknown; href?: unknown }[]) : []);
+    const safe = (h: unknown) => (typeof h === "string" && /^(https:|mailto:|\/(?!\/)|#)/.test(h) ? h : undefined);
+    return (
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
+          <For each={items()}>
+            {(it, i) => (
+              <li class="flex items-center gap-1.5">
+                <Show when={i() > 0}>
+                  <span aria-hidden="true">/</span>
+                </Show>
+                <Show when={safe(it.href) && i() < items().length - 1} fallback={<span aria-current={i() === items().length - 1 ? "page" : undefined} class={i() === items().length - 1 ? "text-text-primary" : ""}>{str(it.label)}</span>}>
+                  <a href={safe(it.href)} class="hover:text-text-primary hover:underline">{str(it.label)}</a>
+                </Show>
+              </li>
+            )}
+          </For>
+        </ol>
+      </nav>
+    );
+  },
+  // The document gives a flat list (id, name, type, parent); FileTree wants nested nodes
+  FileTree: (c) => {
+    const nodes = () => {
+      const flat = (Array.isArray(c.p("nodes")) ? c.p("nodes") : []) as { id: string; name: string; type: string; parent?: string; badge?: string }[];
+      const byId = new Map<string, FileTreeNode>();
+      for (const n of flat) byId.set(String(n.id), { id: String(n.id), name: str(n.name), type: n.type === "folder" ? "folder" : "file", badge: n.badge, children: n.type === "folder" ? [] : undefined });
+      const top: FileTreeNode[] = [];
+      for (const n of flat) {
+        const me = byId.get(String(n.id))!;
+        const parent = n.parent != null ? byId.get(String(n.parent)) : undefined;
+        if (parent && parent.type === "folder" && parent !== me) parent.children!.push(me);
+        else top.push(me);
+      }
+      return top;
+    };
+    return <FileTree nodes={nodes()} onSelect={(node) => c.emit("select", { id: node.id })} />;
+  },
   Tabs: (c) => (
     <Tabs defaultValue={str(c.p("value")) || (Array.isArray(c.p("tabs")) ? str((c.p("tabs") as unknown[])[0]) : "")}>
       <TabsSync c={c} />

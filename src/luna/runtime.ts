@@ -1,0 +1,96 @@
+import { createSignal } from "solid-js";
+import type { LunaAction, LunaArtifact, Operand } from "./types";
+
+type Payload = Record<string, unknown> | undefined;
+
+const isBind = (v: unknown): v is { bind: string } => v !== null && typeof v === "object" && "bind" in (v as object);
+const isFn = (v: unknown): v is { fn: string; args: Operand[] } => v !== null && typeof v === "object" && "fn" in (v as object);
+export const isDynamic = (v: unknown) => isBind(v) || isFn(v);
+
+const FN: Record<string, (...a: any[]) => unknown> = {
+  eq: (a, b) => a === b,
+  neq: (a, b) => a !== b,
+  gt: (a, b) => a > b,
+  gte: (a, b) => a >= b,
+  lt: (a, b) => a < b,
+  lte: (a, b) => a <= b,
+  not: (a) => !a,
+  and: (...a) => a.every(Boolean),
+  or: (...a) => a.some(Boolean),
+  add: (...a) => a.reduce((x, y) => x + y, 0),
+  sub: (a, b) => a - b,
+  mul: (...a) => a.reduce((x, y) => x * y, 1),
+  min: (...a) => Math.min(...a),
+  max: (...a) => Math.max(...a),
+  concat: (...a) => a.map((x) => (x == null ? "" : String(x))).join(""),
+  length: (a) => (a == null ? 0 : String(a).length),
+};
+
+export interface LunaRuntime {
+  /** Evaluate a literal / binding / expression. Inside a reactive scope this tracks the state it reads. */
+  value(v: unknown, payload?: Payload): unknown;
+  /** Run an event's actions in order. Each action sees the writes of the ones before it. */
+  run(actions: LunaAction[] | undefined, payload?: Payload): void;
+  /** Current value of a state (tracked). */
+  get(name: string): unknown;
+  /** Called for nav.go and resource.refetch, which the host app decides how to perform. */
+  onNavigate?: (to: string) => void;
+  onRefetch?: (resource: string) => void;
+}
+
+const DEFAULTS = { string: "", number: 0, boolean: false } as const;
+
+/**
+ * Luna's state model on Solid signals: one signal per declared state for reactivity, plus a plain mirror that handlers
+ * read and write synchronously. Solid 2.0 reads lag writes until the microtask, but Luna's semantics are that the second
+ * action of a handler sees the first action's write, so handlers never read signals.
+ */
+export function createLunaRuntime(art: Pick<LunaArtifact, "state">, hooks: Pick<LunaRuntime, "onNavigate" | "onRefetch"> = {}): LunaRuntime {
+  const mirror: Record<string, unknown> = {};
+  const sig: Record<string, { get: () => unknown; set: (v: unknown) => void }> = {};
+  for (const [name, d] of Object.entries(art.state ?? {})) {
+    mirror[name] = d.initial !== undefined ? d.initial : DEFAULTS[d.type];
+    const [get, set] = createSignal<unknown>(mirror[name]);
+    sig[name] = { get, set: (v) => set(() => v) };
+  }
+  const write = (name: string, v: unknown) => {
+    mirror[name] = v;
+    sig[name]?.set(v);
+  };
+  const readState = (path: string, reactive: boolean) => {
+    const [, head, ...rest] = path.split(".");
+    let cur: unknown = reactive ? sig[head]?.get() : mirror[head];
+    for (const k of rest) cur = cur == null ? cur : (cur as Record<string, unknown>)[k];
+    return cur;
+  };
+  const evalv = (v: unknown, payload: Payload, reactive: boolean): unknown => {
+    if (isBind(v)) {
+      const parts = v.bind.split(".");
+      if (parts[0] === "event") return payload?.[parts[1]];
+      return readState(v.bind, reactive);
+    }
+    if (isFn(v)) {
+      if (v.fn === "if") return evalv(v.args[0], payload, reactive) ? evalv(v.args[1], payload, reactive) : evalv(v.args[2], payload, reactive);
+      const f = FN[v.fn];
+      if (!f) throw new Error(`Luna: unknown function '${v.fn}'`);
+      return f(...v.args.map((a) => evalv(a, payload, reactive)));
+    }
+    return v;
+  };
+  const rt: LunaRuntime = {
+    ...hooks,
+    value: (v, payload) => evalv(v, payload, true),
+    get: (name) => sig[name]?.get(),
+    run(actions, payload) {
+      for (const a of actions ?? []) {
+        if (a.action === "state.set") write(a.target!, evalv(a.value, payload, false));
+        else if (a.action === "state.update") {
+          const cur = mirror[a.target!] as number, by = a.by ?? 1;
+          write(a.target!, a.op === "inc" ? cur + by : a.op === "dec" ? cur - by : !mirror[a.target!]);
+        } else if (a.action === "nav.go") rt.onNavigate?.(a.to!);
+        else if (a.action === "resource.refetch") rt.onRefetch?.(a.resource!);
+      }
+    },
+  };
+  return rt;
+}

@@ -1,0 +1,75 @@
+{
+  "artifactVersion": "1",
+  "pins": {
+    "spec": "1",
+    "compiler": "0.1.0",
+    "registry": {
+      "solidui": "0.2.0#sha256:a7f28ea298bb5776cf25d6cc4cc87ba83f2e9dc2eae2b7b1b14cf6fb0964b153"
+    }
+  },
+  "state": {
+    "count": {
+      "initial": 0,
+      "type": "number"
+    }
+  },
+  "nodes": [
+    {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Card",
+      "parent": null,
+      "props": {
+        "title": "Counter"
+      },
+      "source": "/root"
+    },
+    {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Row",
+      "parent": 0,
+      "props": {
+        "gap": "md"
+      },
+      "source": "/root/children/0"
+    },
+    {
+      "key": "@/root/children/0/children/0",
+      "kind": "component",
+      "name": "Heading",
+      "parent": 1,
+      "props": {
+        "level": 2,
+        "text": {
+          "bind": "state.count"
+        }
+      },
+      "source": "/root/children/0/children/0"
+    },
+    {
+      "key": "@/root/children/0/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 1,
+      "props": {
+        "disabled": false,
+        "label": "Add",
+        "loading": false,
+        "size": "sm",
+        "variant": "primary"
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.update",
+            "op": "inc",
+            "target": "count"
+          }
+        ]
+      },
+      "source": "/root/children/0/children/1"
+    }
+  ],
+  "contentHash": "sha256:3f3a6997217da92070ef2edf190b888d4713443f782b0057a520fe3197a2f750"
+}

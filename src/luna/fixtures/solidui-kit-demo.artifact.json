@@ -1,0 +1,365 @@
+{
+  "artifactVersion": "1",
+  "pins": {
+    "spec": "1",
+    "compiler": "0.1.0",
+    "registry": {
+      "solidui": "0.2.0#sha256:a7f28ea298bb5776cf25d6cc4cc87ba83f2e9dc2eae2b7b1b14cf6fb0964b153"
+    }
+  },
+  "state": {
+    "agree": {
+      "initial": false,
+      "type": "boolean"
+    },
+    "alerts": {
+      "initial": false,
+      "type": "boolean"
+    },
+    "count": {
+      "initial": 42,
+      "type": "number"
+    },
+    "liked": {
+      "initial": false,
+      "type": "boolean"
+    },
+    "name": {
+      "initial": "",
+      "type": "string"
+    },
+    "step": {
+      "initial": 1,
+      "type": "number"
+    }
+  },
+  "nodes": [
+    {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Card",
+      "parent": null,
+      "props": {
+        "subtitle": "Every line here is driven by state",
+        "title": "Kit demo"
+      },
+      "source": "/root"
+    },
+    {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Input",
+      "parent": 0,
+      "props": {
+        "disabled": false,
+        "inputType": "text",
+        "label": "Name",
+        "placeholder": "",
+        "value": {
+          "bind": "state.name"
+        }
+      },
+      "on": {
+        "change": [
+          {
+            "action": "state.set",
+            "target": "name",
+            "value": {
+              "bind": "event.value"
+            }
+          }
+        ]
+      },
+      "source": "/root/children/0"
+    },
+    {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Heading",
+      "parent": 0,
+      "props": {
+        "level": 3,
+        "text": {
+          "args": [
+            "Hello, ",
+            {
+              "bind": "state.name"
+            }
+          ],
+          "fn": "concat"
+        }
+      },
+      "visible": {
+        "args": [
+          {
+            "args": [
+              {
+                "bind": "state.name"
+              }
+            ],
+            "fn": "length"
+          },
+          0
+        ],
+        "fn": "gt"
+      },
+      "source": "/root/children/1"
+    },
+    {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Checkbox",
+      "parent": 0,
+      "props": {
+        "checked": {
+          "bind": "state.agree"
+        },
+        "disabled": false,
+        "label": "I agree"
+      },
+      "on": {
+        "change": [
+          {
+            "action": "state.set",
+            "target": "agree",
+            "value": {
+              "bind": "event.checked"
+            }
+          }
+        ]
+      },
+      "source": "/root/children/2"
+    },
+    {
+      "key": "@/root/children/3",
+      "kind": "component",
+      "name": "Switch",
+      "parent": 0,
+      "props": {
+        "checked": {
+          "bind": "state.alerts"
+        },
+        "disabled": false,
+        "label": "Alerts"
+      },
+      "on": {
+        "change": [
+          {
+            "action": "state.set",
+            "target": "alerts",
+            "value": {
+              "bind": "event.checked"
+            }
+          }
+        ]
+      },
+      "source": "/root/children/3"
+    },
+    {
+      "key": "@/root/children/4",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+        "text": "Alerts are on."
+      },
+      "visible": {
+        "bind": "state.alerts"
+      },
+      "source": "/root/children/4"
+    },
+    {
+      "key": "@/root/children/5",
+      "kind": "component",
+      "name": "Progress",
+      "parent": 0,
+      "props": {
+        "indeterminate": false,
+        "label": "Step",
+        "value": {
+          "args": [
+            {
+              "bind": "state.step"
+            },
+            25
+          ],
+          "fn": "mul"
+        },
+        "variant": "primary"
+      },
+      "source": "/root/children/5"
+    },
+    {
+      "key": "@/root/children/6",
+      "kind": "component",
+      "name": "Row",
+      "parent": 0,
+      "props": {
+        "gap": "md"
+      },
+      "source": "/root/children/6"
+    },
+    {
+      "key": "@/root/children/6/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 7,
+      "props": {
+        "disabled": {
+          "args": [
+            {
+              "bind": "state.step"
+            },
+            1
+          ],
+          "fn": "lte"
+        },
+        "label": "Back",
+        "loading": false,
+        "size": "sm",
+        "variant": "secondary"
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.update",
+            "op": "dec",
+            "target": "step"
+          }
+        ]
+      },
+      "source": "/root/children/6/children/0"
+    },
+    {
+      "key": "@/root/children/6/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 7,
+      "props": {
+        "disabled": {
+          "args": [
+            {
+              "bind": "state.step"
+            },
+            4
+          ],
+          "fn": "gte"
+        },
+        "label": "Next",
+        "loading": false,
+        "size": "sm",
+        "variant": "primary"
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.update",
+            "op": "inc",
+            "target": "step"
+          }
+        ]
+      },
+      "source": "/root/children/6/children/1"
+    },
+    {
+      "key": "@/root/children/7",
+      "kind": "component",
+      "name": "Row",
+      "parent": 0,
+      "props": {
+        "gap": "md"
+      },
+      "source": "/root/children/7"
+    },
+    {
+      "key": "@/root/children/7/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 10,
+      "props": {
+        "text": {
+          "args": [
+            {
+              "bind": "state.count"
+            },
+            " likes"
+          ],
+          "fn": "concat"
+        }
+      },
+      "source": "/root/children/7/children/0"
+    },
+    {
+      "key": "@/root/children/7/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 10,
+      "props": {
+        "disabled": false,
+        "label": {
+          "args": [
+            {
+              "bind": "state.liked"
+            },
+            "Liked",
+            "Like"
+          ],
+          "fn": "if"
+        },
+        "loading": false,
+        "size": "sm",
+        "variant": {
+          "args": [
+            {
+              "bind": "state.liked"
+            },
+            "secondary",
+            "primary"
+          ],
+          "fn": "if"
+        }
+      },
+      "on": {
+        "press": [
+          {
+            "action": "state.set",
+            "target": "count",
+            "value": {
+              "args": [
+                {
+                  "bind": "state.liked"
+                },
+                {
+                  "args": [
+                    {
+                      "bind": "state.count"
+                    },
+                    1
+                  ],
+                  "fn": "sub"
+                },
+                {
+                  "args": [
+                    {
+                      "bind": "state.count"
+                    },
+                    1
+                  ],
+                  "fn": "add"
+                }
+              ],
+              "fn": "if"
+            }
+          },
+          {
+            "action": "state.update",
+            "op": "toggle",
+            "target": "liked"
+          }
+        ]
+      },
+      "source": "/root/children/7/children/1"
+    }
+  ],
+  "contentHash": "sha256:cd70e397762f89dab11bcf338d6a445e197e8184b1ae36d1dea7d0fe9ad83eee"
+}

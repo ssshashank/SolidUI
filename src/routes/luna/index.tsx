@@ -15,7 +15,7 @@ const NUMBERS = [
   ["138", "conformance fixtures every implementation must pass"],
   ["27 + 20", "runtime tests and real-Chrome SDK checks"],
   ["24", "components in the solidui registry"],
-  ["~99 KB", "runtime, wasm, gzip"],
+  ["~112 KB", "runtime, wasm, gzip"],
 ];
 
 const WHAT_RUNS_WHERE = [

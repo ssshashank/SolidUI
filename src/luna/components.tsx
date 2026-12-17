@@ -1,8 +1,13 @@
-import { For, Show } from "solid-js";
+import { For, Show, createEffect } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { Accordion, AccordionItem } from "../components/_common/accordion";
 import { Button, type ButtonSize, type ButtonVariant } from "../components/_common/button";
+import { Copyable } from "../components/_common/copyable";
+import { MultiSelect } from "../components/_common/multiSelect";
+import { StatusDot, type ContainerStatusType } from "../components/_common/statusDot";
+import { Tabs, TabsList, TabsTrigger, useTabs } from "../components/_common/tabs";
+import { TimePicker } from "../components/_common/timePicker";
 import { Avatar } from "../components/_common/avatar";
 import { Card } from "../components/_common/card";
 import { DatePicker } from "../components/_common/datePicker";
@@ -40,6 +45,31 @@ export const parseDate = (v: unknown): Date | null => {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 };
 export const formatDate = (d: Date | null) => (d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "");
+
+
+/** Keeps the Tabs context in step with the bound `value` prop and reports user picks as `change`. Lives inside <Tabs> so it can use its context. */
+function TabsSync(props: { c: Ctx }) {
+  const ctx = useTabs();
+  createEffect(
+    () => str(props.c.p("value")),
+    (v) => {
+      if (v && v !== ctx.activeTab()) ctx.setActiveTab(v);
+    },
+  );
+  createEffect(
+    () => ctx.activeTab(),
+    (v) => {
+      if (v && v !== str(props.c.p("value"))) props.c.emit("change", { value: v });
+    },
+  );
+  return null;
+}
+const splitList = (v: unknown) => str(v).split(",").map((s) => s.trim()).filter(Boolean);
+const toTime = (v: unknown) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(str(v));
+  return m ? { hours: Number(m[1]), minutes: Number(m[2]) } : null;
+};
+const fromTime = (t: { hours: number; minutes: number } | null) => (t ? `${pad(t.hours)}:${pad(t.minutes)}` : "");
 
 export const LUNA_COMPONENTS: Record<string, (c: Ctx) => JSX.Element> = {
   Stack: (c) => <div class={["flex flex-col", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
@@ -223,6 +253,42 @@ export const LUNA_COMPONENTS: Record<string, (c: Ctx) => JSX.Element> = {
       />
     </div>
   ),
+  Tabs: (c) => (
+    <Tabs defaultValue={str(c.p("value")) || (Array.isArray(c.p("tabs")) ? str((c.p("tabs") as unknown[])[0]) : "")}>
+      <TabsSync c={c} />
+      <TabsList>
+        <For each={Array.isArray(c.p("tabs")) ? (c.p("tabs") as unknown[]).map(str) : []}>{(name) => <TabsTrigger value={name}>{name}</TabsTrigger>}</For>
+      </TabsList>
+    </Tabs>
+  ),
+  MultiSelect: (c) => (
+    <MultiSelect
+      options={(Array.isArray(c.p("options")) ? (c.p("options") as unknown[]) : []).map((o) => ({ value: str(o), label: str(o) }))}
+      value={splitList(c.p("value"))}
+      mode={c.p("mode") === "single" ? "single" : "multiple"}
+      placeholder={str(c.p("placeholder")) || "Select..."}
+      searchable={c.p("searchable") !== false}
+      disabled={c.p("disabled") === true}
+      onChange={(values) => c.emit("change", { value: values.join(",") })}
+    />
+  ),
+  TimePicker: (c) => (
+    <div class="flex flex-col gap-1">
+      <Show when={c.p("label")}>
+        <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
+      </Show>
+      <TimePicker format={c.p("format") === "12h" ? "12h" : "24h"} value={toTime(c.p("value"))} onChange={(v) => c.emit("change", { value: fromTime(v) })} />
+    </div>
+  ),
+  StatusDot: (c) => (
+    <span class="inline-flex items-center gap-2">
+      <StatusDot status={str(c.p("status")) as ContainerStatusType} size={Number(c.p("size")) || 8} />
+      <Show when={c.p("label")}>
+        <span class="text-xs text-text-secondary">{str(c.p("label"))}</span>
+      </Show>
+    </span>
+  ),
+  Copyable: (c) => <Copyable value={str(c.p("value"))} display={c.p("display") == null ? undefined : str(c.p("display"))} showOnHover={false} iconPosition="end" />,
 };
 
 /** Components named in registry/solidui that this kit does not implement yet (see Unsupported in LunaRenderer). */

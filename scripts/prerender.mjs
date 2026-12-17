@@ -20,6 +20,16 @@ const GUIDES_DIR = path.join(ROOT, "content", "guides");
 function collectRoutes() {
   const routes = ["/", "/overview", "/motion", "/performance", "/mcp", "/skills", "/guides", "/graphs", "/realtime"];
 
+  // Luna: the pages under src/routes/luna (each is a file route; the wasm runtime and compiler load in the browser)
+  const lunaDir = path.join(ROOT, "src", "routes", "luna");
+  if (fs.existsSync(lunaDir)) {
+    for (const file of fs.readdirSync(lunaDir, { withFileTypes: true })) {
+      if (!file.isFile() || !file.name.endsWith(".tsx")) continue;
+      const name = file.name.replace(/\.tsx$/, "");
+      routes.push(name === "index" ? "/luna" : `/luna/${name}`);
+    }
+  }
+
   const catalogRaw = fs.readFileSync(CATALOG_PATH, "utf8");
   for (const match of catalogRaw.matchAll(/\n\s+slug:\s*"([^"]+)"/g)) {
     routes.push(`/components/${match[1]}`);

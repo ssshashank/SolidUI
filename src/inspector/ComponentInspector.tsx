@@ -40,6 +40,8 @@ export function ComponentInspector(props: ComponentInspectorProps) {
   const [activeSection, setActiveSection] = createSignal<string>("preview");
 
   /** The Luna document for this component, from the same examples that the Luna registry is tested with. */
+  // the Luna tab exists only for components the Luna registry has; otherwise fall back to Preview
+  const activeTab = () => (stageTab() === "luna" && !lunaDoc() ? "preview" : stageTab());
   const lunaDoc = createMemo(() => {
     const doc = entry();
     return doc ? lunaItem(doc.name) : undefined;
@@ -177,7 +179,7 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                         onClick={() => setStageTab("preview")}
                         class={[
                           "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          stageTab() === "preview"
+                          activeTab() === "preview"
                             ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
                             : "text-text-secondary hover:text-text-primary",
                         ]}
@@ -190,42 +192,43 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                         onClick={() => setStageTab("code")}
                         class={[
                           "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          stageTab() === "code"
+                          activeTab() === "code"
                             ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
                             : "text-text-secondary hover:text-text-primary",
                         ]}
                       >
                         Code
                       </button>
+                      <Show when={lunaDoc()}>
                       <button
                         type="button"
                         ref={motionPress()}
                         onClick={() => setStageTab("luna")}
                         class={[
                           "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          stageTab() === "luna"
+                          activeTab() === "luna"
                             ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
                             : "text-text-secondary hover:text-text-primary",
                         ]}
                       >
                         Luna
                       </button>
+                      </Show>
                     </div>
 
                     <div class="flex items-center gap-3">
-                      <a
-                        href="/luna/setup"
-                        class="font-mono text-[11px] text-primary-500 hover:underline"
-                      >
-                        Set up Luna →
-                      </a>
+                      <Show when={lunaDoc()}>
+                        <a href="/luna/setup" class="font-mono text-[11px] text-primary-500 hover:underline">
+                          Set up Luna →
+                        </a>
+                      </Show>
                       <span class="font-mono text-[11px] text-text-tertiary">
                         &lt;{doc().name} /&gt;
                       </span>
                     </div>
                   </div>
 
-                  <Show when={stageTab() === "preview"}>
+                  <Show when={activeTab() === "preview"}>
                     <div class="overflow-hidden rounded-lg border border-border bg-bg-surface">
                       <div class="flex min-h-[220px] flex-col justify-center p-5 sm:p-6">
                         <Show when={doc()} keyed>
@@ -247,33 +250,15 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       </div>
                     </div>
                   </Show>
-                  <Show when={stageTab() === "code"}>
+                  <Show when={activeTab() === "code"}>
                     <CodeBlock
                       title={`${doc().name} — Code & Usage`}
                       language="tsx"
                       code={doc().usageCode}
                     />
                   </Show>
-                  <Show when={stageTab() === "luna"}>
-                    <Show
-                      when={lunaDoc()}
-                      fallback={
-                        <div class="rounded-lg border border-border bg-bg-surface p-5 text-left">
-                          <p class="text-sm font-medium text-text-primary">{doc().name} is not in the Luna registry yet</p>
-                          <p class="mt-1 text-xs text-text-secondary">
-                            Agents can only use components the registry lists, so there is no Luna document for it. The Setup page shows how to add a
-                            component to the registry.
-                          </p>
-                          <a class="mt-3 inline-block font-mono text-[11px] text-primary-500 hover:underline" href="/luna/setup">
-                            Set up Luna with solidUI →
-                          </a>
-                        </div>
-                      }
-                    >
-                      {(item) => (
-                        <CodeBlock title={`${doc().name} — Luna document`} language="json" code={item().code} />
-                      )}
-                    </Show>
+                  <Show when={activeTab() === "luna" && lunaDoc()}>
+                    {(item) => <CodeBlock title={`${doc().name} — Luna document`} language="json" code={item().code} />}
                   </Show>
                 </section>
 

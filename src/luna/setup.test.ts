@@ -26,6 +26,11 @@ describe("Luna setup stays true", () => {
   it("the manifest's components all have a solidUI adapter", () => {
     const manifest = JSON.parse(read("public/luna/manifest.json"));
     const adapters = read("src/luna/components.tsx");
-    for (const name of Object.keys(manifest.components)) expect(adapters, name).toMatch(new RegExp(`\\b${name}\\b`));
+    const mapped = manifest.implementations["web/solid"].components as Record<string, { import?: string }>;
+    // drawn by hand in components.tsx, or described by a mapping with an import (the generic adapter, src/luna/mapped.tsx)
+    for (const name of Object.keys(manifest.components)) {
+      const byHand = new RegExp(`\\b${name}\\b`).test(adapters);
+      expect(byHand || Boolean(mapped[name]?.import), `${name} has no adapter`).toBe(true);
+    }
   });
 });

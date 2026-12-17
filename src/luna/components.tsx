@@ -71,7 +71,7 @@ const toTime = (v: unknown) => {
 };
 const fromTime = (t: { hours: number; minutes: number } | null) => (t ? `${pad(t.hours)}:${pad(t.minutes)}` : "");
 
-export const LUNA_COMPONENTS: Record<string, (c: Ctx) => JSX.Element> = {
+export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
   Stack: (c) => <div class={["flex flex-col", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
   Row: (c) => <div class={["flex flex-wrap items-center", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
   Grid: (c) => <div class={["grid", GAP[c.p("gap")] ?? "gap-3", COLS[c.p("columns")] ?? "sm:grid-cols-2"]}>{c.children}</div>,

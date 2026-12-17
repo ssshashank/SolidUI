@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";
-import { LUNA_COMPONENTS } from "./components";
+import { LUNA_COMPONENTS } from "./kit";
 import { createLunaRuntime, isDynamic } from "./runtime";
 import type { LunaArtifact, LunaNode } from "./types";
 

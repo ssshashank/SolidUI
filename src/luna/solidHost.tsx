@@ -1,6 +1,7 @@
 import { createSignal } from "solid-js";
 import { render } from "@solidjs/web";
-import { LUNA_COMPONENTS, type Ctx } from "./components";
+import type { Ctx } from "./components";
+import { LUNA_COMPONENTS } from "./kit";
 
 /** What @luna/web's host gives a component implementation (see luna/packages/web/src/host.js). */
 interface HostCtx {

@@ -1,11 +1,23 @@
 import { createSignal, For, Show } from "solid-js";
-import gallery from "../luna/gallery.json";
-import demo2 from "../luna/fixtures/solidui-kit-demo2.artifact.json";
-import counter from "../luna/fixtures/solidui-counter.artifact.json";
-import demo from "../luna/fixtures/solidui-kit-demo.artifact.json";
-import { CodeBlock } from "../inspector/CodeBlock";
-import { LunaRenderer } from "../luna/LunaRenderer";
-import type { LunaArtifact } from "../luna/types";
+import gallery from "../../luna/gallery.json";
+import demo2 from "../../luna/fixtures/solidui-kit-demo2.artifact.json";
+import counter from "../../luna/fixtures/solidui-counter.artifact.json";
+import demo from "../../luna/fixtures/solidui-kit-demo.artifact.json";
+import { CodeBlock } from "../../inspector/CodeBlock";
+import { LunaRenderer } from "../../luna/LunaRenderer";
+import type { LunaArtifact } from "../../luna/types";
+import { LunaNav } from "../../luna/LunaNav";
+import { WasmLuna } from "../../luna/WasmLuna";
+
+type Engine = "rust" | "signals";
+/** The same artifact on the Rust runtime (wasm) or on the Solid kit's own signals runtime. */
+function Run(props: { artifact: LunaArtifact; engine: Engine }) {
+  return (
+    <Show when={props.engine === "rust"} fallback={<LunaRenderer artifact={props.artifact} />}>
+      <WasmLuna artifact={props.artifact} />
+    </Show>
+  );
+}
 
 interface Item {
   name: string;
@@ -23,7 +35,7 @@ const DEMOS: Record<string, LunaArtifact> = {
 };
 
 /** One component: live preview of the compiled artifact, or the Luna JSON an agent writes for it. */
-function Example(props: { item: Item }) {
+function Example(props: { item: Item; engine: Engine }) {
   const [tab, setTab] = createSignal<"preview" | "code">("preview");
   const tabClass = (t: "preview" | "code") =>
     `cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
@@ -47,7 +59,7 @@ function Example(props: { item: Item }) {
       </header>
       {/* both stay mounted: switching to Code and back keeps the preview's state */}
       <div class={["p-4", tab() !== "preview" && "hidden"]}>
-        <LunaRenderer artifact={props.item.artifact as LunaArtifact} />
+        <Run artifact={props.item.artifact as LunaArtifact} engine={props.engine} />
       </div>
       <div class={["p-3", tab() !== "code" && "hidden"]}>
         <CodeBlock code={props.item.code} title={`${props.item.name}.json`} language="json" maxHeight="360px" />
@@ -59,19 +71,36 @@ function Example(props: { item: Item }) {
 /** Luna kit docs: every component of the solidui registry, as the JSON an agent writes and the UI it compiles to. */
 export default function LunaRoute() {
   const [demoName, setDemoName] = createSignal("Kit demo");
+  const [engine, setEngine] = createSignal<Engine>("rust");
   return (
     <main class="mx-auto flex max-w-3xl flex-col gap-8 p-6">
+      <LunaNav />
       <header class="flex flex-col gap-2">
-        <h1 class="text-xl font-semibold text-text-primary">Luna</h1>
+        <h1 class="text-xl font-semibold text-text-primary">Luna components</h1>
         <p class="text-sm text-text-secondary">
           Luna is a JSON UI language that AI agents write. A compiler checks it against a registry of components and
-          produces an artifact; this kit renders that artifact with solidUI components, and state lives in signals.
+          produces an artifact; the Rust runtime keeps the state and the solidUI kit draws the components. Switch the engine to compare it with the kit's own signals runtime.
           Every component below is one small Luna document: the preview is live, and Code is the document itself.
         </p>
         <p class="text-xs text-text-tertiary">
           Registry <code class="font-mono">{gallery.registry}</code> · {items.length} components · manifest at{" "}
           <a class="underline" href="/luna/manifest.json">/luna/manifest.json</a>
         </p>
+        <div class="flex items-center gap-2 pt-1" role="group" aria-label="Engine">
+          <span class="text-xs text-text-secondary">Engine</span>
+          <For each={[["rust", "Rust runtime (wasm)"], ["signals", "Solid signals"]] as const}>
+            {([id, label]) => (
+              <button
+                type="button"
+                aria-pressed={engine() === id ? "true" : "false"}
+                class={["cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium", engine() === id ? "bg-bg-surface-2 text-text-primary" : "text-text-secondary hover:text-text-primary"]}
+                onClick={() => setEngine(id)}
+              >
+                {label}
+              </button>
+            )}
+          </For>
+        </div>
         <nav class="flex flex-wrap gap-1.5 pt-1" aria-label="Components">
           <For each={gallery.groups}>
             {(g) => (
@@ -90,7 +119,7 @@ export default function LunaRoute() {
         {(g) => (
           <section id={`group-${g.replace(/\W+/g, "-")}`} class="flex scroll-mt-6 flex-col gap-3">
             <h2 class="text-base font-semibold text-text-primary">{g}</h2>
-            <For each={items.filter((i) => i.group === g)}>{(item) => <Example item={item} />}</For>
+            <For each={items.filter((i) => i.group === g)}>{(item) => <Example item={item} engine={engine()} />}</For>
           </section>
         )}
       </For>
@@ -109,7 +138,7 @@ export default function LunaRoute() {
         </div>
         {/* an artifact is immutable: keyed so choosing another one mounts a fresh renderer */}
         <Show when={DEMOS[demoName()]} keyed>
-          {(art) => <LunaRenderer artifact={art} />}
+          {(art) => <Run artifact={art} engine={engine()} />}
         </Show>
       </section>
     </main>

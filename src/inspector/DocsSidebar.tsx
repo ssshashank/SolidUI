@@ -109,7 +109,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isRealtimeActive = () => location.pathname === "/realtime";
   const isCanvasActive = () => location.pathname === "/canvas";
   const isJsonUiActive = () => location.pathname === "/json-ui";
-  const isLunaActive = () => location.pathname === "/luna";
+  const isLunaActive = () => location.pathname === "/luna" || location.pathname.startsWith("/luna/");
   const isWebGpuActive = () => location.pathname === "/webgpu";
   const isSkillsActive = () => location.pathname.startsWith("/skills");
   const isLandingActive = () => location.pathname === "/";

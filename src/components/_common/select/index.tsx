@@ -54,8 +54,10 @@ const Select: ParentComponent<SelectType> = (props) => {
     return items().findIndex((i) => i.key === item.key);
   };
 
-  const syncFromValue = (raw: string | string[] | undefined) => {
-    const registered = items();
+  // `known`: the options just given. In Solid 2.0 a signal written in this effect still reads the old value until the flush,
+  // so the effect passes the new list in instead of reading it back (otherwise a preset value shows the placeholder until opened).
+  const syncFromValue = (raw: string | string[] | undefined, known?: SelectItemRecord[]) => {
+    const registered = known?.length ? known : items();
     if (!registered.length) return;
 
     const matchOne = (s: string) =>
@@ -81,7 +83,7 @@ const Select: ParentComponent<SelectType> = (props) => {
     () => [props.options, props.value] as const,
     ([opts, value]) => {
       if (opts?.length) setItems(opts);
-      syncFromValue(value);
+      syncFromValue(value, opts);
     }
   );
 

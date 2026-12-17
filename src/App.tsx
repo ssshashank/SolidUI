@@ -19,9 +19,12 @@ function AppShell(props: { children: JSX.Element }) {
     return p === "/" || p === "/index.html";
   };
 
+  // the Luna documentation is its own site-like shell (header, sidebar): no component-inspector chrome around it
+  const isLunaDocs = () => /^\/luna-docs(\/|$)/.test(location.pathname);
+
   return (
     <Show
-      when={!isLanding()}
+      when={!isLanding() && !isLunaDocs()}
       fallback={
         <div class="min-h-screen w-full bg-bg-base text-text-primary">
           <Loading fallback={<SolidLoader fullHeight label="Loading..." />}>

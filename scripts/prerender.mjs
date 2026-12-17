@@ -20,6 +20,15 @@ const GUIDES_DIR = path.join(ROOT, "content", "guides");
 function collectRoutes() {
   const routes = ["/", "/overview", "/motion", "/performance", "/mcp", "/skills", "/guides", "/graphs", "/realtime"];
 
+  // Luna documentation: one page per Markdown file, one per component, and the playground
+  const lunaDocs = path.join(ROOT, "content", "luna-docs");
+  if (fs.existsSync(lunaDocs)) {
+    routes.push("/luna-docs", "/luna-docs/playground", "/luna-docs/components");
+    for (const f of fs.readdirSync(lunaDocs)) if (f.endsWith(".md")) routes.push(`/luna-docs/${f.replace(/\.md$/i, "")}`);
+    const gallery = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "luna", "gallery.json"), "utf8"));
+    for (const item of gallery.items) routes.push(`/luna-docs/components/${item.name}`);
+  }
+
   // Luna: the pages under src/routes/luna (each is a file route; the wasm runtime and compiler load in the browser)
   const lunaDir = path.join(ROOT, "src", "routes", "luna");
   if (fs.existsSync(lunaDir)) {

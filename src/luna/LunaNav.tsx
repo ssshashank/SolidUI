@@ -2,6 +2,7 @@ import { For } from "solid-js";
 import { useLocation } from "@solidjs/router";
 
 const TABS = [
+  { href: "/luna-docs", label: "Documentation" },
   { href: "/luna", label: "Overview" },
   { href: "/luna/studio", label: "Studio" },
   { href: "/luna/playground", label: "Playground" },

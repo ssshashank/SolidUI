@@ -9,7 +9,9 @@
     return { el, set, ...extra };
   }
   // checkbox / switch share one shape: a label wrapping a real checkbox input
-  function toggle(props, emit, kind) {
+  // image sources: https, or a path on your own site (/assets/a.png, ./a.png). Never javascript:, data: or //host.
+const okSrc = (s) => /^https:\/\//.test(s) || /^\/(?!\/)/.test(s) || /^\.\.?\//.test(s);
+function toggle(props, emit, kind) {
     const w = h("label", kind === "switch" ? "toggle switch" : "toggle check"), i = w.appendChild(h("input")), t = w.appendChild(h("span"));
     i.type = "checkbox"; if (kind === "switch") i.setAttribute("role", "switch");
     i.addEventListener("change", () => emit("change", { checked: i.checked }));
@@ -95,7 +97,7 @@
       let name = "", src = "";
       const draw = () => {
         e.textContent = ""; e.title = name;
-        if (src && /^https:\/\//.test(src)) { img.src = src; img.alt = name; e.appendChild(img); }
+        if (src && okSrc(src)) { img.src = src; img.alt = name; e.appendChild(img); }
         else e.textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("");
       };
       return make(e, { name: (v) => { name = str(v); draw(); }, src: (v) => { src = str(v); draw(); }, shape: (v) => (e.dataset.shape = v) }, props);
@@ -104,7 +106,7 @@
       const f = h("figure", "figure"), img = f.appendChild(h("img")), cap = f.appendChild(h("figcaption"));
       img.addEventListener("click", () => { if (f.dataset.zoom === "1") f.classList.toggle("zoomed"); });
       return make(f, {
-        src: (v) => { const s = str(v); if (/^https:\/\//.test(s)) img.src = s; }, alt: (v) => (img.alt = str(v)), caption: (v) => (cap.textContent = str(v)),
+        src: (v) => { const s = str(v); if (okSrc(s)) img.src = s; }, alt: (v) => (img.alt = str(v)), caption: (v) => (cap.textContent = str(v)),
         aspectRatio: (v) => (img.style.aspectRatio = v === "auto" ? "" : str(v)), zoomable: (v) => (f.dataset.zoom = v ? "1" : ""),
       }, props);
     },
@@ -124,6 +126,50 @@
     Accordion: ({ props }) => {
       const d = h("details", "accordion"), s = d.appendChild(h("summary")), body = d.appendChild(h("div", "accordion-body"));
       return make(d, { title: (v) => (s.textContent = str(v)), open: (v) => (d.open = !!v) }, props, { mount: body });
+    },
+
+    Tabs: ({ props, emit }) => {
+      const e = h("div", "tabs"); e.setAttribute("role", "tablist");
+      let tabs = [], val;
+      const draw = () => {
+        e.textContent = "";
+        for (const name of tabs) {
+          const b = e.appendChild(h("button", "tab")); b.type = "button"; b.textContent = str(name); b.setAttribute("role", "tab");
+          const on = str(name) === str(val ?? tabs[0]); b.dataset.on = on ? "1" : ""; b.setAttribute("aria-selected", String(on));
+          b.addEventListener("click", () => { val = str(name); draw(); emit("change", { value: val }); });
+        }
+      };
+      return make(e, { tabs: (v) => { tabs = v || []; draw(); }, value: (v) => { val = v; draw(); } }, props);
+    },
+    MultiSelect: ({ props, emit }) => {
+      const e = h("div", "multi"), tags = e.appendChild(h("div", "multi-tags")), sel = e.appendChild(h("select", "input"));
+      let opts = [], chosen = [], mode = "multiple", ph = "Select...", dis = false;
+      const draw = () => {
+        tags.textContent = "";
+        for (const v of chosen) { const b = tags.appendChild(h("button", "tag")); b.type = "button"; b.disabled = dis; b.textContent = v + " ×"; b.addEventListener("click", () => { chosen = chosen.filter((x) => x !== v); draw(); emit("change", { value: chosen.join(",") }); }); }
+        sel.textContent = ""; const first = sel.appendChild(h("option")); first.value = ""; first.textContent = chosen.length ? "Add…" : ph;
+        for (const o of opts.map(str)) if (!chosen.includes(o)) { const op = sel.appendChild(h("option")); op.value = op.textContent = o; }
+        sel.disabled = dis; sel.value = "";
+      };
+      sel.addEventListener("change", () => { if (!sel.value) return; chosen = mode === "single" ? [sel.value] : [...chosen, sel.value]; draw(); emit("change", { value: chosen.join(",") }); });
+      return make(e, { options: (v) => { opts = v || []; draw(); }, value: (v) => { chosen = str(v).split(",").map((s) => s.trim()).filter(Boolean); draw(); }, mode: (v) => { mode = v; }, placeholder: (v) => { ph = str(v); draw(); }, disabled: (v) => { dis = !!v; draw(); } }, props);
+    },
+    TimePicker: ({ props, emit }) => {
+      const w = h("label", "field"), label = w.appendChild(h("span", "field-label")), i = w.appendChild(h("input", "input"));
+      i.type = "time";
+      i.addEventListener("input", () => emit("change", { value: i.value }));
+      return make(w, { label: (v) => (label.textContent = str(v)), value: (v) => { const s = str(v).slice(0, 5); if (i.value !== s) i.value = s; }, format: () => {} }, props);
+    },
+    StatusDot: ({ props }) => {
+      const e = h("span", "status"), dot = e.appendChild(h("span", "status-dot")), t = e.appendChild(h("span"));
+      return make(e, { status: (v) => (e.dataset.status = v), label: (v) => (t.textContent = str(v)), size: (v) => { dot.style.width = dot.style.height = (Number(v) || 8) + "px"; } }, props);
+    },
+    Copyable: ({ props }) => {
+      const e = h("span", "copyable"), t = e.appendChild(h("code")), b = e.appendChild(h("button", "copy-btn"));
+      b.type = "button"; b.textContent = "Copy"; let value = "";
+      b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(value); b.textContent = "Copied"; } catch { b.textContent = "Press ⌘C"; } setTimeout(() => (b.textContent = "Copy"), 1200); });
+      let shown;
+      return make(e, { value: (v) => { value = str(v); t.textContent = shown ?? value; }, display: (v) => { shown = v == null ? undefined : str(v); t.textContent = shown ?? value; } }, props);
     },
   };
   window.LunaWebMinimalUi = impl;

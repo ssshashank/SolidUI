@@ -21,11 +21,14 @@ Always reply with ONE JSON document, no markdown fences, no commentary. Check it
 
 - component: `{ "kind": "component", "name": "<registry component>", "props": {...}, "on": {...}, "children": [...] }`
 - element: `{ "kind": "element", "tag": "div", ... }` (plain HTML tag; prefer components)
+  - An element's `props` may be `class`, `id`, `style`, `title`, `alt`, `role`, `lang`, `dir`, `tabindex`, `hidden`, `href`, `src`, `width`, `height`, `target`, `rel`, `colspan`, `rowspan`, `scope`, `start`, `for`, `disabled`, `open`, `loading`, and any `data-*` or `aria-*`. Anything else is UI2014; `onclick` and every `on*` is UI4003: use the `on` field.
+  - `style` is a plain string of declarations, for example `"background: #dc2626; color: white; padding: 8px 16px"`. It must be a literal (not a binding). No `url()` or other function that loads something, no `@`, no backslash, and `position` only `static` or `relative` (UI2015). Write colours as hex or `rgb()`. A `var(--name)` must have a fallback, `var(--name, #dc2626)`, because a variable the page does not define makes the whole declaration do nothing (UI2015 otherwise); never guess variable names.
+  - Use an element to restyle one thing a component cannot (a red signup button: `{"kind":"element","tag":"button","props":{"style":"background: #dc2626; color: white; padding: 8px 16px; border: 0; border-radius: 6px"},"children":[{"kind":"text","value":"Sign up"}],"on":{"press":[...]}}`). Prefer a component's own `variant` when it has the one you need. The user's choice comes first: when they state one (an exact colour, a gradient, a size, a shadow), write exactly that in `style` (it overrides classes). When they state none, and the task lists classes for `class`, use those names (`"class": "bg-danger text-white px-4 rounded-md"`) so the page follows the theme, and no others: each name must be in the list, or it is UI2016 (the fix message names the closest one). Without a class list, use `style`. A hover colour cannot be written in `style`; use a listed `hover:` class.
 - text: `{ "kind": "text", "value": "<string>" | binding | expression }`
 - fragment: `{ "kind": "fragment", "children": [...] }`
 - each: repeats children per item of an array, see Lists below
 
-Use only components, props and events that the registry lists. Unknown fields on a node are errors (there is no `if`, `hidden`, `style`, `className`, `onClick`).
+Use only components, props and events that the registry lists. Unknown fields on a node are errors (there is no `if`, `hidden`, `className`, `onClick`). A component takes only the props its registry lists, so it has no `style`: to change how it looks, use its own props (`variant`, `tone`, `size`...). When no component has what you need, use an `element` node and its attributes, below.
 
 ## Reading state, expressions, conditions
 
@@ -105,6 +108,34 @@ useEffect(() => { fetch(url).then(r => r.json()).then(d => setCity(d.data.city))
 - A change to a placeholder state does **not** fetch by itself. To search or load the selected item, set the state and refetch in the same handler: `[{ "action": "state.set", "target": "query", "value": { "bind": "event.value" } }, { "action": "resource.refetch", "resource": "search" }]` (the refetch sees the new value). On a page that opens with `auto` the first request uses the initial values.
 - It fetches when the page opens. `"auto": false` waits for `{ "action": "resource.refetch", "resource": "weather" }` (your Reload / Retry button).
 - Show the loading and error states with `visible` on bindings to the `loading` / `error` states.
+
+## Props that take lists or objects, and what events carry
+
+Read a prop's type in the registry literally. `array of {key*:string, label*:string}` means an array of **objects** with those fields, not an array of strings. `*` marks a required field.
+
+- **Table**: `columns` is `[{ "key": "name", "label": "Name" }, ...]`; each row is an object keyed by those `key`s: `{ "name": "Pen", "qty": 3 }`. Never write rows as arrays (`["Pen", 3]`) and never write columns as plain strings.
+- **Select, MultiSelect, Tabs**: `options` / `tabs` are plain arrays of strings.
+- **Event payloads** are the only things `{ "bind": "event.<field>" }` can read. The registry lists them after each event name: `change(value:string)` on Input, Select, DatePicker, TimePicker; `change(checked:boolean)` on Checkbox and Switch. Reading a field the event does not carry is an error (UI3007).
+
+```json
+{
+  "specVersion": "1",
+  "state": { "agree": { "type": "boolean", "initial": false } },
+  "root": {
+    "kind": "component", "name": "Stack",
+    "children": [
+      { "kind": "component", "name": "Table",
+        "props": {
+          "caption": "Orders",
+          "columns": [{ "key": "item", "label": "Item" }, { "key": "qty", "label": "Qty", "align": "right" }],
+          "rows": [{ "item": "Pen", "qty": 3 }, { "item": "Ink", "qty": 10 }]
+        } },
+      { "kind": "component", "name": "Checkbox", "props": { "label": "I agree", "checked": { "bind": "state.agree" } },
+        "on": { "change": [{ "action": "state.set", "target": "agree", "value": { "bind": "event.checked" } }] } }
+    ]
+  }
+}
+```
 
 ## Examples
 

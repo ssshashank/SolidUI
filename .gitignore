@@ -44,3 +44,7 @@ gitignore
 # System Files
 .DS_Store
 Thumbs.db
+
+# local Claude Code state and the testing agents it runs (never on GitHub)
+.claude/
+.claude-flow/

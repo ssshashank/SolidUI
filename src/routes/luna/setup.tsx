@@ -17,7 +17,7 @@ interface Step {
 
 const MANIFEST = "https://solid-ui-eta.vercel.app/luna/manifest.json";
 /** sha256 of public/luna/manifest.json; `shasum -a 256 public/luna/manifest.json` prints it. Update it when the manifest changes. */
-const MANIFEST_SHA = "38953dafb284bae4557962cf8713b6fcdf5ed14e1818e1cb2bd0f05313630bf1";
+const MANIFEST_SHA = "cd7b412ea8876239119ecc023abf3a1216effd2e95e896c77d4f378ba0e8e4d5";
 
 /** A function, so the JSX is built while rendering (Solid cannot build it at import time). */
 const makeSteps = (): Step[] => [

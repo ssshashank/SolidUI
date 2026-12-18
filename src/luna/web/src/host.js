@@ -8,10 +8,94 @@
 //   set     called when one prop changes later
 //   dispose called once when the component is removed for good (or the app is disposed): release what it holds (framework roots, listeners)
 (function () {
+  // <attrs> verbatim copy of attrs.js without "export" (test-attrs.mjs fails if they drift)
+  const ELEMENT_ATTRS = ["class", "id", "style", "title", "alt", "role", "lang", "dir", "tabindex", "hidden", "href", "src", "width", "height", "target", "rel", "colspan", "rowspan", "scope", "start", "for", "disabled", "open", "loading"];
+  const STYLE_FNS = new Set(["var", "calc", "rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix", "min", "max", "clamp", "repeat", "minmax", "fit-content", "translate", "translatex", "translatey", "scale", "rotate", "linear-gradient", "radial-gradient", "conic-gradient", "cubic-bezier", "steps"]);
+
+  const isDataOrAria = (name) => /^(data|aria)-[a-zA-Z0-9-]+$/.test(name);
+
+  /** The reason a literal style is refused, or null. */
+  function styleProblem(style) {
+    let text = "", rest = String(style);
+    for (;;) {
+      const i = rest.indexOf("/*");
+      if (i < 0) break;
+      const j = rest.indexOf("*/", i + 2);
+      if (j < 0) return "an unterminated comment";
+      text += rest.slice(0, i); rest = rest.slice(j + 2);
+    }
+    text += rest;
+    const low = text.toLowerCase();
+    for (const bad of ["\\", "<", ">", "@", "javascript:", "expression", "behavior", "-moz-binding"]) if (low.includes(bad)) return `'${bad}' is not allowed in a style`;
+    for (let i = 0; i < low.length; i++) {
+      if (low[i] !== "(") continue;
+      let s = i; while (s > 0 && /[a-z0-9-]/.test(low[s - 1])) s--;
+      const f = low.slice(s, i);
+      if (!STYLE_FNS.has(f)) return `the function '${f}()' is not allowed in a style`;
+    }
+    for (let at = low.indexOf("var("); at >= 0; at = low.indexOf("var(", at + 1)) {
+      let depth = 0, comma = false;
+      for (let j = at + 3; j < low.length; j++) { const ch = low[j]; if (ch === "(") depth++; else if (ch === ")") { depth--; if (depth === 0) break; } else if (ch === "," && depth === 1) comma = true; }
+      if (!comma) return "var() needs a fallback, for example var(--color-danger, #dc2626): a variable the page does not define makes the declaration do nothing";
+    }
+    for (const decl of low.split(";").map((d) => d.trim()).filter(Boolean)) {
+      const k = decl.indexOf(":");
+      if (k < 0) return `'${decl}' is not a declaration`;
+      const prop = decl.slice(0, k).trim(), value = decl.slice(k + 1).trim().replace(/!important$/, "").trim();
+      if (!/^[a-z0-9-]+$/.test(prop)) return `'${prop}' is not a CSS property name`;
+      if (prop === "position" && !["static", "relative"].includes(value)) return "position can only be static or relative";
+    }
+    return null;
+  }
+
+  /** May this attribute with this value be set on an element? */
+  function attrAllowed(name, value) {
+    const lower = String(name).toLowerCase();
+    if (lower.startsWith("on")) return false;
+    if (!(ELEMENT_ATTRS.includes(name) || isDataOrAria(lower))) return false;
+    if (name === "style") return typeof value === "string" && styleProblem(value) === null;
+    return true;
+  }
+  // </attrs>
   const NONE = 0xffffffff;
   const OP = { CREATE: 1, SET_PROP: 2, SET_TEXT: 3, INSERT: 4, REMOVE: 5, LISTEN: 6 };
 
-  async function mountWith(api, root, artifactJson, impl, opts = {}) {
+  // ---- hydration: the server HTML in `target`, the live UI in `stage` (same shape when the server rendered the same artifact) ----
+  const shape = (n) => n.nodeType === 3 ? "#" : n.localName + "(" + [...n.childNodes].map(shape).join(",") + ")";
+  const pairs = (a, b, out) => { for (let i = 0; i < a.childNodes.length; i++) { out.push([a.childNodes[i], b.childNodes[i]]); pairs(a.childNodes[i], b.childNodes[i], out); } return out; };
+  const at = (root, path) => path.reduce((n, i) => n && n.childNodes[i], root);
+  function hydrate(target, stage) {
+    const early = target.__lunaEarly || []; if (target.__lunaEarlyStop) target.__lunaEarlyStop();
+    const same = [...target.childNodes].map(shape).join() === [...stage.childNodes].map(shape).join();
+    let focus = null;
+    if (same) {
+      const active = document.activeElement;
+      for (const [s, l] of pairs(target, stage, [])) {
+        if (s.nodeType !== 1) continue;
+        // what the user changed in the server HTML (value, checked, open) survives; untouched fields keep the live value
+        if (s.localName === "input" && s.type !== "checkbox" && s.value !== s.defaultValue) l.value = s.value;
+        else if (s.localName === "input" && s.type === "checkbox" && s.checked !== s.defaultChecked) l.checked = s.checked;
+        else if (s.localName === "select" && s.selectedIndex !== [...s.options].findIndex((o) => o.defaultSelected)) l.selectedIndex = s.selectedIndex;
+        else if (s.localName === "details" && s.open !== s.hasAttribute("open")) l.open = s.open;
+        if (s === active) focus = [l, s.selectionStart, s.selectionEnd];
+      }
+    }
+    const y = window.scrollY;
+    target.replaceChildren(...stage.childNodes);
+    window.scrollTo(window.scrollX, y);
+    if (focus) { try { focus[0].focus({ preventScroll: true }); if (focus[1] != null) focus[0].setSelectionRange(focus[1], focus[2]); } catch {} }
+    if (same) {
+      for (const e of early) {
+        const n = at(target, e.path); if (!n) continue;
+        if (e.type === "click") n.click();
+        else { if (n.type === "checkbox") n.checked = e.value; else n.value = e.value; n.dispatchEvent(new Event(e.type, { bubbles: true })); }
+      }
+    }
+    target.__lunaEarly = null;
+  }
+  async function mountWith(api, target, artifactJson, impl, opts = {}) {
+    // opts.hydrate: build the live UI off-page, carry over what the user already did to the server HTML, swap, replay early events
+    let root = opts.hydrate ? document.createElement("div") : target;
     const T = opts.timings || {}; let t = performance.now(); const lap = (k) => { const n = performance.now(); T[k] = (T[k] || 0) + n - t; t = n; };
     await api.init(opts.wasm); // bytes, URL or Response of luna_runtime_bg.wasm
     lap("instantiate");
@@ -38,8 +122,10 @@
       if (n.kind === 2) { n.el = document.createTextNode(n.text ?? ""); return n; }
       if (n.kind === 1) {
         n.el = document.createElement(n.name);
-        for (const [k, v] of Object.entries(n.props)) n.el.setAttribute(k, v == null ? "" : String(v));
-        n.set = (k, v) => n.el.setAttribute(k, v == null ? "" : String(v));
+        // the compiler's rule again (attrs.js): a hand-written artifact never met the compiler
+        const put = (k, v) => { if (attrAllowed(k, v)) n.el.setAttribute(k, v == null ? "" : String(v)); };
+        for (const [k, v] of Object.entries(n.props)) put(k, v);
+        n.set = put;
         n.mount = n.el;
         return n;
       }
@@ -139,8 +225,11 @@
       }
     }
     const ops0 = rt.mount(); lap("rt.mount");
+    // opts.replace: the root holds server-rendered HTML (luna ssr). Swap it for the live UI in one step, so nothing flashes.
+    if (opts.replace && !opts.hydrate) target.textContent = "";
     run(ops0, lap);
-    return { dispatch: emit, dispose() { alive = false; rt.free(); for (const n of nodes.values()) if (n.dispose) { try { n.dispose(); } catch (e) { console.error(e); } } nodes.clear(); root.textContent = ""; } };
+    if (opts.hydrate) { hydrate(target, root); root = target; }
+    return { dispatch: emit, dispose() { alive = false; rt.free(); for (const n of nodes.values()) if (n.dispose) { try { n.dispose(); } catch (e) { console.error(e); } } nodes.clear(); target.textContent = ""; } };
   }
   const classic = { init: (w) => wasm_bindgen({ module_or_path: w }), get LunaRuntime() { return wasm_bindgen.LunaRuntime; } };
   const g = typeof window !== "undefined" ? window : globalThis;

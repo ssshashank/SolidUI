@@ -123,4 +123,69 @@ describe("the solidUI Luna kit draws every component of the manifest", () => {
     expect(document.body.textContent).toContain("extra");
     done();
   });
+  it("Label: names its field with for, and a star shows when it is required", () => {
+    const a = mountKit("Label", { text: "Email", for: "email", required: true });
+    const label = a.host.querySelector("label") as HTMLLabelElement;
+    expect(label.textContent).toContain("Email"); expect(label.textContent).toContain("*"); expect(label.getAttribute("for")).toBe("email");
+    a.done();
+    const b = mountKit("Label", { text: "Name" });
+    expect(b.host.textContent).not.toContain("*"); expect(b.host.querySelector("label")!.hasAttribute("for")).toBe(false);
+    b.done();
+  });
+  it("Dropdown: the label opens the menu, choosing an item emits its id and closes it, a disabled item does nothing", () => {
+    const { host, emit, done } = mountKit("Dropdown", { label: "Actions", items: [{ id: "edit", label: "Edit" }, { id: "gone", label: "Delete", disabled: true }] });
+    expect(document.body.textContent).not.toContain("Edit");
+    (host.querySelector("button") as HTMLButtonElement).click(); flush();
+    const item = (t: string) => [...document.querySelectorAll('[role="menuitem"]')].find((e) => e.textContent === t) as HTMLElement;
+    expect(item("Edit"), document.body.innerHTML).toBeTruthy();
+    item("Delete").click(); flush();
+    expect(emit).not.toHaveBeenCalled();
+    item("Edit").click(); flush();
+    expect(emit).toHaveBeenCalledWith("select", { id: "edit" });
+    done();
+  });
+  it("ContextMenu: a right-click on the content opens the menu and choosing an item emits its id", () => {
+    const { host, emit, done } = mountKit("ContextMenu", { items: [{ id: "rename", label: "Rename" }, { id: "remove", label: "Remove", destructive: true }] }, vi.fn(), document.createTextNode("target area"));
+    expect(host.textContent).toContain("target area");
+    const area = [...host.querySelectorAll("div")].find((d) => d.textContent === "target area") ?? host.firstElementChild!;
+    area.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })); flush();
+    const item = [...document.querySelectorAll('[role="menuitem"]')].find((e) => e.textContent === "Remove") as HTMLElement;
+    expect(item, document.body.innerHTML).toBeTruthy();
+    item.click(); flush();
+    expect(emit).toHaveBeenCalledWith("select", { id: "remove" });
+    done();
+  });
+  it("BottomSheet: shows its title and content when open, and nothing when closed", () => {
+    const open = mountKit("BottomSheet", { open: true, title: "Share this page" }, vi.fn(), document.createTextNode("sheet body"));
+    expect(document.body.textContent).toContain("Share this page"); expect(document.body.textContent).toContain("sheet body");
+    open.done();
+    const closed = mountKit("BottomSheet", { open: false, title: "Closed sheet" });
+    expect(document.body.textContent).not.toContain("Closed sheet");
+    closed.done();
+  });
+  it("Stepper: shows the steps, starts at value, Next moves on and reports change, Save on the last step", () => {
+    const { host, emit, done } = mountKit("Stepper", { steps: ["Account", "Plan", "Done"], value: "Account" });
+    for (const n of ["Account", "Plan", "Done"]) expect(host.textContent).toContain(n);
+    const press = (re: RegExp) => ([...host.querySelectorAll("button")].find((b) => re.test(b.textContent ?? "")) as HTMLButtonElement).click();
+    press(/next/i); flush();
+    expect(emit).toHaveBeenCalledWith("change", { value: "Plan" });
+    press(/next/i); flush();
+    expect(emit).toHaveBeenCalledWith("change", { value: "Done" });
+    press(/save/i); flush();
+    expect(emit).toHaveBeenCalledWith("save");
+    done();
+  });
+  it("Stepper: a value that is not a step name does not break it", () => {
+    const { host, done } = mountKit("Stepper", { steps: ["A", "B"], value: "nope" });
+    expect(host.textContent).toContain("A");
+    done();
+  });
+  it("Footer: shows the columns and copyright, and a javascript: link is not made a link", () => {
+    const { host, done } = mountKit("Footer", { brand: "Acme", tagline: "Small tools", columns: [{ title: "Product", links: [{ label: "Pricing", href: "https://example.com/p" }, { label: "Evil", href: "javascript:alert(1)" }] }], copyright: "(c) 2026 Acme" });
+    expect(host.textContent).toContain("Acme"); expect(host.textContent).toContain("Product"); expect(host.textContent).toContain("(c) 2026 Acme");
+    const href = (t: string) => ([...host.querySelectorAll("a")].find((a) => a.textContent === t) as HTMLAnchorElement).getAttribute("href");
+    expect(href("Pricing")).toBe("https://example.com/p");
+    expect(href("Evil")).toBe("#");
+    done();
+  });
 });

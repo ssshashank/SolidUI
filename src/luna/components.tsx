@@ -2,6 +2,12 @@ import { For, Show, createEffect } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { Accordion, AccordionItem } from "../components/_common/accordion";
+import { BottomSheet } from "../components/_common/bottomSheet";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "../components/_common/contextMenu";
+import { Dropdown, DropdownContent, DropdownItem, DropdownTrigger, useDropdown } from "../components/_common/dropdown";
+import { Footer } from "../components/_common/footer";
+import { Label } from "../components/_common/label";
+import { Stepper, StepperItem, StepperList, StepperNav, useStepper } from "../components/_common/stepper";
 import { Button, type ButtonSize, type ButtonVariant } from "../components/_common/button";
 import { Copyable } from "../components/_common/copyable";
 import { MultiSelect } from "../components/_common/multiSelect";
@@ -49,6 +55,46 @@ export const parseDate = (v: unknown): Date | null => {
 };
 export const formatDate = (d: Date | null) => (d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` : "");
 
+
+
+/** A list prop as plain objects; anything else is an empty list. */
+const rows = (v: unknown): Record<string, any>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+/** Only links that cannot run script or leave for an odd scheme become real links. */
+const safeHref = (h: unknown) => (typeof h === "string" && /^(https:|mailto:|\/(?!\/)|#)/.test(h) ? h : undefined);
+
+/** One menu row of a Dropdown: choosing it reports the id and closes the menu (it needs the Dropdown's own context). */
+function DropdownRow(props: { item: Record<string, any>; c: Ctx }) {
+  const dd = useDropdown();
+  return (
+    <DropdownItem
+      aria-disabled={props.item.disabled === true ? "true" : undefined}
+      onClick={() => {
+        if (props.item.disabled === true) return;
+        props.c.emit("select", { id: str(props.item.id) });
+        dd.close();
+      }}>
+      {str(props.item.label)}
+    </DropdownItem>
+  );
+}
+
+/** Keeps the Stepper's current step in step with the bound `value`, and reports the person's moves as `change`. Lives inside <Stepper>. */
+function StepperSync(props: { c: Ctx }) {
+  const st = useStepper();
+  createEffect(
+    () => str(props.c.p("value")),
+    (v) => {
+      if (v && v !== st.activeStep()) st.setActiveStep(v);
+    },
+  );
+  createEffect(
+    () => st.activeStep(),
+    (now) => {
+      if (now && now !== str(props.c.p("value"))) props.c.emit("change", { value: now });
+    },
+  );
+  return null;
+}
 
 /** Keeps the Tabs context in step with the bound `value` prop and reports user picks as `change`. Lives inside <Tabs> so it can use its context. */
 function TabsSync(props: { c: Ctx }) {
@@ -268,6 +314,72 @@ export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
         <Drawer.Body>{c.children}</Drawer.Body>
       </Drawer.Content>
     </Drawer>
+  ),
+  Label: (c) => (
+    <Label for={str(c.p("for")) || undefined}>
+      {str(c.p("text"))}
+      <Show when={c.p("required") === true}>
+        <span class="text-danger" aria-hidden="true">
+          {" *"}
+        </span>
+      </Show>
+    </Label>
+  ),
+  Dropdown: (c) => (
+    <Dropdown>
+      <DropdownTrigger>{str(c.p("label"))}</DropdownTrigger>
+      <DropdownContent>
+        <For each={rows(c.p("items"))}>{(it) => <DropdownRow item={it} c={c} />}</For>
+      </DropdownContent>
+    </Dropdown>
+  ),
+  ContextMenu: (c) => (
+    <ContextMenu>
+      <ContextMenuTrigger>{c.children}</ContextMenuTrigger>
+      <ContextMenuContent>
+        <For each={rows(c.p("items"))}>
+          {(it) => (
+            <ContextMenuItem variant={it.destructive === true ? "destructive" : "default"} disabled={it.disabled === true} onSelect={() => c.emit("select", { id: str(it.id) })}>
+              {str(it.label)}
+            </ContextMenuItem>
+          )}
+        </For>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+  BottomSheet: (c) => (
+    <BottomSheet.Root open={c.p("open") === true} onOpenChange={(v: boolean) => !v && c.emit("close")}>
+      <BottomSheet.Body>
+        <Show when={c.p("title")}>
+          <h2 class="mb-3 text-base font-semibold text-text-primary">{str(c.p("title"))}</h2>
+        </Show>
+        {c.children}
+      </BottomSheet.Body>
+    </BottomSheet.Root>
+  ),
+  Stepper: (c) => {
+    const names = () => (Array.isArray(c.p("steps")) ? (c.p("steps") as unknown[]).map(str) : []);
+    return (
+      <Stepper defaultValue={str(c.p("value")) || names()[0] || ""} onSave={() => c.emit("save")}>
+        <StepperSync c={c} />
+        <StepperList>
+          <For each={names()}>{(name) => <StepperItem value={name} label={name} />}</For>
+        </StepperList>
+        <StepperNav />
+      </Stepper>
+    );
+  },
+  Footer: (c) => (
+    <Footer
+      brand={c.p("brand") ? <span>{str(c.p("brand"))}</span> : undefined}
+      tagline={c.p("tagline") == null ? undefined : str(c.p("tagline"))}
+      statusLabel={c.p("statusLabel") == null ? undefined : str(c.p("statusLabel"))}
+      columns={rows(c.p("columns")).map((col) => ({
+        title: str(col.title),
+        links: rows(col.links).map((l) => ({ label: str(l.label), href: safeHref(l.href) ?? "#" })),
+      }))}
+      bottomLeft={c.p("copyright") == null ? undefined : str(c.p("copyright"))}
+    />
   ),
   Popover: (c) => (
     <Popover>

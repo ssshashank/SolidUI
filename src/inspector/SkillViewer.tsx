@@ -3,7 +3,7 @@ import { createEffect, createMemo, createSignal, For, Match, onSettled, Show, Sw
 import { createClipboard } from "../reactive/createClipboard";
 import { motionEnter, motionPress } from "../utils/motion";
 import { CodeBlock } from "./CodeBlock";
-import { createNear } from "../luna/LazyMount";
+import { createNear } from "../agui/LazyMount";
 import { PackageManagerTabs } from "./PackageManagerTabs";
 import {
   getSkillCategoryBadgeClass,

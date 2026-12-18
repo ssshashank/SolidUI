@@ -22,9 +22,9 @@ const ECOSYSTEM_MODULES = [
     desc: "Infinite pan/zoom whiteboard with pen strokes, draggable nodes, bezier edges, and JSON export.",
   },
   {
-    title: "Luna",
+    title: "AGUI",
     badge: "Kit",
-    href: "/luna",
+    href: "/agui",
     desc: "A JSON UI language agents write and a Rust compiler checks. solidUI components draw it.",
   },
   {

@@ -16,7 +16,7 @@ import wasmSkillRaw from "../../skills/solidui-wasm/SKILL.md?raw";
 import realtimeSkillRaw from "../../skills/solidui-realtime/SKILL.md?raw";
 import canvasSkillRaw from "../../skills/solidui-canvas/SKILL.md?raw";
 import designThinkingSkillRaw from "../../skills/solidui-design-thinking/SKILL.md?raw";
-import lunaSkillRaw from "../../skills/luna/SKILL.md?raw";
+import aguiSkillRaw from "../../skills/agui/SKILL.md?raw";
 import hydrationSkillRaw from "../../skills/solidui-hydration/SKILL.md?raw";
 import migrationSkillRaw from "../../skills/solidui-migration/SKILL.md?raw";
 import a11ySkillRaw from "../../skills/solidui-a11y/SKILL.md?raw";
@@ -114,7 +114,7 @@ export const SKILLS_CATALOG: SkillEntry[] = [
   buildEntry("solidui-realtime", "State & Hooks", realtimeSkillRaw),
   buildEntry("solidui-canvas", "Canvas", canvasSkillRaw),
   buildEntry("solidui-design-thinking", "Interface Craft", designThinkingSkillRaw),
-  buildEntry("luna", "Core UI", lunaSkillRaw),
+  buildEntry("agui", "Core UI", aguiSkillRaw),
   buildEntry("solidui-hydration", "State & Hooks", hydrationSkillRaw),
   buildEntry("solidui-migration", "Migration", migrationSkillRaw),
   buildEntry("solidui-a11y", "Accessibility", a11ySkillRaw),

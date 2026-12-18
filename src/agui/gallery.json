@@ -1,0 +1,3796 @@
+{
+ "registry": "solidui",
+ "groups": [
+  "Layout",
+  "Text and media",
+  "Inputs",
+  "Feedback",
+  "Data",
+  "AI"
+ ],
+ "items": [
+  {
+   "name": "Stack",
+   "group": "Layout",
+   "about": "Vertical layout. The default container.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"props\": {\n      \"gap\": \"md\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"First\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Second\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Third\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "First"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Second"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Third"
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:94c5acd37f1403c1cff3b1c60d4b15a4f1f64b9094de437266fd8035d65fa217"
+   }
+  },
+  {
+   "name": "Row",
+   "group": "Layout",
+   "about": "Horizontal layout.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Row\",\n    \"props\": {\n      \"gap\": \"md\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Badge\",\n        \"props\": {\n          \"label\": \"One\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Badge\",\n        \"props\": {\n          \"label\": \"Two\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Badge\",\n        \"props\": {\n          \"label\": \"Three\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Row",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Badge",
+      "parent": 0,
+      "props": {
+       "label": "One"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Badge",
+      "parent": 0,
+      "props": {
+       "label": "Two"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Badge",
+      "parent": 0,
+      "props": {
+       "label": "Three"
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:abf9c277bae470b24d8d0596f2db879d729e258f8304a9944f6db12c1ac38e98"
+   }
+  },
+  {
+   "name": "Grid",
+   "group": "Layout",
+   "about": "Equal columns (1 to 4).",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Grid\",\n    \"props\": {\n      \"columns\": 2,\n      \"gap\": \"md\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Card\",\n        \"props\": {\n          \"title\": \"A\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Alpha\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Card\",\n        \"props\": {\n          \"title\": \"B\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Beta\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Card\",\n        \"props\": {\n          \"title\": \"C\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Gamma\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Card\",\n        \"props\": {\n          \"title\": \"D\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Delta\"\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Grid",
+      "parent": null,
+      "props": {
+       "columns": 2,
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Card",
+      "parent": 0,
+      "props": {
+       "title": "A"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/0/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 1,
+      "props": {
+       "text": "Alpha"
+      },
+      "source": "/root/children/0/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Card",
+      "parent": 0,
+      "props": {
+       "title": "B"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/1/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 3,
+      "props": {
+       "text": "Beta"
+      },
+      "source": "/root/children/1/children/0"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Card",
+      "parent": 0,
+      "props": {
+       "title": "C"
+      },
+      "source": "/root/children/2"
+     },
+     {
+      "key": "@/root/children/2/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 5,
+      "props": {
+       "text": "Gamma"
+      },
+      "source": "/root/children/2/children/0"
+     },
+     {
+      "key": "@/root/children/3",
+      "kind": "component",
+      "name": "Card",
+      "parent": 0,
+      "props": {
+       "title": "D"
+      },
+      "source": "/root/children/3"
+     },
+     {
+      "key": "@/root/children/3/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 7,
+      "props": {
+       "text": "Delta"
+      },
+      "source": "/root/children/3/children/0"
+     }
+    ],
+    "contentHash": "sha256:38863e84187c3036cbb8a8afd64dbf920898daa9cf90d55df0abc1a3f4fe46d7"
+   }
+  },
+  {
+   "name": "Card",
+   "group": "Layout",
+   "about": "A titled container.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Card\",\n    \"props\": {\n      \"title\": \"Plan\",\n      \"subtitle\": \"Billing\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"You are on the Pro plan.\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Manage\",\n          \"variant\": \"secondary\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Card",
+      "parent": null,
+      "props": {
+       "subtitle": "Billing",
+       "title": "Plan"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "You are on the Pro plan."
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "label": "Manage",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:1ed5c37f87769cbcd5a7349cfa5fcabb240dd5173e58c807fd0df58150d3d56d"
+   }
+  },
+  {
+   "name": "Divider",
+   "group": "Layout",
+   "about": "A thin separator line.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Above\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Divider\"\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Below\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Above"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Divider",
+      "parent": 0,
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Below"
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:0e366e7a4270a5a536794bbc2d298265d7ed45ce9c0c10ca87e48a948acfef86"
+   }
+  },
+  {
+   "name": "Accordion",
+   "group": "Layout",
+   "about": "A section that opens and closes. Content stays in the page.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Accordion\",\n        \"props\": {\n          \"title\": \"What is AGUI?\",\n          \"open\": true\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"A JSON UI language that AI agents write and a compiler checks.\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Accordion\",\n        \"props\": {\n          \"title\": \"Who renders it?\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"A runtime with a component implementation, such as this kit.\"\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Accordion",
+      "parent": 0,
+      "props": {
+       "open": true,
+       "title": "What is AGUI?"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/0/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 1,
+      "props": {
+       "text": "A JSON UI language that AI agents write and a compiler checks."
+      },
+      "source": "/root/children/0/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Accordion",
+      "parent": 0,
+      "props": {
+       "open": false,
+       "title": "Who renders it?"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/1/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 3,
+      "props": {
+       "text": "A runtime with a component implementation, such as this kit."
+      },
+      "source": "/root/children/1/children/0"
+     }
+    ],
+    "contentHash": "sha256:5d2bede626926c9bc65e138fea923f8d00768c255a68a168277ddaf589f89a44"
+   }
+  },
+  {
+   "name": "Heading",
+   "group": "Text and media",
+   "about": "Level 1 to 3.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Heading\",\n        \"props\": {\n          \"text\": \"Level 1\",\n          \"level\": 1\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Heading\",\n        \"props\": {\n          \"text\": \"Level 2\",\n          \"level\": 2\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Heading\",\n        \"props\": {\n          \"text\": \"Level 3\",\n          \"level\": 3\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Heading",
+      "parent": 0,
+      "props": {
+       "level": 1,
+       "text": "Level 1"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Heading",
+      "parent": 0,
+      "props": {
+       "level": 2,
+       "text": "Level 2"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Heading",
+      "parent": 0,
+      "props": {
+       "level": 3,
+       "text": "Level 3"
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:993dc220fcf9c86985889cfb12bfb6691fdedf90d1d043d3ea043e8136365f6f"
+   }
+  },
+  {
+   "name": "Text",
+   "group": "Text and media",
+   "about": "A paragraph. The text can be a binding or an expression.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"initial\": \"Asha\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Input\",\n        \"props\": {\n          \"label\": \"Name\",\n          \"value\": {\n            \"bind\": \"state.name\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"name\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Hello, \",\n              {\n                \"bind\": \"state.name\"\n              },\n              \"!\"\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "name": {
+      "initial": "Asha",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Input",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "inputType": "text",
+       "label": "Name",
+       "placeholder": "",
+       "value": {
+        "bind": "state.name"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "name",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Hello, ",
+         {
+          "bind": "state.name"
+         },
+         "!"
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:1e766d9bc667c8513ca06e604fc8e75c3172af614c0450d86ae6a24da240be22"
+   }
+  },
+  {
+   "name": "Badge",
+   "group": "Text and media",
+   "about": "A short label.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Row\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Badge\",\n        \"props\": {\n          \"label\": \"New\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Badge\",\n        \"props\": {\n          \"label\": \"Beta\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Row",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Badge",
+      "parent": 0,
+      "props": {
+       "label": "New"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Badge",
+      "parent": 0,
+      "props": {
+       "label": "Beta"
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:1f8ad697e8d31996f43e3c50a0cfb18dd28e33c4bde08bc8a0210bec5d2f6355"
+   }
+  },
+  {
+   "name": "Avatar",
+   "group": "Text and media",
+   "about": "Initials from a name, or a picture.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Row\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Avatar\",\n        \"props\": {\n          \"name\": \"Asha Rao\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Avatar\",\n        \"props\": {\n          \"name\": \"Dev Patel\",\n          \"shape\": \"rounded\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Avatar\",\n        \"props\": {\n          \"name\": \"Sam Lee\",\n          \"shape\": \"square\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Row",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Avatar",
+      "parent": 0,
+      "props": {
+       "name": "Asha Rao",
+       "shape": "circle"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Avatar",
+      "parent": 0,
+      "props": {
+       "name": "Dev Patel",
+       "shape": "rounded"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Avatar",
+      "parent": 0,
+      "props": {
+       "name": "Sam Lee",
+       "shape": "square"
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:8b2dd49b7be078173131fb7511a345aaff485de9298c47a95f78b054132a94e5"
+   }
+  },
+  {
+   "name": "Image",
+   "group": "Text and media",
+   "about": "https image with required alt text.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Image\",\n    \"props\": {\n      \"src\": \"https://picsum.photos/seed/agui/640/360\",\n      \"alt\": \"A random landscape\",\n      \"caption\": \"A picture from picsum.photos\",\n      \"aspectRatio\": \"16/9\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Image",
+      "parent": null,
+      "props": {
+       "alt": "A random landscape",
+       "aspectRatio": "16/9",
+       "caption": "A picture from picsum.photos",
+       "src": "https://picsum.photos/seed/agui/640/360",
+       "zoomable": false
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:919af92545f862031950e316474b100c42cc6a36586c008777a038e354e293e3"
+   }
+  },
+  {
+   "name": "EmptyState",
+   "group": "Text and media",
+   "about": "Shown when there is nothing to list.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"EmptyState\",\n    \"props\": {\n      \"title\": \"No results\",\n      \"message\": \"Try a different search.\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "EmptyState",
+      "parent": null,
+      "props": {
+       "message": "Try a different search.",
+       "title": "No results"
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:91f4a49389b891ff397408ff96d191862399a8d2e6767124a86406b88af5d755"
+   }
+  },
+  {
+   "name": "Button",
+   "group": "Inputs",
+   "about": "Fires press. Props can depend on state: disabled here is an expression.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"n\": {\n      \"type\": \"number\",\n      \"initial\": 0\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Row\",\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Button\",\n            \"props\": {\n              \"label\": \"Add\",\n              \"variant\": \"primary\"\n            },\n            \"on\": {\n              \"press\": [\n                {\n                  \"action\": \"state.update\",\n                  \"target\": \"n\",\n                  \"op\": \"inc\"\n                }\n              ]\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Button\",\n            \"props\": {\n              \"label\": \"Reset\",\n              \"variant\": \"secondary\",\n              \"disabled\": {\n                \"fn\": \"eq\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.n\"\n                  },\n                  0\n                ]\n              }\n            },\n            \"on\": {\n              \"press\": [\n                {\n                  \"action\": \"state.set\",\n                  \"target\": \"n\",\n                  \"value\": 0\n                }\n              ]\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Clicked \",\n              {\n                \"bind\": \"state.n\"\n              },\n              \" times\"\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "n": {
+      "initial": 0,
+      "type": "number"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Row",
+      "parent": 0,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/0/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 1,
+      "props": {
+       "disabled": false,
+       "label": "Add",
+       "loading": false,
+       "size": "sm",
+       "variant": "primary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.update",
+         "op": "inc",
+         "target": "n"
+        }
+       ]
+      },
+      "source": "/root/children/0/children/0"
+     },
+     {
+      "key": "@/root/children/0/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 1,
+      "props": {
+       "disabled": {
+        "args": [
+         {
+          "bind": "state.n"
+         },
+         0
+        ],
+        "fn": "eq"
+       },
+       "label": "Reset",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "n",
+         "value": 0
+        }
+       ]
+      },
+      "source": "/root/children/0/children/1"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Clicked ",
+         {
+          "bind": "state.n"
+         },
+         " times"
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:edce1cc0212d3f6917e0d991356c9d90dbcebafec0976cc116add9ce2446953a"
+   }
+  },
+  {
+   "name": "Input",
+   "group": "Inputs",
+   "about": "Text field. change carries event.value.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"q\": {\n      \"type\": \"string\",\n      \"initial\": \"\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Input\",\n        \"props\": {\n          \"label\": \"Search\",\n          \"placeholder\": \"Type here\",\n          \"value\": {\n            \"bind\": \"state.q\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"q\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Characters: \",\n              {\n                \"fn\": \"length\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.q\"\n                  }\n                ]\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "q": {
+      "initial": "",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Input",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "inputType": "text",
+       "label": "Search",
+       "placeholder": "Type here",
+       "value": {
+        "bind": "state.q"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "q",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Characters: ",
+         {
+          "args": [
+           {
+            "bind": "state.q"
+           }
+          ],
+          "fn": "length"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:ac6a3bdbee6e1b942925310b3238b3482ef0626afefc82e2637f0377470db947"
+   }
+  },
+  {
+   "name": "Checkbox",
+   "group": "Inputs",
+   "about": "change carries event.checked.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"ok\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Checkbox\",\n        \"props\": {\n          \"label\": \"I agree\",\n          \"checked\": {\n            \"bind\": \"state.ok\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"ok\",\n              \"value\": {\n                \"bind\": \"event.checked\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Continue\",\n          \"variant\": \"primary\",\n          \"disabled\": {\n            \"fn\": \"not\",\n            \"args\": [\n              {\n                \"bind\": \"state.ok\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "ok": {
+      "initial": false,
+      "type": "boolean"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Checkbox",
+      "parent": 0,
+      "props": {
+       "checked": {
+        "bind": "state.ok"
+       },
+       "disabled": false,
+       "label": "I agree"
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "ok",
+         "value": {
+          "bind": "event.checked"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": {
+        "args": [
+         {
+          "bind": "state.ok"
+         }
+        ],
+        "fn": "not"
+       },
+       "label": "Continue",
+       "loading": false,
+       "size": "sm",
+       "variant": "primary"
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:ed99ece06259718b956aae5f4146c24e7502c67c8c18996758205e96392bca1b"
+   }
+  },
+  {
+   "name": "Switch",
+   "group": "Inputs",
+   "about": "An on/off toggle.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"on\": {\n      \"type\": \"boolean\",\n      \"initial\": true\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Switch\",\n        \"props\": {\n          \"label\": \"Notifications\",\n          \"checked\": {\n            \"bind\": \"state.on\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"on\",\n              \"value\": {\n                \"bind\": \"event.checked\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"if\",\n            \"args\": [\n              {\n                \"bind\": \"state.on\"\n              },\n              \"You will get emails.\",\n              \"Emails are off.\"\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "on": {
+      "initial": true,
+      "type": "boolean"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Switch",
+      "parent": 0,
+      "props": {
+       "checked": {
+        "bind": "state.on"
+       },
+       "disabled": false,
+       "label": "Notifications"
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "on",
+         "value": {
+          "bind": "event.checked"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         {
+          "bind": "state.on"
+         },
+         "You will get emails.",
+         "Emails are off."
+        ],
+        "fn": "if"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:d663ce4f8f6d4d5693986291466d8ef8f18537be242ce94f2d8f04908cabe82f"
+   }
+  },
+  {
+   "name": "Select",
+   "group": "Inputs",
+   "about": "Pick one of a list of strings.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"plan\": {\n      \"type\": \"string\",\n      \"initial\": \"Free\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Select\",\n        \"props\": {\n          \"label\": \"Plan\",\n          \"options\": [\n            \"Free\",\n            \"Pro\",\n            \"Team\"\n          ],\n          \"value\": {\n            \"bind\": \"state.plan\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"plan\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Selected: \",\n              {\n                \"bind\": \"state.plan\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "plan": {
+      "initial": "Free",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Select",
+      "parent": 0,
+      "props": {
+       "label": "Plan",
+       "options": [
+        "Free",
+        "Pro",
+        "Team"
+       ],
+       "placeholder": "Select...",
+       "value": {
+        "bind": "state.plan"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "plan",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Selected: ",
+         {
+          "bind": "state.plan"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:c2173c3dedaf9daf25ae5f7388222932245e24e9733c2fff87938526795ea782"
+   }
+  },
+  {
+   "name": "DatePicker",
+   "group": "Inputs",
+   "about": "mode single (a day) or month.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"day\": {\n      \"type\": \"string\",\n      \"initial\": \"2026-12-17\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"DatePicker\",\n        \"props\": {\n          \"label\": \"Start date\",\n          \"value\": {\n            \"bind\": \"state.day\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"day\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Starts: \",\n              {\n                \"bind\": \"state.day\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "day": {
+      "initial": "2026-12-17",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "DatePicker",
+      "parent": 0,
+      "props": {
+       "label": "Start date",
+       "mode": "single",
+       "value": {
+        "bind": "state.day"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "day",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Starts: ",
+         {
+          "bind": "state.day"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:666ae8458aab4188aef9298b6ccbd96949fad5ccd29999d27ad0234cd116a8d0"
+   }
+  },
+  {
+   "name": "Progress",
+   "group": "Feedback",
+   "about": "0 to 100, or indeterminate.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"p\": {\n      \"type\": \"number\",\n      \"initial\": 40\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Progress\",\n        \"props\": {\n          \"label\": \"Upload\",\n          \"value\": {\n            \"bind\": \"state.p\"\n          },\n          \"variant\": \"success\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"+20\",\n          \"variant\": \"secondary\",\n          \"disabled\": {\n            \"fn\": \"gte\",\n            \"args\": [\n              {\n                \"bind\": \"state.p\"\n              },\n              100\n            ]\n          }\n        },\n        \"on\": {\n          \"press\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"p\",\n              \"value\": {\n                \"fn\": \"min\",\n                \"args\": [\n                  {\n                    \"fn\": \"add\",\n                    \"args\": [\n                      {\n                        \"bind\": \"state.p\"\n                      },\n                      20\n                    ]\n                  },\n                  100\n                ]\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "p": {
+      "initial": 40,
+      "type": "number"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Progress",
+      "parent": 0,
+      "props": {
+       "indeterminate": false,
+       "label": "Upload",
+       "value": {
+        "bind": "state.p"
+       },
+       "variant": "success"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": {
+        "args": [
+         {
+          "bind": "state.p"
+         },
+         100
+        ],
+        "fn": "gte"
+       },
+       "label": "+20",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "p",
+         "value": {
+          "args": [
+           {
+            "args": [
+             {
+              "bind": "state.p"
+             },
+             20
+            ],
+            "fn": "add"
+           },
+           100
+          ],
+          "fn": "min"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:c07ba9632890942539c30fafd12dfb4c1471962ae2af8ffacc55d5db2741ea38"
+   }
+  },
+  {
+   "name": "Spinner",
+   "group": "Feedback",
+   "about": "A loading indicator.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Row\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Spinner\",\n        \"props\": {\n          \"size\": 16\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Spinner\",\n        \"props\": {\n          \"size\": 24\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Row",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Spinner",
+      "parent": 0,
+      "props": {
+       "size": 16
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Spinner",
+      "parent": 0,
+      "props": {
+       "size": 24
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:856f3691385a2fc3e938c4606e31fce38bdf10b7254db8c16388bc2deeb194cf"
+   }
+  },
+  {
+   "name": "Skeleton",
+   "group": "Feedback",
+   "about": "Placeholder lines. Pair with visible to swap for content.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"loaded\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Skeleton\",\n        \"props\": {\n          \"lines\": 3\n        },\n        \"visible\": {\n          \"fn\": \"not\",\n          \"args\": [\n            {\n              \"bind\": \"state.loaded\"\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Content is here.\"\n        },\n        \"visible\": {\n          \"bind\": \"state.loaded\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Toggle loaded\",\n          \"variant\": \"secondary\"\n        },\n        \"on\": {\n          \"press\": [\n            {\n              \"action\": \"state.update\",\n              \"target\": \"loaded\",\n              \"op\": \"toggle\"\n            }\n          ]\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "loaded": {
+      "initial": false,
+      "type": "boolean"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Skeleton",
+      "parent": 0,
+      "props": {
+       "lines": 3
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.loaded"
+        }
+       ],
+       "fn": "not"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Content is here."
+      },
+      "visible": {
+       "bind": "state.loaded"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "label": "Toggle loaded",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.update",
+         "op": "toggle",
+         "target": "loaded"
+        }
+       ]
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:b71711cc91c6f643318afb9deba10019a79712db33eef5694c2637c29c33649e"
+   }
+  },
+  {
+   "name": "Tooltip",
+   "group": "Feedback",
+   "about": "Wraps one element and shows a hint on hover or focus.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Tooltip\",\n    \"props\": {\n      \"title\": \"Opens the settings\",\n      \"placement\": \"top\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Settings\",\n          \"variant\": \"secondary\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Tooltip",
+      "parent": null,
+      "props": {
+       "placement": "top",
+       "title": "Opens the settings"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "label": "Settings",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "source": "/root/children/0"
+     }
+    ],
+    "contentHash": "sha256:8461427754c6b208123497e176397a09a991476b59ecde3a06b26e19eedf77c0"
+   }
+  },
+  {
+   "name": "Modal",
+   "group": "Feedback",
+   "about": "Controlled by state. close fires on Escape or the backdrop.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"open\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Open dialog\",\n          \"variant\": \"primary\"\n        },\n        \"on\": {\n          \"press\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"open\",\n              \"value\": true\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Modal\",\n        \"props\": {\n          \"open\": {\n            \"bind\": \"state.open\"\n          },\n          \"title\": \"Are you sure?\"\n        },\n        \"on\": {\n          \"close\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"open\",\n              \"value\": false\n            }\n          ]\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"This changes your settings.\"\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Button\",\n            \"props\": {\n              \"label\": \"Close\",\n              \"variant\": \"secondary\"\n            },\n            \"on\": {\n              \"press\": [\n                {\n                  \"action\": \"state.set\",\n                  \"target\": \"open\",\n                  \"value\": false\n                }\n              ]\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "open": {
+      "initial": false,
+      "type": "boolean"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "label": "Open dialog",
+       "loading": false,
+       "size": "sm",
+       "variant": "primary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": true
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Modal",
+      "parent": 0,
+      "props": {
+       "open": {
+        "bind": "state.open"
+       },
+       "placement": "center",
+       "title": "Are you sure?"
+      },
+      "on": {
+       "close": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": false
+        }
+       ]
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/1/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 2,
+      "props": {
+       "text": "This changes your settings."
+      },
+      "source": "/root/children/1/children/0"
+     },
+     {
+      "key": "@/root/children/1/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 2,
+      "props": {
+       "disabled": false,
+       "label": "Close",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": false
+        }
+       ]
+      },
+      "source": "/root/children/1/children/1"
+     }
+    ],
+    "contentHash": "sha256:adf025e8f9ec38f05ea82c0ca171fd954b236cca20cd8f95468e607c9ef0b78d"
+   }
+  },
+  {
+   "name": "Table",
+   "group": "Data",
+   "about": "columns and rows are literal arrays checked against the manifest.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Table\",\n    \"props\": {\n      \"caption\": \"Team\",\n      \"columns\": [\n        {\n          \"key\": \"name\",\n          \"label\": \"Name\"\n        },\n        {\n          \"key\": \"role\",\n          \"label\": \"Role\"\n        },\n        {\n          \"key\": \"seats\",\n          \"label\": \"Seats\",\n          \"align\": \"right\"\n        }\n      ],\n      \"rows\": [\n        {\n          \"name\": \"Asha\",\n          \"role\": \"Admin\",\n          \"seats\": 3\n        },\n        {\n          \"name\": \"Dev\",\n          \"role\": \"Editor\",\n          \"seats\": 1\n        },\n        {\n          \"name\": \"Sam\",\n          \"role\": \"Viewer\",\n          \"seats\": 0\n        }\n      ]\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Table",
+      "parent": null,
+      "props": {
+       "caption": "Team",
+       "columns": [
+        {
+         "key": "name",
+         "label": "Name"
+        },
+        {
+         "key": "role",
+         "label": "Role"
+        },
+        {
+         "align": "right",
+         "key": "seats",
+         "label": "Seats"
+        }
+       ],
+       "rows": [
+        {
+         "name": "Asha",
+         "role": "Admin",
+         "seats": 3
+        },
+        {
+         "name": "Dev",
+         "role": "Editor",
+         "seats": 1
+        },
+        {
+         "name": "Sam",
+         "role": "Viewer",
+         "seats": 0
+        }
+       ]
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:6fc8024ecfd2b65a231ccbe4acc377c2378e2fd294c4eb370e76bb73bb54ba93"
+   }
+  },
+  {
+   "name": "Tabs",
+   "group": "Layout",
+   "about": "Tab labels; show matching content with visible.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"tab\": {\n      \"type\": \"string\",\n      \"initial\": \"Overview\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Tabs\",\n        \"props\": {\n          \"tabs\": [\n            \"Overview\",\n            \"Usage\",\n            \"Billing\"\n          ],\n          \"value\": {\n            \"bind\": \"state.tab\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"tab\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"A summary of the project.\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.tab\"\n            },\n            \"Overview\"\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Seats and API calls this month.\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.tab\"\n            },\n            \"Usage\"\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Invoices and the payment method.\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.tab\"\n            },\n            \"Billing\"\n          ]\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "tab": {
+      "initial": "Overview",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Tabs",
+      "parent": 0,
+      "props": {
+       "tabs": [
+        "Overview",
+        "Usage",
+        "Billing"
+       ],
+       "value": {
+        "bind": "state.tab"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "tab",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "A summary of the project."
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.tab"
+        },
+        "Overview"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Seats and API calls this month."
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.tab"
+        },
+        "Usage"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/2"
+     },
+     {
+      "key": "@/root/children/3",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Invoices and the payment method."
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.tab"
+        },
+        "Billing"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/3"
+     }
+    ],
+    "contentHash": "sha256:10c00049a1a29e143a9f4a652336a4fb411034bd2e34cd3799bd2bc0353c2558"
+   }
+  },
+  {
+   "name": "StatusDot",
+   "group": "Text and media",
+   "about": "A coloured dot for a state, with an optional label.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"StatusDot\",\n        \"props\": {\n          \"status\": \"running\",\n          \"label\": \"Running\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"StatusDot\",\n        \"props\": {\n          \"status\": \"paused\",\n          \"label\": \"Paused\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"StatusDot\",\n        \"props\": {\n          \"status\": \"dead\",\n          \"label\": \"Failed\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "StatusDot",
+      "parent": 0,
+      "props": {
+       "label": "Running",
+       "size": 8,
+       "status": "running"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "StatusDot",
+      "parent": 0,
+      "props": {
+       "label": "Paused",
+       "size": 8,
+       "status": "paused"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "StatusDot",
+      "parent": 0,
+      "props": {
+       "label": "Failed",
+       "size": 8,
+       "status": "dead"
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:22a6d467f27e08d90e64dd62b18c34f837394055aa93f0071bda3fee5e62ef71"
+   }
+  },
+  {
+   "name": "Copyable",
+   "group": "Text and media",
+   "about": "Shows text with a copy button.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Copyable\",\n    \"props\": {\n      \"value\": \"sk_live_4f9a2c81d7\",\n      \"display\": \"sk_live_4f9a…\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Copyable",
+      "parent": null,
+      "props": {
+       "display": "sk_live_4f9a…",
+       "value": "sk_live_4f9a2c81d7"
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:e49db459a2f6920e957c502499f60d0eac86e6065ebe4d33b1cb4dab1df1eaa2"
+   }
+  },
+  {
+   "name": "MultiSelect",
+   "group": "Inputs",
+   "about": "Several options at once; value is the chosen options joined with commas.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"tags\": {\n      \"type\": \"string\",\n      \"initial\": \"Design,Code\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"MultiSelect\",\n        \"props\": {\n          \"options\": [\n            \"Design\",\n            \"Code\",\n            \"Docs\",\n            \"Support\"\n          ],\n          \"value\": {\n            \"bind\": \"state.tags\"\n          },\n          \"placeholder\": \"Pick teams\"\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"tags\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Chosen: \",\n              {\n                \"bind\": \"state.tags\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "tags": {
+      "initial": "Design,Code",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "MultiSelect",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "mode": "multiple",
+       "options": [
+        "Design",
+        "Code",
+        "Docs",
+        "Support"
+       ],
+       "placeholder": "Pick teams",
+       "searchable": true,
+       "value": {
+        "bind": "state.tags"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "tags",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Chosen: ",
+         {
+          "bind": "state.tags"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:2e1545282692d6886c14e7e2d1db5ceed513c28165f341e515b801d9757c9801"
+   }
+  },
+  {
+   "name": "TimePicker",
+   "group": "Inputs",
+   "about": "A time as HH:MM.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"at\": {\n      \"type\": \"string\",\n      \"initial\": \"09:30\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"TimePicker\",\n        \"props\": {\n          \"label\": \"Meeting at\",\n          \"value\": {\n            \"bind\": \"state.at\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"at\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Starts at \",\n              {\n                \"bind\": \"state.at\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "at": {
+      "initial": "09:30",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "TimePicker",
+      "parent": 0,
+      "props": {
+       "format": "24h",
+       "label": "Meeting at",
+       "value": {
+        "bind": "state.at"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "at",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Starts at ",
+         {
+          "bind": "state.at"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:b2782acc1aad0c9fb4c2a6cf68c761c0f0bad706d1b2fb574d9a0bdddcb063c5"
+   }
+  },
+  {
+   "name": "AIMessage",
+   "group": "AI",
+   "about": "One chat message. Fires regenerate.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"n\": {\n      \"type\": \"number\",\n      \"initial\": 0\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"AIMessage\",\n        \"props\": {\n          \"role\": \"user\",\n          \"content\": \"How do I add an AGUI button?\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"AIMessage\",\n        \"props\": {\n          \"role\": \"assistant\",\n          \"content\": \"Use a component node named Button with a label.\"\n        },\n        \"on\": {\n          \"regenerate\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"n\",\n              \"value\": {\n                \"fn\": \"add\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.n\"\n                  },\n                  1\n                ]\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Regenerated: \",\n              {\n                \"bind\": \"state.n\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "n": {
+      "initial": 0,
+      "type": "number"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "AIMessage",
+      "parent": 0,
+      "props": {
+       "content": "How do I add an AGUI button?",
+       "role": "user",
+       "streaming": false
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "AIMessage",
+      "parent": 0,
+      "props": {
+       "content": "Use a component node named Button with a label.",
+       "role": "assistant",
+       "streaming": false
+      },
+      "on": {
+       "regenerate": [
+        {
+         "action": "state.set",
+         "target": "n",
+         "value": {
+          "args": [
+           {
+            "bind": "state.n"
+           },
+           1
+          ],
+          "fn": "add"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Regenerated: ",
+         {
+          "bind": "state.n"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/2"
+     }
+    ],
+    "contentHash": "sha256:f8197a2390ef47acd7cafd3a3daefb13ed1757654997cc97567d6b83f21b5156"
+   }
+  },
+  {
+   "name": "AIThinking",
+   "group": "AI",
+   "about": "The steps the assistant went through.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"AIThinking\",\n    \"props\": {\n      \"title\": \"Analyzed 3 files\",\n      \"durationLabel\": \"1.4s\",\n      \"steps\": [\n        \"Checked the manifest\",\n        \"Compared the props\",\n        \"Wrote the document\"\n      ]\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "AIThinking",
+      "parent": null,
+      "props": {
+       "durationLabel": "1.4s",
+       "steps": [
+        "Checked the manifest",
+        "Compared the props",
+        "Wrote the document"
+       ],
+       "streaming": false,
+       "title": "Analyzed 3 files"
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:6f88f5ceb7ee4a1c9b148a48c8bad8b9ac74e6efb103c02e017e8326bce276fb"
+   }
+  },
+  {
+   "name": "AIToolCall",
+   "group": "AI",
+   "about": "One tool the assistant ran.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"AIToolCall\",\n        \"props\": {\n          \"toolName\": \"run_command\",\n          \"status\": \"success\",\n          \"durationMs\": 214,\n          \"args\": \"oxlint src\",\n          \"result\": \"0 errors\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"AIToolCall\",\n        \"props\": {\n          \"toolName\": \"fetch\",\n          \"status\": \"running\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "AIToolCall",
+      "parent": 0,
+      "props": {
+       "args": "oxlint src",
+       "durationMs": 214,
+       "result": "0 errors",
+       "status": "success",
+       "toolName": "run_command"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "AIToolCall",
+      "parent": 0,
+      "props": {
+       "status": "running",
+       "toolName": "fetch"
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:f4378ebd9a9ec1e66eb9322949786522d5c74335af7b8d8d0108c0115efc6bc1"
+   }
+  },
+  {
+   "name": "AIContext",
+   "group": "AI",
+   "about": "How much of the context window is used.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"AIContext\",\n    \"props\": {\n      \"usedTokens\": 42000,\n      \"maxTokens\": 200000,\n      \"inputTokens\": 30000,\n      \"outputTokens\": 12000,\n      \"modelName\": \"claude\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "AIContext",
+      "parent": null,
+      "props": {
+       "inputTokens": 30000,
+       "maxTokens": 200000,
+       "modelName": "claude",
+       "outputTokens": 12000,
+       "usedTokens": 42000
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:fe49dca2792374af17b997ea22db6352b7bc290070beedfa7bd335bbbfe674ca"
+   }
+  },
+  {
+   "name": "AIConfirmation",
+   "group": "AI",
+   "about": "Approve or deny an action. Fires approve and deny.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"state\": {\n      \"type\": \"string\",\n      \"initial\": \"pending\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"AIConfirmation\",\n        \"props\": {\n          \"title\": \"Run production build?\",\n          \"description\": \"Executes vite build in the workspace.\",\n          \"command\": \"vite build\",\n          \"state\": {\n            \"bind\": \"state.state\"\n          }\n        },\n        \"on\": {\n          \"approve\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"state\",\n              \"value\": \"approved\"\n            }\n          ],\n          \"deny\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"state\",\n              \"value\": \"denied\"\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Decision: \",\n              {\n                \"bind\": \"state.state\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "state": {
+      "initial": "pending",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "AIConfirmation",
+      "parent": 0,
+      "props": {
+       "command": "vite build",
+       "description": "Executes vite build in the workspace.",
+       "state": {
+        "bind": "state.state"
+       },
+       "title": "Run production build?"
+      },
+      "on": {
+       "approve": [
+        {
+         "action": "state.set",
+         "target": "state",
+         "value": "approved"
+        }
+       ],
+       "deny": [
+        {
+         "action": "state.set",
+         "target": "state",
+         "value": "denied"
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Decision: ",
+         {
+          "bind": "state.state"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:4382feb568adc9bf70539e49797ef4a9dc9a4a6389cd3b702a8774c76d0fe0a2"
+   }
+  },
+  {
+   "name": "AIPlan",
+   "group": "AI",
+   "about": "The steps the assistant plans to take.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"AIPlan\",\n    \"props\": {\n      \"title\": \"Plan\",\n      \"steps\": [\n        {\n          \"title\": \"Analyze the codebase\",\n          \"status\": \"done\"\n        },\n        {\n          \"title\": \"Generate components\",\n          \"status\": \"in_progress\",\n          \"description\": \"Writing the manifest\"\n        },\n        {\n          \"title\": \"Run the tests\",\n          \"status\": \"pending\"\n        }\n      ]\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "AIPlan",
+      "parent": null,
+      "props": {
+       "steps": [
+        {
+         "status": "done",
+         "title": "Analyze the codebase"
+        },
+        {
+         "description": "Writing the manifest",
+         "status": "in_progress",
+         "title": "Generate components"
+        },
+        {
+         "status": "pending",
+         "title": "Run the tests"
+        }
+       ],
+       "title": "Plan"
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:5c6970feff1ba365569b08576906ad845509285f4e231272ec2a00274a129aed"
+   }
+  },
+  {
+   "name": "AISuggestions",
+   "group": "AI",
+   "about": "Starter prompts. Fires select with the prompt.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"picked\": {\n      \"type\": \"string\",\n      \"initial\": \"nothing yet\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"AISuggestions\",\n        \"props\": {\n          \"items\": [\n            {\n              \"label\": \"Explain signals\",\n              \"prompt\": \"Explain Solid 2.0 signals\"\n            },\n            {\n              \"label\": \"Add a table\",\n              \"prompt\": \"Add a table of users\"\n            }\n          ]\n        },\n        \"on\": {\n          \"select\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"picked\",\n              \"value\": {\n                \"bind\": \"event.prompt\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Picked: \",\n              {\n                \"bind\": \"state.picked\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "picked": {
+      "initial": "nothing yet",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "AISuggestions",
+      "parent": 0,
+      "props": {
+       "items": [
+        {
+         "label": "Explain signals",
+         "prompt": "Explain Solid 2.0 signals"
+        },
+        {
+         "label": "Add a table",
+         "prompt": "Add a table of users"
+        }
+       ]
+      },
+      "on": {
+       "select": [
+        {
+         "action": "state.set",
+         "target": "picked",
+         "value": {
+          "bind": "event.prompt"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Picked: ",
+         {
+          "bind": "state.picked"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:eca20f19081259eb6bad4509f8a3c5015e152b0564461711ab97eaf7535f491f"
+   }
+  },
+  {
+   "name": "AISources",
+   "group": "AI",
+   "about": "The sources an answer is based on.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"AISources\",\n    \"props\": {\n      \"sources\": [\n        {\n          \"title\": \"AGUI docs\",\n          \"url\": \"https://example.com/docs\",\n          \"domain\": \"example.com\",\n          \"snippet\": \"A JSON UI language.\"\n        },\n        {\n          \"title\": \"Registry rules\",\n          \"url\": \"https://example.com/rules\"\n        }\n      ],\n      \"defaultOpen\": true\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "AISources",
+      "parent": null,
+      "props": {
+       "defaultOpen": true,
+       "sources": [
+        {
+         "domain": "example.com",
+         "snippet": "A JSON UI language.",
+         "title": "AGUI docs",
+         "url": "https://example.com/docs"
+        },
+        {
+         "title": "Registry rules",
+         "url": "https://example.com/rules"
+        }
+       ]
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:2c69186daf7392a46221b0a14abbbbe470fd5fd467fa5dc88f7f675273f872f7"
+   }
+  },
+  {
+   "name": "AIModelSelector",
+   "group": "AI",
+   "about": "Pick a model. Fires change.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"model\": {\n      \"type\": \"string\",\n      \"initial\": \"a\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"AIModelSelector\",\n        \"props\": {\n          \"models\": [\n            {\n              \"id\": \"a\",\n              \"name\": \"Model A\",\n              \"provider\": \"Acme\",\n              \"contextWindow\": \"200K\"\n            },\n            {\n              \"id\": \"b\",\n              \"name\": \"Model B\",\n              \"provider\": \"Acme\",\n              \"contextWindow\": \"1M\",\n              \"badge\": \"New\"\n            }\n          ],\n          \"value\": {\n            \"bind\": \"state.model\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"model\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Using: \",\n              {\n                \"bind\": \"state.model\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "model": {
+      "initial": "a",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "AIModelSelector",
+      "parent": 0,
+      "props": {
+       "models": [
+        {
+         "contextWindow": "200K",
+         "id": "a",
+         "name": "Model A",
+         "provider": "Acme"
+        },
+        {
+         "badge": "New",
+         "contextWindow": "1M",
+         "id": "b",
+         "name": "Model B",
+         "provider": "Acme"
+        }
+       ],
+       "value": {
+        "bind": "state.model"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "model",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Using: ",
+         {
+          "bind": "state.model"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:7bea3d429a0db4714b2b11710929fbe23248251a82d06dad4f6da16b1bbfc8c0"
+   }
+  },
+  {
+   "name": "OTPInput",
+   "group": "Inputs",
+   "about": "A one-time code. Fires complete when the last box is filled.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"code\": {\n      \"type\": \"string\",\n      \"initial\": \"\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"OTPInput\",\n        \"props\": {\n          \"length\": 6\n        },\n        \"on\": {\n          \"complete\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"code\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Code: \",\n              {\n                \"bind\": \"state.code\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "code": {
+      "initial": "",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "OTPInput",
+      "parent": 0,
+      "props": {
+       "length": 6,
+       "mode": "numeric"
+      },
+      "on": {
+       "complete": [
+        {
+         "action": "state.set",
+         "target": "code",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Code: ",
+         {
+          "bind": "state.code"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:b438e0f3eb9ba36b89ec0c2ed1aafc90e2a5e2af5068295ccb4f93965cd09830"
+   }
+  },
+  {
+   "name": "SolidLoader",
+   "group": "Feedback",
+   "about": "A loading animation with a label.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"SolidLoader\",\n    \"props\": {\n      \"size\": 48,\n      \"label\": \"Loading\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "SolidLoader",
+      "parent": null,
+      "props": {
+       "label": "Loading",
+       "size": 48
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:aeace372f4eebc5304174e2be7aa36a992faea7248513ca5dfca505b12f059a0"
+   }
+  },
+  {
+   "name": "VideoPlayer",
+   "group": "Text and media",
+   "about": "A video with controls.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"VideoPlayer\",\n    \"props\": {\n      \"src\": \"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\",\n      \"title\": \"A flower opening\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "VideoPlayer",
+      "parent": null,
+      "props": {
+       "autoPlay": false,
+       "loop": false,
+       "muted": false,
+       "src": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+       "title": "A flower opening"
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:2320ea0bf2803326d160406f2d9a3b23e60abd458524ce084ea137ff80d9c062"
+   }
+  },
+  {
+   "name": "Activity",
+   "group": "Data",
+   "about": "A feed of recent events. Fires reply and dismiss.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"last\": {\n      \"type\": \"string\",\n      \"initial\": \"-\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Activity\",\n        \"props\": {\n          \"items\": [\n            {\n              \"id\": \"1\",\n              \"type\": \"comment\",\n              \"author\": \"John Traveller\",\n              \"timestamp\": \"2 min ago\",\n              \"description\": \"commented on your video\",\n              \"unread\": true,\n              \"message\": \"Great work!\",\n              \"showActions\": true\n            },\n            {\n              \"id\": \"2\",\n              \"type\": \"add\",\n              \"author\": \"Asha Rao\",\n              \"timestamp\": \"1 hour ago\",\n              \"description\": \"joined the team\"\n            }\n          ],\n          \"replyLabel\": \"Reply\",\n          \"dismissLabel\": \"Dismiss\"\n        },\n        \"on\": {\n          \"reply\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"last\",\n              \"value\": {\n                \"fn\": \"concat\",\n                \"args\": [\n                  \"reply \",\n                  {\n                    \"bind\": \"event.id\"\n                  }\n                ]\n              }\n            }\n          ],\n          \"dismiss\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"last\",\n              \"value\": {\n                \"fn\": \"concat\",\n                \"args\": [\n                  \"dismiss \",\n                  {\n                    \"bind\": \"event.id\"\n                  }\n                ]\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Last: \",\n              {\n                \"bind\": \"state.last\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "last": {
+      "initial": "-",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Activity",
+      "parent": 0,
+      "props": {
+       "dismissLabel": "Dismiss",
+       "items": [
+        {
+         "author": "John Traveller",
+         "description": "commented on your video",
+         "id": "1",
+         "message": "Great work!",
+         "showActions": true,
+         "timestamp": "2 min ago",
+         "type": "comment",
+         "unread": true
+        },
+        {
+         "author": "Asha Rao",
+         "description": "joined the team",
+         "id": "2",
+         "timestamp": "1 hour ago",
+         "type": "add"
+        }
+       ],
+       "replyLabel": "Reply"
+      },
+      "on": {
+       "dismiss": [
+        {
+         "action": "state.set",
+         "target": "last",
+         "value": {
+          "args": [
+           "dismiss ",
+           {
+            "bind": "event.id"
+           }
+          ],
+          "fn": "concat"
+         }
+        }
+       ],
+       "reply": [
+        {
+         "action": "state.set",
+         "target": "last",
+         "value": {
+          "args": [
+           "reply ",
+           {
+            "bind": "event.id"
+           }
+          ],
+          "fn": "concat"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Last: ",
+         {
+          "bind": "state.last"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:d887ee4ab6c9db5f17d369a832624d47eccf032f248d29eb38444df46a679898"
+   }
+  },
+  {
+   "name": "UnicodeSpinner",
+   "group": "Feedback",
+   "about": "A small text spinner with a label.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"UnicodeSpinner\",\n    \"props\": {\n      \"name\": \"braille\",\n      \"label\": \"Thinking...\",\n      \"shimmerLabel\": true\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "UnicodeSpinner",
+      "parent": null,
+      "props": {
+       "label": "Thinking...",
+       "name": "braille",
+       "shimmerLabel": true,
+       "size": 14
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:f341b1e079442fbb63d9bfb39432dcafb43c625644c0449d0bfd776a0951a3f0"
+   }
+  },
+  {
+   "name": "Label",
+   "group": "Inputs",
+   "about": "The label of a form field; for names the input.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"email\": {\n      \"type\": \"string\",\n      \"initial\": \"\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"props\": {\n      \"gap\": \"sm\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Label\",\n        \"props\": {\n          \"text\": \"Email address\",\n          \"for\": \"email\",\n          \"required\": true\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Input\",\n        \"props\": {\n          \"label\": \"\",\n          \"placeholder\": \"you@example.com\",\n          \"value\": {\n            \"bind\": \"state.email\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"email\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "email": {
+      "initial": "",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "sm"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Label",
+      "parent": 0,
+      "props": {
+       "for": "email",
+       "required": true,
+       "text": "Email address"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Input",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "inputType": "text",
+       "label": "",
+       "placeholder": "you@example.com",
+       "value": {
+        "bind": "state.email"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "email",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:afd1a4bf80b859e2550c528b78cc35d04abfa5a1c3314b6b3d0c70069612f18b"
+   }
+  },
+  {
+   "name": "Dropdown",
+   "group": "Inputs",
+   "about": "A button that opens a menu of actions. Fires select with the id.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"picked\": {\n      \"type\": \"string\",\n      \"initial\": \"nothing\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Dropdown\",\n        \"props\": {\n          \"label\": \"Actions\",\n          \"items\": [\n            {\n              \"id\": \"edit\",\n              \"label\": \"Edit\"\n            },\n            {\n              \"id\": \"share\",\n              \"label\": \"Share\"\n            },\n            {\n              \"id\": \"delete\",\n              \"label\": \"Delete\",\n              \"disabled\": true\n            }\n          ]\n        },\n        \"on\": {\n          \"select\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"picked\",\n              \"value\": {\n                \"bind\": \"event.id\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Chose: \",\n              {\n                \"bind\": \"state.picked\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "picked": {
+      "initial": "nothing",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Dropdown",
+      "parent": 0,
+      "props": {
+       "items": [
+        {
+         "id": "edit",
+         "label": "Edit"
+        },
+        {
+         "id": "share",
+         "label": "Share"
+        },
+        {
+         "disabled": true,
+         "id": "delete",
+         "label": "Delete"
+        }
+       ],
+       "label": "Actions"
+      },
+      "on": {
+       "select": [
+        {
+         "action": "state.set",
+         "target": "picked",
+         "value": {
+          "bind": "event.id"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Chose: ",
+         {
+          "bind": "state.picked"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:f4722916e0319db81e3cb4b84656b33465da33bbe218cc8be3376fdc4a59943d"
+   }
+  },
+  {
+   "name": "ContextMenu",
+   "group": "Layout",
+   "about": "Right-click (or long-press) the content to open a menu. Fires select with the id.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"picked\": {\n      \"type\": \"string\",\n      \"initial\": \"nothing\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"ContextMenu\",\n        \"props\": {\n          \"items\": [\n            {\n              \"id\": \"rename\",\n              \"label\": \"Rename\"\n            },\n            {\n              \"id\": \"copy\",\n              \"label\": \"Copy link\"\n            },\n            {\n              \"id\": \"remove\",\n              \"label\": \"Remove\",\n              \"destructive\": true\n            }\n          ]\n        },\n        \"on\": {\n          \"select\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"picked\",\n              \"value\": {\n                \"bind\": \"event.id\"\n              }\n            }\n          ]\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Card\",\n            \"props\": {\n              \"title\": \"Right-click this card\"\n            },\n            \"children\": [\n              {\n                \"kind\": \"component\",\n                \"name\": \"Text\",\n                \"props\": {\n                  \"text\": \"A menu opens where you click.\"\n                }\n              }\n            ]\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Chose: \",\n              {\n                \"bind\": \"state.picked\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "picked": {
+      "initial": "nothing",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "ContextMenu",
+      "parent": 0,
+      "props": {
+       "items": [
+        {
+         "id": "rename",
+         "label": "Rename"
+        },
+        {
+         "id": "copy",
+         "label": "Copy link"
+        },
+        {
+         "destructive": true,
+         "id": "remove",
+         "label": "Remove"
+        }
+       ]
+      },
+      "on": {
+       "select": [
+        {
+         "action": "state.set",
+         "target": "picked",
+         "value": {
+          "bind": "event.id"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/0/children/0",
+      "kind": "component",
+      "name": "Card",
+      "parent": 1,
+      "props": {
+       "title": "Right-click this card"
+      },
+      "source": "/root/children/0/children/0"
+     },
+     {
+      "key": "@/root/children/0/children/0/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 2,
+      "props": {
+       "text": "A menu opens where you click."
+      },
+      "source": "/root/children/0/children/0/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Chose: ",
+         {
+          "bind": "state.picked"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:1c4262883a853b6b4e53f9d4ce4ed1ebabbcc828da5df46e79153fd1945f218c"
+   }
+  },
+  {
+   "name": "BottomSheet",
+   "group": "Layout",
+   "about": "A panel that slides up from the bottom. Fires close when dismissed.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"open\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Open sheet\"\n        },\n        \"on\": {\n          \"press\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"open\",\n              \"value\": true\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"BottomSheet\",\n        \"props\": {\n          \"open\": {\n            \"bind\": \"state.open\"\n          },\n          \"title\": \"Share this page\"\n        },\n        \"on\": {\n          \"close\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"open\",\n              \"value\": false\n            }\n          ]\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Pick how to share.\"\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Button\",\n            \"props\": {\n              \"label\": \"Done\",\n              \"variant\": \"secondary\"\n            },\n            \"on\": {\n              \"press\": [\n                {\n                  \"action\": \"state.set\",\n                  \"target\": \"open\",\n                  \"value\": false\n                }\n              ]\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "open": {
+      "initial": false,
+      "type": "boolean"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "label": "Open sheet",
+       "loading": false,
+       "size": "sm",
+       "variant": "primary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": true
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "BottomSheet",
+      "parent": 0,
+      "props": {
+       "open": {
+        "bind": "state.open"
+       },
+       "title": "Share this page"
+      },
+      "on": {
+       "close": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": false
+        }
+       ]
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/1/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 2,
+      "props": {
+       "text": "Pick how to share."
+      },
+      "source": "/root/children/1/children/0"
+     },
+     {
+      "key": "@/root/children/1/children/1",
+      "kind": "component",
+      "name": "Button",
+      "parent": 2,
+      "props": {
+       "disabled": false,
+       "label": "Done",
+       "loading": false,
+       "size": "sm",
+       "variant": "secondary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": false
+        }
+       ]
+      },
+      "source": "/root/children/1/children/1"
+     }
+    ],
+    "contentHash": "sha256:8bf84c1b82b47a5d2e301a94fc208cd0694feaf06a935edf9401aea45d42611f"
+   }
+  },
+  {
+   "name": "Stepper",
+   "group": "Layout",
+   "about": "Numbered steps with Prev and Next. Show each step's content with visible. Fires change and save.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"step\": {\n      \"type\": \"string\",\n      \"initial\": \"Account\"\n    },\n    \"saved\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Stepper\",\n        \"props\": {\n          \"steps\": [\n            \"Account\",\n            \"Plan\",\n            \"Done\"\n          ],\n          \"value\": {\n            \"bind\": \"state.step\"\n          }\n        },\n        \"on\": {\n          \"change\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"step\",\n              \"value\": {\n                \"bind\": \"event.value\"\n              }\n            }\n          ],\n          \"save\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"saved\",\n              \"value\": true\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Create your account.\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.step\"\n            },\n            \"Account\"\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Choose a plan.\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.step\"\n            },\n            \"Plan\"\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"All set.\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.step\"\n            },\n            \"Done\"\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Saved.\"\n        },\n        \"visible\": {\n          \"bind\": \"state.saved\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "saved": {
+      "initial": false,
+      "type": "boolean"
+     },
+     "step": {
+      "initial": "Account",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Stepper",
+      "parent": 0,
+      "props": {
+       "steps": [
+        "Account",
+        "Plan",
+        "Done"
+       ],
+       "value": {
+        "bind": "state.step"
+       }
+      },
+      "on": {
+       "change": [
+        {
+         "action": "state.set",
+         "target": "step",
+         "value": {
+          "bind": "event.value"
+         }
+        }
+       ],
+       "save": [
+        {
+         "action": "state.set",
+         "target": "saved",
+         "value": true
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Create your account."
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.step"
+        },
+        "Account"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/2",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Choose a plan."
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.step"
+        },
+        "Plan"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/2"
+     },
+     {
+      "key": "@/root/children/3",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "All set."
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.step"
+        },
+        "Done"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/3"
+     },
+     {
+      "key": "@/root/children/4",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Saved."
+      },
+      "visible": {
+       "bind": "state.saved"
+      },
+      "source": "/root/children/4"
+     }
+    ],
+    "contentHash": "sha256:6116dad91299ad560d38e334c3f64ddb0c2052a7837d2cd07e85f79b080c91fe"
+   }
+  },
+  {
+   "name": "Footer",
+   "group": "Layout",
+   "about": "A page footer with link columns.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Footer\",\n    \"props\": {\n      \"brand\": \"Acme\",\n      \"tagline\": \"Tools for small teams.\",\n      \"statusLabel\": \"All systems normal\",\n      \"columns\": [\n        {\n          \"title\": \"Product\",\n          \"links\": [\n            {\n              \"label\": \"Features\",\n              \"href\": \"#features\"\n            },\n            {\n              \"label\": \"Pricing\",\n              \"href\": \"#pricing\"\n            }\n          ]\n        },\n        {\n          \"title\": \"Company\",\n          \"links\": [\n            {\n              \"label\": \"About\",\n              \"href\": \"#about\"\n            },\n            {\n              \"label\": \"Contact\",\n              \"href\": \"mailto:hello@example.com\"\n            }\n          ]\n        }\n      ],\n      \"copyright\": \"© 2026 Acme\"\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Footer",
+      "parent": null,
+      "props": {
+       "brand": "Acme",
+       "columns": [
+        {
+         "links": [
+          {
+           "href": "#features",
+           "label": "Features"
+          },
+          {
+           "href": "#pricing",
+           "label": "Pricing"
+          }
+         ],
+         "title": "Product"
+        },
+        {
+         "links": [
+          {
+           "href": "#about",
+           "label": "About"
+          },
+          {
+           "href": "mailto:hello@example.com",
+           "label": "Contact"
+          }
+         ],
+         "title": "Company"
+        }
+       ],
+       "copyright": "© 2026 Acme",
+       "statusLabel": "All systems normal",
+       "tagline": "Tools for small teams."
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:f91f66172ebdd52e11cf59e4e37628ce8ecd0d06fc658d351f3eb253bff67d43"
+   }
+  },
+  {
+   "name": "Drawer",
+   "group": "Layout",
+   "about": "A panel that slides in. Fires close when dismissed.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"open\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Button\",\n        \"props\": {\n          \"label\": \"Open panel\"\n        },\n        \"on\": {\n          \"press\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"open\",\n              \"value\": true\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Drawer\",\n        \"props\": {\n          \"open\": {\n            \"bind\": \"state.open\"\n          },\n          \"title\": \"Details\",\n          \"side\": \"right\"\n        },\n        \"on\": {\n          \"close\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"open\",\n              \"value\": false\n            }\n          ]\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Anything can go inside.\"\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "open": {
+      "initial": false,
+      "type": "boolean"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Button",
+      "parent": 0,
+      "props": {
+       "disabled": false,
+       "label": "Open panel",
+       "loading": false,
+       "size": "sm",
+       "variant": "primary"
+      },
+      "on": {
+       "press": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": true
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Drawer",
+      "parent": 0,
+      "props": {
+       "open": {
+        "bind": "state.open"
+       },
+       "side": "right",
+       "size": "md",
+       "title": "Details"
+      },
+      "on": {
+       "close": [
+        {
+         "action": "state.set",
+         "target": "open",
+         "value": false
+        }
+       ]
+      },
+      "source": "/root/children/1"
+     },
+     {
+      "key": "@/root/children/1/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 2,
+      "props": {
+       "text": "Anything can go inside."
+      },
+      "source": "/root/children/1/children/0"
+     }
+    ],
+    "contentHash": "sha256:0868687c2e0df9eddb1e570e9dde2a497be86ed55b18623ef5fd29446fa893a9"
+   }
+  },
+  {
+   "name": "Popover",
+   "group": "Layout",
+   "about": "A small floating panel opened by a button.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Popover\",\n    \"props\": {\n      \"label\": \"More info\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": \"Short extra details here.\"\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Popover",
+      "parent": null,
+      "props": {
+       "label": "More info"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": "Short extra details here."
+      },
+      "source": "/root/children/0"
+     }
+    ],
+    "contentHash": "sha256:8726b671a0863ab43b1e7a05a2425757bd454908336e2f03de1967e5d8b05301"
+   }
+  },
+  {
+   "name": "Breadcrumb",
+   "group": "Data",
+   "about": "The path to the current page.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Breadcrumb\",\n    \"props\": {\n      \"items\": [\n        {\n          \"label\": \"Home\",\n          \"href\": \"#\"\n        },\n        {\n          \"label\": \"Settings\",\n          \"href\": \"#\"\n        },\n        {\n          \"label\": \"Profile\"\n        }\n      ]\n    }\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Breadcrumb",
+      "parent": null,
+      "props": {
+       "items": [
+        {
+         "href": "#",
+         "label": "Home"
+        },
+        {
+         "href": "#",
+         "label": "Settings"
+        },
+        {
+         "label": "Profile"
+        }
+       ]
+      },
+      "source": "/root"
+     }
+    ],
+    "contentHash": "sha256:7d5589a3743125a61cfbb74563f23c26caf6758bf5c909b98db5b2bab441c188"
+   }
+  },
+  {
+   "name": "FileTree",
+   "group": "Data",
+   "about": "Folders and files. Fires select with the id.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"picked\": {\n      \"type\": \"string\",\n      \"initial\": \"nothing\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Stack\",\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"FileTree\",\n        \"props\": {\n          \"nodes\": [\n            {\n              \"id\": \"src\",\n              \"name\": \"src\",\n              \"type\": \"folder\"\n            },\n            {\n              \"id\": \"main\",\n              \"name\": \"main.rs\",\n              \"type\": \"file\",\n              \"parent\": \"src\"\n            },\n            {\n              \"id\": \"lib\",\n              \"name\": \"lib.rs\",\n              \"type\": \"file\",\n              \"parent\": \"src\"\n            },\n            {\n              \"id\": \"readme\",\n              \"name\": \"README.md\",\n              \"type\": \"file\"\n            }\n          ]\n        },\n        \"on\": {\n          \"select\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"picked\",\n              \"value\": {\n                \"bind\": \"event.id\"\n              }\n            }\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Text\",\n        \"props\": {\n          \"text\": {\n            \"fn\": \"concat\",\n            \"args\": [\n              \"Picked: \",\n              {\n                \"bind\": \"state.picked\"\n              }\n            ]\n          }\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:e7677be3e3f6dc5775a6f561a5a88ae27b9536ae30cfb7403c2eac4bf892588f"
+     }
+    },
+    "state": {
+     "picked": {
+      "initial": "nothing",
+      "type": "string"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "Stack",
+      "parent": null,
+      "props": {
+       "gap": "md"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "FileTree",
+      "parent": 0,
+      "props": {
+       "nodes": [
+        {
+         "id": "src",
+         "name": "src",
+         "type": "folder"
+        },
+        {
+         "id": "main",
+         "name": "main.rs",
+         "parent": "src",
+         "type": "file"
+        },
+        {
+         "id": "lib",
+         "name": "lib.rs",
+         "parent": "src",
+         "type": "file"
+        },
+        {
+         "id": "readme",
+         "name": "README.md",
+         "type": "file"
+        }
+       ]
+      },
+      "on": {
+       "select": [
+        {
+         "action": "state.set",
+         "target": "picked",
+         "value": {
+          "bind": "event.id"
+         }
+        }
+       ]
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "Text",
+      "parent": 0,
+      "props": {
+       "text": {
+        "args": [
+         "Picked: ",
+         {
+          "bind": "state.picked"
+         }
+        ],
+        "fn": "concat"
+       }
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:dc24fb49149b059c15f03acf31fca1145e79294ff5182c3a6698479c667582cf"
+   }
+  }
+ ]
+}

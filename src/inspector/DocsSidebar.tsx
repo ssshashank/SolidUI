@@ -108,7 +108,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
   const isGraphsActive = () => location.pathname === "/graphs";
   const isRealtimeActive = () => location.pathname === "/realtime";
   const isCanvasActive = () => location.pathname === "/canvas";
-  const isLunaActive = () => location.pathname === "/luna" || location.pathname.startsWith("/luna/");
+  const isAguiActive = () => location.pathname === "/agui" || location.pathname.startsWith("/agui/");
   const isWebGpuActive = () => location.pathname === "/webgpu";
   const isSkillsActive = () => location.pathname.startsWith("/skills");
   const isLandingActive = () => location.pathname === "/";
@@ -437,11 +437,11 @@ export function DocsSidebar(props: DocsSidebarProps) {
 
         <a
           ref={motionNavItem()}
-          href="/luna"
+          href="/agui"
           onClick={() => setMobileOpen(false)}
           class={[
             "mb-3 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium no-underline transition-colors duration-[150ms] hover:no-underline",
-            isLunaActive()
+            isAguiActive()
               ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300 border border-primary-subtle-border"
               : "text-text-secondary hover:bg-bg-surface-2 hover:text-text-primary border border-transparent",
           ]}
@@ -450,7 +450,7 @@ export function DocsSidebar(props: DocsSidebarProps) {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
             </svg>
-            <span>Luna</span>
+            <span>AGUI</span>
           </span>
           <span class="rounded-full border border-info-subtle-border bg-info-subtle-bg px-1.5 py-0.5 font-mono text-[9px] font-semibold text-info-subtle-text">
             Kit

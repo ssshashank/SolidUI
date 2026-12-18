@@ -10,11 +10,11 @@ import { COMPONENT_CATALOG, getComponentBySlug } from "./catalog";
 import { CodeBlock, HighlightedTokens } from "./CodeBlock";
 import { PREVIEW_REGISTRY } from "./previews";
 import { motionEnter, motionPress } from "../utils/motion";
-import gallery from "../luna/gallery.json";
+import gallery from "../agui/gallery.json";
 
-/** Catalog names that differ from their Luna component name. */
-const LUNA_ALIAS: Record<string, string> = { Pills: "Badge", "Skeleton & Presets": "Skeleton" };
-const lunaItem = (name: string) => (gallery.items as { name: string; code: string }[]).find((i) => i.name === (LUNA_ALIAS[name] ?? name));
+/** Catalog names that differ from their AGUI component name. */
+const AGUI_ALIAS: Record<string, string> = { Pills: "Badge", "Skeleton & Presets": "Skeleton" };
+const aguiItem = (name: string) => (gallery.items as { name: string; code: string }[]).find((i) => i.name === (AGUI_ALIAS[name] ?? name));
 
 export interface ComponentInspectorProps {
   slug: string;
@@ -36,15 +36,15 @@ export function ComponentInspector(props: ComponentInspectorProps) {
       : undefined;
   });
   const PreviewComponent = createMemo(() => PREVIEW_REGISTRY[props.slug]);
-  const [stageTab, setStageTab] = createSignal<"preview" | "code" | "luna">("preview");
+  const [stageTab, setStageTab] = createSignal<"preview" | "code" | "agui">("preview");
   const [activeSection, setActiveSection] = createSignal<string>("preview");
 
-  /** The Luna document for this component, from the same examples that the Luna registry is tested with. */
-  // the Luna tab exists only for components the Luna registry has; otherwise fall back to Preview
-  const activeTab = () => (stageTab() === "luna" && !lunaDoc() ? "preview" : stageTab());
-  const lunaDoc = createMemo(() => {
+  /** The AGUI document for this component, from the same examples that the AGUI registry is tested with. */
+  // the AGUI tab exists only for components the AGUI registry has; otherwise fall back to Preview
+  const activeTab = () => (stageTab() === "agui" && !aguiDoc() ? "preview" : stageTab());
+  const aguiDoc = createMemo(() => {
     const doc = entry();
-    return doc ? lunaItem(doc.name) : undefined;
+    return doc ? aguiItem(doc.name) : undefined;
   });
 
   createEffect(
@@ -199,27 +199,27 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       >
                         Code
                       </button>
-                      <Show when={lunaDoc()}>
+                      <Show when={aguiDoc()}>
                       <button
                         type="button"
                         ref={motionPress()}
-                        onClick={() => setStageTab("luna")}
+                        onClick={() => setStageTab("agui")}
                         class={[
                           "rounded-md px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
-                          activeTab() === "luna"
+                          activeTab() === "agui"
                             ? "bg-primary-subtle-bg text-primary-600 dark:text-primary-300"
                             : "text-text-secondary hover:text-text-primary",
                         ]}
                       >
-                        Luna
+                        AGUI
                       </button>
                       </Show>
                     </div>
 
                     <div class="flex items-center gap-3">
-                      <Show when={lunaDoc()}>
-                        <a href="/luna/setup" class="font-mono text-[11px] text-primary-500 hover:underline">
-                          Set up Luna →
+                      <Show when={aguiDoc()}>
+                        <a href="/agui/setup" class="font-mono text-[11px] text-primary-500 hover:underline">
+                          Set up AGUI →
                         </a>
                       </Show>
                       <span class="font-mono text-[11px] text-text-tertiary">
@@ -257,8 +257,8 @@ export function ComponentInspector(props: ComponentInspectorProps) {
                       code={doc().usageCode}
                     />
                   </Show>
-                  <Show when={activeTab() === "luna" && lunaDoc()}>
-                    {(item) => <CodeBlock title={`${doc().name} — Luna document`} language="json" code={item().code} />}
+                  <Show when={activeTab() === "agui" && aguiDoc()}>
+                    {(item) => <CodeBlock title={`${doc().name} — AGUI document`} language="json" code={item().code} />}
                   </Show>
                 </section>
 

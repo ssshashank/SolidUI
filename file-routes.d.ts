@@ -41,6 +41,84 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
     },
     {
+      path: "/agui-docs/:slug";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/[slug]"), Extract<"default", keyof typeof import("./src/routes/agui-docs/[slug]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui-docs/components/:name";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/components/[name]"), Extract<"default", keyof typeof import("./src/routes/agui-docs/components/[name]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui-docs/components/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/components/index"), Extract<"default", keyof typeof import("./src/routes/agui-docs/components/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui-docs/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/index"), Extract<"default", keyof typeof import("./src/routes/agui-docs/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui-docs/playground";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/playground"), Extract<"default", keyof typeof import("./src/routes/agui-docs/playground")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/components";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/components"), Extract<"default", keyof typeof import("./src/routes/agui/components")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/eval";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/eval"), Extract<"default", keyof typeof import("./src/routes/agui/eval")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/index"), Extract<"default", keyof typeof import("./src/routes/agui/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/lists";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/lists"), Extract<"default", keyof typeof import("./src/routes/agui/lists")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/playground";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/playground"), Extract<"default", keyof typeof import("./src/routes/agui/playground")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/setup";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/setup"), Extract<"default", keyof typeof import("./src/routes/agui/setup")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/skill";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/skill"), Extract<"default", keyof typeof import("./src/routes/agui/skill")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/agui/studio";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/studio"), Extract<"default", keyof typeof import("./src/routes/agui/studio")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/canvas";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/canvas"), Extract<"default", keyof typeof import("./src/routes/canvas")>>>;
@@ -80,84 +158,6 @@ declare module "virtual:file-routes" {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna-docs/:slug";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/[slug]"), Extract<"default", keyof typeof import("./src/routes/luna-docs/[slug]")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna-docs/components/:name";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/components/[name]"), Extract<"default", keyof typeof import("./src/routes/luna-docs/components/[name]")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna-docs/components/";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/components/index"), Extract<"default", keyof typeof import("./src/routes/luna-docs/components/index")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna-docs/";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/index"), Extract<"default", keyof typeof import("./src/routes/luna-docs/index")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna-docs/playground";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/playground"), Extract<"default", keyof typeof import("./src/routes/luna-docs/playground")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/components";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/components"), Extract<"default", keyof typeof import("./src/routes/luna/components")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/eval";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/eval"), Extract<"default", keyof typeof import("./src/routes/luna/eval")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/index"), Extract<"default", keyof typeof import("./src/routes/luna/index")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/lists";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/lists"), Extract<"default", keyof typeof import("./src/routes/luna/lists")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/playground";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/playground"), Extract<"default", keyof typeof import("./src/routes/luna/playground")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/setup";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/setup"), Extract<"default", keyof typeof import("./src/routes/luna/setup")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/skill";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/skill"), Extract<"default", keyof typeof import("./src/routes/luna/skill")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/luna/studio";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/studio"), Extract<"default", keyof typeof import("./src/routes/luna/studio")>>>;
       $$route?: undefined;
     },
     {
@@ -244,10 +244,10 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/luna/";
-      id: "/luna/";
+      path: "/agui/";
+      id: "/agui/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/index"), Extract<"default", keyof typeof import("./src/routes/luna/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/index"), Extract<"default", keyof typeof import("./src/routes/agui/index")>>>;
       $$route?: undefined;
       children?: undefined;
     },
@@ -308,10 +308,10 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/luna/eval";
-      id: "/luna/eval";
+      path: "/agui/eval";
+      id: "/agui/eval";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/eval"), Extract<"default", keyof typeof import("./src/routes/luna/eval")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/eval"), Extract<"default", keyof typeof import("./src/routes/agui/eval")>>>;
       $$route?: undefined;
       children?: undefined;
     },
@@ -324,34 +324,42 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/luna-docs/";
-      id: "/luna-docs/";
+      path: "/agui-docs/";
+      id: "/agui-docs/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/index"), Extract<"default", keyof typeof import("./src/routes/luna-docs/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/index"), Extract<"default", keyof typeof import("./src/routes/agui-docs/index")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna/lists";
-      id: "/luna/lists";
+      path: "/agui/lists";
+      id: "/agui/lists";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/lists"), Extract<"default", keyof typeof import("./src/routes/luna/lists")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/lists"), Extract<"default", keyof typeof import("./src/routes/agui/lists")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna/setup";
-      id: "/luna/setup";
+      path: "/agui/setup";
+      id: "/agui/setup";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/setup"), Extract<"default", keyof typeof import("./src/routes/luna/setup")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/setup"), Extract<"default", keyof typeof import("./src/routes/agui/setup")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna/skill";
-      id: "/luna/skill";
+      path: "/agui/skill";
+      id: "/agui/skill";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/skill"), Extract<"default", keyof typeof import("./src/routes/luna/skill")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/skill"), Extract<"default", keyof typeof import("./src/routes/agui/skill")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/agui/studio";
+      id: "/agui/studio";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/studio"), Extract<"default", keyof typeof import("./src/routes/agui/studio")>>>;
       $$route?: undefined;
       children?: undefined;
     },
@@ -360,14 +368,6 @@ declare module "virtual:file-routes" {
       id: "/components/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/components/index"), Extract<"default", keyof typeof import("./src/routes/components/index")>>>;
-      $$route?: undefined;
-      children?: undefined;
-    },
-    {
-      path: "/luna/studio";
-      id: "/luna/studio";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/studio"), Extract<"default", keyof typeof import("./src/routes/luna/studio")>>>;
       $$route?: undefined;
       children?: undefined;
     },
@@ -404,26 +404,26 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/luna-docs/:slug";
-      id: "/luna-docs/:slug";
+      path: "/agui-docs/:slug";
+      id: "/agui-docs/:slug";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/[slug]"), Extract<"default", keyof typeof import("./src/routes/luna-docs/[slug]")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/[slug]"), Extract<"default", keyof typeof import("./src/routes/agui-docs/[slug]")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna/components";
-      id: "/luna/components";
+      path: "/agui/components";
+      id: "/agui/components";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/components"), Extract<"default", keyof typeof import("./src/routes/luna/components")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/components"), Extract<"default", keyof typeof import("./src/routes/agui/components")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna/playground";
-      id: "/luna/playground";
+      path: "/agui/playground";
+      id: "/agui/playground";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna/playground"), Extract<"default", keyof typeof import("./src/routes/luna/playground")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui/playground"), Extract<"default", keyof typeof import("./src/routes/agui/playground")>>>;
       $$route?: undefined;
       children?: undefined;
     },
@@ -436,26 +436,26 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/luna-docs/playground";
-      id: "/luna-docs/playground";
+      path: "/agui-docs/playground";
+      id: "/agui-docs/playground";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/playground"), Extract<"default", keyof typeof import("./src/routes/luna-docs/playground")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/playground"), Extract<"default", keyof typeof import("./src/routes/agui-docs/playground")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna-docs/components/";
-      id: "/luna-docs/components/";
+      path: "/agui-docs/components/";
+      id: "/agui-docs/components/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/components/index"), Extract<"default", keyof typeof import("./src/routes/luna-docs/components/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/components/index"), Extract<"default", keyof typeof import("./src/routes/agui-docs/components/index")>>>;
       $$route?: undefined;
       children?: undefined;
     },
     {
-      path: "/luna-docs/components/:name";
-      id: "/luna-docs/components/:name";
+      path: "/agui-docs/components/:name";
+      id: "/agui-docs/components/:name";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/luna-docs/components/[name]"), Extract<"default", keyof typeof import("./src/routes/luna-docs/components/[name]")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/agui-docs/components/[name]"), Extract<"default", keyof typeof import("./src/routes/agui-docs/components/[name]")>>>;
       $$route?: undefined;
       children?: undefined;
     }

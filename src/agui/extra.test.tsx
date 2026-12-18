@@ -1,0 +1,115 @@
+import { render } from "@solidjs/web";
+import { flush } from "solid-js";
+import { describe, expect, it, vi } from "vitest";
+import type { Ctx } from "./components";
+import { AGUI_COMPONENTS } from "./kit";
+
+const mount = (name: string, p: Record<string, unknown>, children: unknown = null) => {
+  const emit = vi.fn();
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const dispose = render(() => AGUI_COMPONENTS[name]({ p: (n: string) => p[n], emit, children: children as never } as Ctx) as never, host);
+  flush();
+  return { host, emit, done: () => { dispose(); host.remove(); } };
+};
+const byLabel = (host: HTMLElement, re: RegExp) => [...host.querySelectorAll("button")].find((b) => re.test(b.getAttribute("aria-label") ?? b.textContent ?? "")) as HTMLButtonElement;
+
+describe("components added from the rest of solidUI", () => {
+  it("Pills: one label per item", () => {
+    const { host, done } = mount("Pills", { labels: ["design", "backend", 3] });
+    for (const t of ["design", "backend", "3"]) expect(host.textContent).toContain(t);
+    done();
+  });
+
+  it("InlineCitation: shows the words, and a source that is not https is not linked", () => {
+    const ok = mount("InlineCitation", { text: "batches updates", title: "Docs", url: "https://docs.solidjs.com" });
+    expect(ok.host.textContent).toContain("batches updates");
+    ok.done();
+    const bad = mount("InlineCitation", { text: "words", url: "javascript:alert(1)" });
+    expect(bad.host.innerHTML).not.toContain("javascript:");
+    bad.done();
+  });
+
+  it("Highlighter: the text is escaped, never run as HTML", () => {
+    const { host, done } = mount("Highlighter", { text: "<img src=x onerror=alert(1)> and <b>bold</b>" });
+    expect(host.querySelector("img[src='x']")).toBeNull();
+    expect(host.textContent).toContain("<img src=x onerror=alert(1)>");
+    done();
+  });
+
+  it("PromptInput: Enter sends the typed text and clears the box; an empty box sends nothing", () => {
+    const { host, emit, done } = mount("PromptInput", { placeholder: "Ask" });
+    const ta = host.querySelector("textarea") as HTMLTextAreaElement;
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); flush();
+    expect(emit, "empty box").not.toHaveBeenCalled();
+    ta.value = "hello"; ta.dispatchEvent(new Event("input", { bubbles: true })); flush();
+    ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); flush();
+    expect(emit).toHaveBeenCalledWith("submit", { text: "hello" });
+    expect(ta.value).toBe("");
+    done();
+  });
+
+  it("Carousel: next emits slideChange with the number, and a slide with an http image shows no picture", () => {
+    const { host, emit, done } = mount("Carousel", { slides: [{ title: "A" }, { title: "B", image: "http://x.test/a.png", alt: "no" }], loop: true });
+    byLabel(host, /next slide/i).click(); flush();
+    expect(emit).toHaveBeenCalledWith("slideChange", { index: 1 });
+    expect(host.querySelector("img")).toBeNull();
+    done();
+  });
+
+  it("BottomNavbar: pressing a destination emits change with its id", () => {
+    const { host, emit, done } = mount("BottomNavbar", { items: [{ id: "home", label: "Home" }, { id: "inbox", label: "Inbox", badge: "3" }], value: "home" });
+    byLabel(host, /inbox/i).click(); flush();
+    expect(emit).toHaveBeenCalledWith("change", { value: "inbox" });
+    expect(host.textContent).toContain("3");
+    done();
+  });
+
+  it("VirtualizedTable: draws the rows it is given, and nothing breaks with no rows", () => {
+    const t = mount("VirtualizedTable", { columns: [{ key: "name", label: "Name" }], rows: [{ id: "1", name: "Asha" }, { id: "2", name: "Dev" }], height: 200 });
+    expect(t.host.textContent).toContain("Asha");
+    t.done();
+    const e = mount("VirtualizedTable", { columns: [{ key: "name", label: "Name" }], rows: [], emptyMessage: "Nothing here" });
+    expect(e.host.textContent).toContain("Nothing here");
+    e.done();
+    const none = mount("VirtualizedTable", {});
+    expect(none.host.innerHTML.length).toBeGreaterThan(0);
+    none.done();
+  });
+
+  it("Kanban: cards sit in the column they name, a person's name becomes initials, and a missing list draws an empty board", () => {
+    const k = mount("Kanban", { columns: [{ id: "a", title: "To do" }, { id: "b", title: "Done" }], cards: [{ id: "1", title: "Write spec", column: "a", assignee: "Asha Rao" }] });
+    expect(k.host.textContent).toContain("Write spec");
+    expect(k.host.textContent).toContain("AR");
+    k.done();
+    const e = mount("Kanban", {});
+    expect(e.host.innerHTML.length).toBeGreaterThan(0);
+    e.done();
+  });
+
+  it("FileUpload: lists the files; removing a finished one emits remove, cancelling an upload emits cancel", () => {
+    const { host, emit, done } = mount("FileUpload", { title: "Upload", files: [{ id: "f1", name: "Brochure.pdf", sizeBytes: 2048, status: "done" }, { id: "f2", name: "Big.zip", sizeBytes: 4096, status: "uploading", progress: 30 }] });
+    expect(host.textContent).toContain("Brochure.pdf");
+    byLabel(host, /remove brochure/i).click(); flush();
+    expect(emit).toHaveBeenCalledWith("remove", { id: "f1" });
+    byLabel(host, /cancel upload big/i).click(); flush();
+    expect(emit).toHaveBeenCalledWith("cancel", { id: "f2" });
+    done();
+  });
+
+  it("DiffViewer: draws the files of the diff text, and nothing for text that is not a diff", () => {
+    const d = mount("DiffViewer", { diff: "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-old line\n+new line\n" });
+    expect(d.host.textContent).toContain("x.ts");
+    expect(d.host.textContent).toContain("new line");
+    d.done();
+    const n = mount("DiffViewer", { diff: "hello" });
+    expect(n.host.innerHTML.length).toBeGreaterThan(0);
+    n.done();
+  });
+
+  it("Canvas: draws the boxes it is given", () => {
+    const { host, done } = mount("Canvas", { nodes: [{ id: "a", label: "Start", x: 10, y: 10 }], edges: [{ from: "a", to: "missing" }], height: 300 });
+    expect(host.textContent).toContain("Start");
+    done();
+  });
+});

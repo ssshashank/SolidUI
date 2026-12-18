@@ -1,4 +1,5 @@
 :where(:root) { --spacing: 0.25rem; --color-white: #fff; --color-black: #000; }
+@layer components {
 .relative {
   position: relative;
 }
@@ -1457,4 +1458,6 @@
       --tw-ring-offset-shadow: 0 0 #0000;
     }
   }
+}
+
 }

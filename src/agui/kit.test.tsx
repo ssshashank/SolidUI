@@ -28,8 +28,10 @@ describe("the solidUI AGUI kit draws every component of the manifest", () => {
     expect(UNDRAWN).toEqual([]);
   });
   const generic = Object.keys(comps).filter((n) => !(n in HAND_WRITTEN));
-  it("14 components come from the generic adapter alone", () => {
-    expect(generic.sort()).toEqual(["AIConfirmation", "AIContext", "AIMessage", "AIModelSelector", "AIPlan", "AISources", "AISuggestions", "AIThinking", "AIToolCall", "Activity", "OTPInput", "SolidLoader", "UnicodeSpinner", "VideoPlayer"]);
+  it("every component that is not hand-written has a mapping the generic adapter can use", () => {
+    const table = (manifest.implementations as Record<string, { components: Record<string, { import?: string; adapter?: string }> }>)["web/solid"].components;
+    for (const n of generic) expect(table[n]?.import && table[n]?.adapter !== "custom", `${n} has no usable mapping`).toBeTruthy();
+    expect(generic.length).toBeGreaterThan(0);
   });
   for (const name of generic) {
     it(`${name}: draws something with every prop set, and its events reach AGUI`, () => {
@@ -39,7 +41,9 @@ describe("the solidUI AGUI kit draws every component of the manifest", () => {
       document.body.appendChild(host);
       const dispose = render(() => AGUI_COMPONENTS[name]({ p: (n: string) => props[n], emit, children: null as never } as Ctx) as never, host);
       flush();
-      expect(host.innerHTML.length, `${name} drew nothing`).toBeGreaterThan(0);
+      // BottomActionBar is portalled to the page when floating, so it is not inside the host
+      const drawn = name === "BottomActionBar" ? document.querySelector('[aria-label="Action bar"]')?.outerHTML.length ?? 0 : host.innerHTML.length;
+      expect(drawn, `${name} drew nothing`).toBeGreaterThan(0);
       dispose();
       host.remove();
     });

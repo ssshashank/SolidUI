@@ -1,0 +1,204 @@
+import { For, Show, createEffect, createSignal } from "solid-js";
+import type { JSX } from "@solidjs/web/jsx-runtime";
+import { InlineCitation, InlineCitationCard, InlineCitationCardBody, InlineCitationCardTrigger, InlineCitationSource, InlineCitationText } from "../components/_common/inlineCitation";
+import { Pills, PillsLabel } from "../components/_common/pills";
+import { BottomNavbar } from "../components/_common/bottomNavbar";
+import { Carousel } from "../components/_common/carousel";
+import { DiffViewer } from "../components/_common/diffViewer";
+import { Kanban, type KanbanCard } from "../components/_common/kanban";
+import { Canvas } from "../components/_common/canvas";
+import { Highlighter } from "../components/_common/highlighter";
+import { PromptInput, PromptInputBody, PromptInputFooter, PromptInputSubmit, PromptInputTextarea, PromptInputTools } from "../components/_common/promptInput";
+import { createSooner, type SoonerPosition } from "../components/_common/sooner";
+import { HorizontalSlider } from "../components/_common/horizontalSlider";
+import { FileUpload } from "../components/_common/uploadMedia";
+import { VirtualizedTable } from "../components/_common/virtualizedTable";
+import type { Ctx } from "./components";
+import { parseUnifiedDiff } from "./diff";
+
+/**
+ * Components whose manifest entry is one thing but whose library is several parts, so a mapping table row cannot describe them.
+ * components.tsx spreads these into HAND_WRITTEN.
+ */
+const str = (v: unknown) => (v == null ? "" : String(v));
+const https = (h: unknown) => (typeof h === "string" && /^https:\/\//.test(h) ? h : undefined);
+
+const rows = (v: unknown): Record<string, any>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
+const num = (v: unknown, d: number) => (typeof v === "number" && Number.isFinite(v) ? v : d);
+const opt = (v: unknown) => (v == null ? undefined : str(v));
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+const PALETTE = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4"];
+
+export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
+  Pills: (c) => (
+    <Pills>
+      <For each={Array.isArray(c.p("labels")) ? (c.p("labels") as unknown[]).map(str) : []}>{(label) => <PillsLabel title={label} />}</For>
+    </Pills>
+  ),
+  InlineCitation: (c) => (
+    <InlineCitation>
+      <InlineCitationText>{str(c.p("text"))}</InlineCitationText>
+      <InlineCitationCard>
+        <InlineCitationCardTrigger sources={https(c.p("url")) ? [str(c.p("url"))] : []} />
+        <InlineCitationCardBody>
+          <div class="p-3.5">
+            <InlineCitationSource title={c.p("title") == null ? undefined : str(c.p("title"))} url={https(c.p("url"))} description={c.p("description") == null ? undefined : str(c.p("description"))} />
+          </div>
+        </InlineCitationCardBody>
+      </InlineCitationCard>
+    </InlineCitation>
+  ),
+  DiffViewer: (c) => (
+    <DiffViewer files={parseUnifiedDiff(str(c.p("diff")))} title={opt(c.p("title"))} baseRef={opt(c.p("baseRef"))} headRef={opt(c.p("headRef"))} initialLayout={c.p("layout") === "split" ? "split" : "unified"} />
+  ),
+  Carousel: (c) => (
+    <Carousel
+      slides={rows(c.p("slides")).map((sl) => (
+        <div class="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
+          <Show when={https(sl.image)}>
+            <img src={https(sl.image)} alt={str(sl.alt)} class="max-h-48 rounded-lg object-cover" />
+          </Show>
+          <Show when={sl.title}>
+            <h3 class="text-sm font-semibold text-text-primary">{str(sl.title)}</h3>
+          </Show>
+          <Show when={sl.text}>
+            <p class="max-w-prose text-xs text-text-secondary">{str(sl.text)}</p>
+          </Show>
+        </div>
+      ))}
+      defaultIndex={num(c.p("defaultIndex"), 0)}
+      loop={c.p("loop") !== false}
+      autoPlay={c.p("autoPlay") === true}
+      intervalMs={num(c.p("intervalMs"), 3500)}
+      showArrows={c.p("showArrows") !== false}
+      showDots={c.p("showDots") !== false}
+      onSlideChange={(index) => c.emit("slideChange", { index })}
+    />
+  ),
+  BottomNavbar: (c) => (
+    <BottomNavbar
+      items={rows(c.p("items")).map((it) => ({
+        id: str(it.id),
+        label: str(it.label),
+        badge: it.badge == null ? undefined : (it.badge as string | number),
+        icon: <span class="flex h-5 w-5 items-center justify-center rounded-full bg-bg-surface-3 text-[10px] font-semibold">{str(it.label).charAt(0).toUpperCase()}</span>,
+      }))}
+      value={opt(c.p("value"))}
+      floating={c.p("floating") === true}
+      showLabels={c.p("showLabels") !== false}
+      onChange={(id) => c.emit("change", { value: id })}
+    />
+  ),
+  VirtualizedTable: (c) => {
+    const cols = () => rows(c.p("columns"));
+    const data = () => rows(c.p("rows"));
+    return (
+      <VirtualizedTable
+        data={data()}
+        columns={cols().map((col) => ({ key: str(col.key), header: str(col.label ?? col.key), align: col.align === "right" ? "right" : col.align === "center" ? "center" : "left", sortable: col.sortable === true, sortValue: (r: Record<string, unknown>) => (typeof r[str(col.key)] === "number" ? (r[str(col.key)] as number) : str(r[str(col.key)])), cell: (r: Record<string, unknown>) => str(r[str(col.key)]) }))}
+        getRowKey={(r, i) => (r.id != null ? (r.id as string | number) : i)}
+        height={num(c.p("height"), 380)}
+        rowHeight={num(c.p("rowHeight"), 42)}
+        searchable={c.p("searchable") === true}
+        selectable={c.p("selectable") === true}
+        showStats={c.p("showStats") !== false}
+        emptyMessage={opt(c.p("emptyMessage"))}
+        onRowClick={(_row, index) => c.emit("rowClick", { index })}
+        onSelectionChange={(keys) => c.emit("select", { keys: keys.join(",") })}
+      />
+    );
+  },
+  Kanban: (c) => {
+    const columns = () => rows(c.p("columns")).map((col, i) => ({ id: str(col.id), title: str(col.title), color: opt(col.color) ?? PALETTE[i % PALETTE.length] }));
+    const cards = (): KanbanCard[] =>
+      rows(c.p("cards")).map((k, i) => {
+        const who = opt(k.assignee) ?? "";
+        return { id: str(k.id), key: opt(k.key) ?? str(k.id), title: str(k.title), columnId: str(k.column), stream: opt(k.stream) ?? "General", completedDays: num(k.doneDays, 0), totalDays: num(k.totalDays, 0), targetDate: opt(k.due) ?? "", assignee: { name: who, initials: initials(who), color: PALETTE[i % PALETTE.length] } };
+      });
+    return <Kanban columns={columns()} cards={cards()} onCardMove={(id, column, from) => c.emit("move", { id, column, from })} />;
+  },
+  Highlighter: (c) => {
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const html = () => str(c.p("text")).split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    return <Highlighter initialHtml={html()} initialColor={(opt(c.p("color")) as "blue") ?? "amber"} alwaysShowToolbar={c.p("alwaysShowToolbar") === true} onAskAi={(text) => c.emit("askAi", { text })} />;
+  },
+  PromptInput: (c) => {
+    const [text, setText] = createSignal("");
+    const status = () => (["ready", "submitted", "streaming", "error"].includes(str(c.p("status"))) ? (str(c.p("status")) as "ready") : "ready");
+    return (
+      <PromptInput
+        disabled={c.p("disabled") === true}
+        onSubmit={() => {
+          // the textarea is controlled by this signal, so the library's own copy of the text stays empty
+          const t = text().trim();
+          if (!t) return;
+          c.emit("submit", { text: t });
+          setText("");
+        }}
+      >
+        <PromptInputBody>
+          <PromptInputTextarea value={text()} onChange={setText} placeholder={opt(c.p("placeholder")) ?? "Ask anything..."} disabled={c.p("disabled") === true} />
+        </PromptInputBody>
+        <PromptInputFooter>
+          <PromptInputTools />
+          <PromptInputSubmit status={status()} onStop={() => c.emit("stop")} />
+        </PromptInputFooter>
+      </PromptInput>
+    );
+  },
+  Canvas: (c) => (
+    <Canvas
+      initialNodes={rows(c.p("nodes")).map((n) => ({ id: str(n.id), kind: n.kind === "circle" || n.kind === "sticky" ? n.kind : "rect", x: num(n.x, 0), y: num(n.y, 0), width: 140, height: 56, label: str(n.label), color: opt(n.color) ?? "#3b82f6" }))}
+      initialEdges={rows(c.p("edges")).map((e, i) => ({ id: `e${i + 1}`, from: str(e.from), to: str(e.to), label: opt(e.label) }))}
+      height={Math.max(360, num(c.p("height"), 480))}
+      showGrid={c.p("showGrid") !== false}
+      snapToGrid={c.p("snapToGrid") === true}
+      showMiniMap={c.p("showMiniMap") === true}
+      onExport={(json) => c.emit("export", { json })}
+    />
+  ),
+  Toast: (c) => {
+    const positions = ["top-left", "top-right", "top-center", "bottom-left", "bottom-right", "bottom-center"];
+    const position = (positions.includes(str(c.p("position"))) ? str(c.p("position")) : "top-right") as SoonerPosition;
+    const { triggerSooner, SoonerComponent } = createSooner(position);
+    createEffect(
+      () => c.p("open") === true,
+      (open) => {
+        if (!open) return;
+        const ms = Math.max(500, num(c.p("durationMs"), 3000));
+        const variant = (["default", "success", "error", "warning", "info"].includes(str(c.p("variant"))) ? str(c.p("variant")) : "default") as "default";
+        triggerSooner(str(c.p("message")), variant, ms);
+        const t = setTimeout(() => c.emit("close"), ms);
+        return () => clearTimeout(t);
+      },
+    );
+    return <SoonerComponent />;
+  },
+  HorizontalSlider: (c) => {
+    const GAPS: Record<string, number> = { sm: 8, md: 12, lg: 20 };
+    const gap = () => GAPS[str(c.p("gap"))] ?? 12;
+    const width = () => num(c.p("itemWidth"), 240);
+    return (
+      <HorizontalSlider.Root variant="scroll" layout="inline" gap={gap()} itemWidth={width()} showNavigation={(["auto", "always", "never"].includes(str(c.p("showNavigation"))) ? str(c.p("showNavigation")) : "auto") as "auto"}>
+        <HorizontalSlider.Viewport ariaLabel="Scrollable row">
+          {/* a grid with fixed-width columns: the children sit side by side whatever their own width, and the row scrolls */}
+          <HorizontalSlider.Track style={{ display: "grid", "grid-auto-flow": "column", "grid-auto-columns": `${width()}px`, gap: `${gap()}px` }}>{c.children}</HorizontalSlider.Track>
+        </HorizontalSlider.Viewport>
+      </HorizontalSlider.Root>
+    );
+  },
+  FileUpload: (c) => (
+    <FileUpload
+      title={opt(c.p("title"))}
+      subtitle={opt(c.p("subtitle"))}
+      maxSizeLabel={opt(c.p("maxSizeLabel"))}
+      accept={opt(c.p("accept"))}
+      multiple={c.p("multiple") !== false}
+      disabled={c.p("disabled") === true}
+      files={rows(c.p("files")).map((f) => ({ id: str(f.id), name: str(f.name), badge: opt(f.badge), sizeBytes: num(f.sizeBytes, 0), progress: typeof f.progress === "number" ? f.progress : undefined, uploadedBytes: typeof f.progress === "number" ? Math.round((num(f.sizeBytes, 0) * f.progress) / 100) : undefined, status: f.status === "uploading" || f.status === "error" ? f.status : "done" }))}
+      onFilesAdded={(files) => c.emit("add", { count: files.length, names: files.map((f) => f.name).join(", ") })}
+      onRemoveFile={(id) => c.emit("remove", { id })}
+      onCancelFile={(id) => c.emit("cancel", { id })}
+    />
+  ),
+};

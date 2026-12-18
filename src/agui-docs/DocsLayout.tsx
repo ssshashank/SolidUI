@@ -40,7 +40,7 @@ export function DocsLayout(props: { children: JSX.Element }) {
             Menu
           </button>
           <a href="/agui-docs" class="flex items-center gap-2 text-sm font-semibold tracking-tight text-text-primary no-underline hover:no-underline">
-            <span class="grid h-6 w-6 place-items-center rounded-full bg-text-primary text-[11px] font-bold text-bg-base" aria-hidden="true">A</span>
+            <img src="/agui/logo.png" alt="" width="24" height="24" class="h-6 w-6 rounded-md" aria-hidden="true" />
             AGUI <span class="font-normal text-text-tertiary">docs</span>
           </a>
         </div>

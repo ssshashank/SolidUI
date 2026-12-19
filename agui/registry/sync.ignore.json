@@ -15,5 +15,7 @@
   "webgpu-particles": "WebGPU demo",
   "webgpu-wave-grid": "WebGPU demo",
   "webgpu-collab": "WebGPU demo",
-  "container": "decided not to add: a plain box is covered by Card, Row and Stack; 'container' becomes a synonym instead (board card f13)"
+  "container": "decided not to add: a plain box is covered by Card, Row and Stack; 'container' becomes a synonym instead (board card f13)",
+  "form-validation": "decided not to add: it runs on Valibot code and a document holds data, not code. Documents validate with the field props (required, pattern, min, max, error). A schema-as-data Form may come later (board card i4)",
+  "expand": "decided not to add: Accordion covers it (board card t11)"
 }

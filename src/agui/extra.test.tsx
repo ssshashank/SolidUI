@@ -196,6 +196,30 @@ describe("Input and DatePicker check themselves", () => {
     expect(host.textContent).toContain("Tell us your name");
     done();
   });
+  it("checks: each rule shows its own message after blur, and valid follows them", () => {
+    const checks = [{ rule: "required", message: "Email is required" }, { rule: "email", message: "Enter a valid email" }, { rule: "minLength", value: 8, message: "At least 8 characters" }];
+    const { host, emit, done } = mount("Input", { label: "Email", value: "", checks });
+    const input = host.querySelector("input")!;
+    leave(input);
+    expect(host.textContent).toContain("Email is required");
+    host.remove(); // a new field per value: the component reads value from its props
+    done();
+    const b = mount("Input", { label: "Email", value: "nope", checks });
+    leave(b.host.querySelector("input")!);
+    expect(b.host.textContent).toContain("Enter a valid email");
+    expect(b.emit).toHaveBeenCalledWith("blur", { value: "nope", valid: false });
+    b.done();
+    const c = mount("Input", { label: "Email", value: "a@b.co", checks });
+    leave(c.host.querySelector("input")!);
+    expect(c.host.textContent).toContain("At least 8 characters");
+    c.done();
+    const d = mount("Input", { label: "Email", value: "long@example.com", checks });
+    leave(d.host.querySelector("input")!);
+    expect(d.host.textContent).not.toMatch(/required|valid email|8 characters/i);
+    expect(d.emit).toHaveBeenCalledWith("blur", { value: "long@example.com", valid: true });
+    d.done();
+    void emit;
+  });
   it("DatePicker shows an error from the document and a message for an end before the start", () => {
     const { host, done } = mount("DatePicker", { label: "End", required: true, min: "2026-12-20", value: "2026-12-10", message: "End cannot be before the start" });
     expect(host.textContent).toContain("End cannot be before the start");

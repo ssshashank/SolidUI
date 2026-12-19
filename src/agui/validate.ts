@@ -15,6 +15,16 @@ export interface FieldRules {
   pattern?: string;
   /** What to show instead of the built-in text. */
   message?: string;
+  /** Rules with a message each, checked in order; the first one that fails shows its own message. Used before the props above. */
+  checks?: Check[];
+}
+
+/** One rule with its own message: {rule: "required"}, {rule: "minLength", value: 8}, {rule: "pattern", pattern: "[A-Z]+"}. */
+export interface Check {
+  rule: string;
+  message?: string;
+  value?: number;
+  pattern?: string;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -34,6 +44,8 @@ const isHttpUrl = (v: string) => {
 /** "" when the value is fine, otherwise the text to show. */
 export function fieldError(value: unknown, r: FieldRules): string {
   const v = value == null ? "" : String(value);
+  const own = checksError(v, r.checks);
+  if (own) return own;
   const say = (builtIn: string) => (r.message ? r.message : builtIn);
   if (v === "") return r.required ? say("This field is required") : "";
   if (r.type === "email" && !EMAIL.test(v)) return say("Enter a valid email address");
@@ -52,6 +64,36 @@ export function fieldError(value: unknown, r: FieldRules): string {
       if (!new RegExp(`^(?:${r.pattern})$`).test(v)) return say("Does not match the required format");
     } catch {
       /* a pattern that is not a regular expression is ignored */
+    }
+  }
+  return "";
+}
+
+/** The first failing rule of a `checks` list, as its own message (or the built-in text for that rule); "" when all pass. An empty value only fails `required`. */
+function checksError(v: string, checks: Check[] | undefined): string {
+  if (!Array.isArray(checks)) return "";
+  const text = (c: Check, builtIn: string) => (c.message ? c.message : builtIn);
+  if (v === "") {
+    const req = checks.find((c) => c && c.rule === "required");
+    return req ? text(req, "This field is required") : "";
+  }
+  for (const c of checks) {
+    if (!c || typeof c !== "object") continue;
+    const n = Number(v);
+    switch (c.rule) {
+      case "email": if (!EMAIL.test(v)) return text(c, "Enter a valid email address"); break;
+      case "url": if (!isHttpUrl(v)) return text(c, "Enter a valid web address, like https://example.com"); break;
+      case "tel": if (!TEL.test(v)) return text(c, "Enter a valid phone number"); break;
+      case "number": if (!Number.isFinite(n)) return text(c, "Enter a number"); break;
+      case "min": if (typeof c.value === "number" && !(n >= c.value)) return text(c, `Must be at least ${c.value}`); break;
+      case "max": if (typeof c.value === "number" && !(n <= c.value)) return text(c, `Must be at most ${c.value}`); break;
+      case "minLength": if (typeof c.value === "number" && v.length < c.value) return text(c, `Use at least ${c.value} characters`); break;
+      case "maxLength": if (typeof c.value === "number" && v.length > c.value) return text(c, `Use at most ${c.value} characters`); break;
+      case "pattern":
+        if (typeof c.pattern === "string" && c.pattern.length <= MAX_PATTERN) {
+          try { if (!new RegExp(`^(?:${c.pattern})$`).test(v)) return text(c, "Does not match the required format"); } catch { /* not a regular expression: ignored */ }
+        }
+        break;
     }
   }
   return "";

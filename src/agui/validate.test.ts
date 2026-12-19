@@ -1,6 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { dateError, fieldError } from "./validate";
 
+describe("fieldError with checks (each rule has its own message)", () => {
+  const checks = [
+    { rule: "required", message: "Password is required" },
+    { rule: "minLength", value: 8, message: "Password must be at least 8 characters" },
+    { rule: "pattern", pattern: "(?=.*[0-9]).+", message: "Add a number" },
+  ];
+  it("the first failing rule shows its own message", () => {
+    expect(fieldError("", { checks })).toBe("Password is required");
+    expect(fieldError("abc", { checks })).toBe("Password must be at least 8 characters");
+    expect(fieldError("abcdefgh", { checks })).toBe("Add a number");
+    expect(fieldError("abcdefg1", { checks })).toBe("");
+  });
+  it("an empty field is fine unless a required rule is listed", () => {
+    expect(fieldError("", { checks: [{ rule: "email", message: "Not an email" }] })).toBe("");
+  });
+  it("email, url, number range and the built-in text when a rule has no message", () => {
+    expect(fieldError("nope", { checks: [{ rule: "email", message: "Enter a valid email address" }] })).toBe("Enter a valid email address");
+    expect(fieldError("nope", { checks: [{ rule: "email" }] })).toMatch(/valid email/i);
+    expect(fieldError("12", { checks: [{ rule: "number" }, { rule: "max", value: 10, message: "Too big" }] })).toBe("Too big");
+    expect(fieldError("x", { checks: [{ rule: "url" }] })).toMatch(/web address/i);
+  });
+  it("the plain props still apply after the checks, and a bad entry is ignored", () => {
+    expect(fieldError("ab", { checks: [{ rule: "required" }], minLength: 3 })).toMatch(/at least 3/);
+    expect(fieldError("ab", { checks: [null as never, { rule: "minLength" }, { rule: "pattern", pattern: "(" }] })).toBe("");
+  });
+});
+
 describe("fieldError", () => {
   it("an empty optional field is fine; a required one is not", () => {
     expect(fieldError("", {})).toBe("");

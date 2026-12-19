@@ -23,7 +23,7 @@ import { DatePicker } from "../components/_common/datePicker";
 import { EmptyState } from "../components/_common/emptyState";
 import { Image } from "../components/_common/image";
 import { Input } from "../components/_common/inputField";
-import { dateError, fieldError } from "./validate";
+import { dateError, fieldError, type Check } from "./validate";
 import { Modal } from "../components/_common/modal";
 import { Pills, PillsLabel } from "../components/_common/pills";
 import { Progress, type ProgressVariant } from "../components/_common/progress";
@@ -178,6 +178,7 @@ export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
       max: typeof c.p("max") === "number" ? c.p("max") : undefined,
       pattern: c.p("pattern") == null ? undefined : str(c.p("pattern")),
       message: c.p("message") == null || c.p("message") === "" ? undefined : str(c.p("message")),
+      checks: Array.isArray(c.p("checks")) ? (c.p("checks") as Check[]) : undefined,
     });
     const problem = () => fieldError(c.p("value"), rules());
     const shown = () => (c.p("error") ? str(c.p("error")) : touched() ? problem() : "");

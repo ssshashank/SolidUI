@@ -46,7 +46,7 @@ export const demos = [
     doc: {
       specVersion: "1",
       state: { tags: { type: "array", items: "string", initial: ["design", "code"] }, draft: { type: "string", initial: "" } },
-      root: c("Stack", { gap: "md" }, [
+      root: c("Column", { gap: "md" }, [
         c("Row", null, [
           { kind: "each", of: st("tags"), as: "tag", children: [c("Badge", { label: fn("concat", bind("index"), ": ", bind("tag")) })] },
         ]),
@@ -131,7 +131,7 @@ export const demos = [
           { id: "a", title: "Write the spec", column: "todo" }, { id: "b", title: "Build the runtime", column: "doing" }, { id: "c", title: "Ship it", column: "todo" }] },
         last: { type: "string", initial: "Drag a card to another column." },
       },
-      root: c("Stack", { gap: "md" }, [
+      root: c("Column", { gap: "md" }, [
         c("Kanban", { columns: [{ id: "todo", title: "To do" }, { id: "doing", title: "Doing" }, { id: "done", title: "Done" }], cards: st("cards") }, null, {
           on: { move: [
             act("list.set", { target: "cards", where: { id: bind("event.id") }, field: "column", value: bind("event.column") }),

@@ -19,6 +19,8 @@ Always reply with ONE JSON document, no markdown fences, no commentary. Check it
 
 ## Nodes
 
+Layout names: if the component list has `Column`, use it for a vertical layout and `Row` for a horizontal one. `Stack` is deprecated there (the compiler warns, UI2017) and will later mean layers on top of each other. When a registry has no `Column`, `Stack` is its vertical container.
+
 - component: `{ "kind": "component", "name": "<registry component>", "props": {...}, "on": {...}, "children": [...] }`
 - element: `{ "kind": "element", "tag": "div", ... }` (plain HTML tag; prefer components)
   - An element's `props` may be `class`, `id`, `style`, `title`, `alt`, `role`, `lang`, `dir`, `tabindex`, `hidden`, `href`, `src`, `width`, `height`, `target`, `rel`, `colspan`, `rowspan`, `scope`, `start`, `for`, `disabled`, `open`, `loading`, and any `data-*` or `aria-*`. Anything else is UI2014; `onclick` and every `on*` is UI4003: use the `on` field.
@@ -137,6 +139,17 @@ Read a prop's type in the registry literally. `array of {key*:string, label*:str
   }
 }
 ```
+
+## Validating form fields
+
+Only when the registry's field components list these props (check the component list you were given). Let the field check itself; do not write your own error `Text` lines for the same rule, and do not keep your own "valid" flags for one field.
+
+- One field's own rules go in its props: `required`, `minLength`, `maxLength`, `min` and `max` (numbers, with `"inputType": "number"`), `pattern` (a regular expression the whole text must match), and the type: `"inputType": "email"`, `"url"` or `"tel"`. `message` replaces the built-in error text. The error shows after the person leaves the field.
+- Password strength is one `pattern`: `"pattern": "(?=.*[A-Z])(?=.*[0-9]).{8,}"` plus a `message` that says the rule.
+- A rule that compares two fields goes in `error` (shown at once when it is not empty). Confirm password: on the second Input set `"error": {"fn":"if","args":[{"fn":"and","args":[{"fn":"gt","args":[{"fn":"length","args":[{"bind":"state.confirm"}]},0]},{"fn":"neq","args":[{"bind":"state.password"},{"bind":"state.confirm"}]}]},"Passwords do not match",""]}`.
+- A date range: a DatePicker's `min` and `max` are `YYYY-MM-DD` text and can be bound to state. The end date is `{"min": {"bind":"state.start"}, "message": "End cannot be before the start"}`. Dates are text: never compare them with `lt` or `gt` (UI3011, those take numbers); use `min` and `max` on the DatePicker.
+- A number field: use `"inputType": "number"` and bind it to a number state; then `gte`, `lte`, `lt` and `gt` work on it.
+- `change` and `blur` events carry `valid` (true when the field passes its own rules). To disable Submit until the form is good, store `event.valid` in one boolean state per field with `state.set`, then `"disabled": {"fn":"not","args":[{"fn":"and","args":[{"bind":"state.emailOk"},{"bind":"state.passwordOk"}]}]}`. Cross-field rules go into that `and` too, for example `eq` of the two passwords.
 
 ## Examples
 

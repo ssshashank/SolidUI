@@ -50,7 +50,7 @@ const TONE: Record<string, string> = {
 
 export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
   Navbar: (c) => (
-    <header class={["agui-wide flex w-full items-center justify-between gap-4 border-b border-border-subtle bg-bg-base px-6 py-3", c.p("sticky") === true ? "sticky top-0 z-30" : ""]}>
+    <header data-agui-tone="theme" class={["agui-wide flex w-full items-center justify-between gap-4 border-b border-border-subtle bg-bg-base px-6 py-3", c.p("sticky") === true ? "sticky top-0 z-30" : ""]}>
       <a href="#" class="text-base font-semibold text-text-primary no-underline">{str(c.p("brand"))}</a>
       <nav class="hidden items-center gap-6 text-sm text-text-secondary md:flex">
         <For each={rows(c.p("links"))}>{(l) => <a class="no-underline hover:text-text-primary" href={safeHref(l.href) ?? "#"}>{str(l.label)}</a>}</For>
@@ -82,7 +82,7 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
   },
 
   Section: (c) => (
-    <section class={["agui-wide w-full px-6 py-12", TONE[str(c.p("tone"))] ?? TONE.default]}>
+    <section data-agui-tone="theme" class={["agui-wide w-full px-6 py-12", TONE[str(c.p("tone"))] ?? TONE.default]}>
       <div class="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <Show when={has(c.p("title")) || has(c.p("subtitle"))}>
           <div class={["flex flex-col gap-2", c.p("align") === "start" ? "items-start text-left" : "items-center text-center"]}>
@@ -114,7 +114,7 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
   PricingPlan: (c) => {
     const pop = () => c.p("highlighted") === true;
     return (
-      <div class={["relative flex flex-col gap-4 rounded-xl border bg-bg-surface p-6", pop() ? "border-primary-600 shadow-lg ring-1 ring-primary-600" : "border-border-subtle"]}>
+      <div data-agui-tone="theme" class={["relative flex flex-col gap-4 rounded-xl border bg-bg-surface p-6", pop() ? "border-primary-600 shadow-lg ring-1 ring-primary-600" : "border-border-subtle"]}>
         <Show when={pop() && has(c.p("badge"))}>
           <span class="absolute -top-3 left-6 rounded-full bg-primary-600 px-3 py-0.5 text-xs font-medium text-white">{str(c.p("badge"))}</span>
         </Show>
@@ -146,7 +146,7 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
   },
 
   Testimonial: (c) => (
-    <figure class="flex flex-col gap-4 rounded-xl border border-border-subtle bg-bg-surface p-6">
+    <figure data-agui-tone="theme" class="flex flex-col gap-4 rounded-xl border border-border-subtle bg-bg-surface p-6">
       <blockquote class="text-base text-text-primary">“{str(c.p("quote"))}”</blockquote>
       <figcaption class="flex items-center gap-3">
         <Show when={https(c.p("avatar"))} fallback={<span class="grid size-9 place-items-center rounded-full bg-primary-subtle-bg text-xs font-semibold">{str(c.p("name")).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"}</span>}>

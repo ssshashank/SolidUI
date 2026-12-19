@@ -6,7 +6,9 @@ import { HAND_WRITTEN, type Ctx } from "./components";
 import { AGUI_COMPONENTS, UNDRAWN } from "./kit";
 
 type Spec = { type: string; enum?: unknown[]; default?: unknown; items?: unknown };
-const comps = manifest.components as Record<string, { props?: Record<string, Spec>; events?: Record<string, { payload?: Record<string, string> }>; children?: { allow?: unknown } }>;
+type Comp = { props?: Record<string, Spec>; events?: Record<string, { payload?: Record<string, string> }>; children?: { allow?: unknown }; template?: unknown };
+// composites are expanded by the compiler into other components, so they have no adapter to test
+const comps = Object.fromEntries(Object.entries(manifest.components as Record<string, Comp>).filter(([, c]) => !c.template));
 
 const sample = (s: Spec): unknown => {
   if (s.enum) return s.enum[0];

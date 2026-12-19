@@ -872,6 +872,19 @@
             "cancel": "onCancelFile"
           },
           "note": "the library hands over File objects, which a document cannot carry: add fires with their names"
+        },
+        "ResizableSplit": {
+          "slug": "resizable",
+          "import": "components/_common/resizable",
+          "export": "ResizablePanelGroup",
+          "adapter": "custom",
+          "props": {
+            "direction": "$none",
+            "sizes": "$none",
+            "minSize": "$none",
+            "height": "$none"
+          },
+          "note": "made of ResizablePanelGroup, ResizablePanel and ResizableHandle: each child becomes one panel with a handle between (src/agui/components-extra.tsx)"
         }
       }
     }
@@ -3549,6 +3562,147 @@
       },
       "children": {
         "allow": "none"
+      }
+    },
+    "ResizableSplit": {
+      "semantics": "Two or more panes side by side (or one above another) with a draggable divider between each, so the person can change how much room each gets. Each child is one pane, so give at least two children. For a list beside its detail, or code beside a preview. Needs a fixed height.",
+      "props": {
+        "direction": {
+          "type": "string",
+          "description": "horizontal puts panes side by side, vertical stacks them.",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "default": "horizontal"
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Starting size of each pane in percent, one number per child, for example [30, 70]. Ignored unless there is one per child.",
+          "items": "number"
+        },
+        "minSize": {
+          "type": "number",
+          "description": "Smallest a pane can be dragged to, in percent.",
+          "default": 10
+        },
+        "height": {
+          "type": "number",
+          "description": "Height of the whole split in pixels, 120 to 1200.",
+          "default": 320
+        }
+      },
+      "children": {
+        "allow": "any"
+      }
+    },
+    "Sidebar": {
+      "semantics": "A navigation panel: a titled box that holds a vertical list of SidebarItem rows (and SidebarSection labels). Put the items as children. For app navigation, filters or a list of folders beside the main content. Put it in a Row or ResizableSplit with the content.",
+      "props": {
+        "title": {
+          "type": "string",
+          "description": "Heading at the top of the panel.",
+          "default": ""
+        }
+      },
+      "children": {
+        "allow": "any"
+      },
+      "template": {
+        "kind": "component",
+        "name": "Card",
+        "props": {
+          "title": {
+            "bind": "props.title"
+          }
+        },
+        "children": [
+          {
+            "kind": "component",
+            "name": "Stack",
+            "props": {
+              "gap": "sm"
+            },
+            "children": [
+              {
+                "kind": "slot"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "SidebarItem": {
+      "semantics": "One row in a Sidebar. Shows a label; the active row is highlighted. Pressing it fires select, and the document decides what changes (usually it sets a state that says which item is active). Use inside Sidebar.",
+      "props": {
+        "label": {
+          "type": "string",
+          "description": "Text of the row.",
+          "required": true
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True highlights the row as the current one. Usually bound to a state: compare the state with this row's name.",
+          "default": false
+        }
+      },
+      "events": {
+        "select": {
+          "description": "Fired when the row is pressed."
+        }
+      },
+      "children": {
+        "allow": "none"
+      },
+      "template": {
+        "kind": "component",
+        "name": "Button",
+        "props": {
+          "label": {
+            "bind": "props.label"
+          },
+          "variant": {
+            "fn": "if",
+            "args": [
+              {
+                "bind": "props.active"
+              },
+              "primary",
+              "ghost"
+            ]
+          }
+        },
+        "on": {
+          "press": [
+            {
+              "action": "emit",
+              "event": "select"
+            }
+          ]
+        }
+      }
+    },
+    "SidebarSection": {
+      "semantics": "A small heading that groups the rows of a Sidebar, for example Projects or Settings. Use inside Sidebar, above the SidebarItem rows it covers.",
+      "props": {
+        "label": {
+          "type": "string",
+          "description": "Section name.",
+          "required": true
+        }
+      },
+      "children": {
+        "allow": "none"
+      },
+      "template": {
+        "kind": "component",
+        "name": "Heading",
+        "props": {
+          "text": {
+            "bind": "props.label"
+          },
+          "level": 3
+        }
       }
     }
   },

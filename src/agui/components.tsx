@@ -41,6 +41,8 @@ export interface Ctx {
   /** Run the actions attached to an event, with the event payload. */
   emit: (event: string, payload?: Record<string, unknown>) => void;
   children: JSX.Element;
+  /** The children one by one, for a component that wraps or separates them. Empty where the host does not provide it. */
+  parts?: JSX.Element[];
 }
 
 const GAP = { sm: "gap-2", md: "gap-3", lg: "gap-5" } as Record<string, string>;

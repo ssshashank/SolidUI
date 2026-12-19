@@ -31,7 +31,8 @@ for (const [comp, m] of Object.entries(src.implementations["web/solid"].componen
     if (!known.has(sp) && !(m.note && !tsRead)) problems.push(`${comp}.${lp} -> ${sp}: not a documented prop of '${m.slug}' (known: ${[...known].join(", ") || "none"})`);
   }
 }
-for (const c of Object.keys(src.components)) if (!src.implementations["web/solid"].components[c]) problems.push(`${c}: no web/solid mapping`);
+// a composite (it has a template) is expanded by the compiler into other components, so it needs no implementation of its own
+for (const c of Object.keys(src.components)) if (!src.components[c].template && !src.implementations["web/solid"].components[c]) problems.push(`${c}: no web/solid mapping`);
 if (problems.length) { console.error("catalog drift / mapping problems:\n - " + problems.join("\n - ")); process.exit(1); }
 const out = JSON.stringify(src, null, 2) + "\n";
 const target = path.resolve(here, arg("--out", "../../public/agui/manifest.json"));

@@ -36,7 +36,14 @@ describe("agui gallery (/agui)", () => {
       };
       walk(doc.root);
       const compiled = new Set((item.artifact as { nodes: { name?: string }[] }).nodes.filter((n) => n.name).map((n) => n.name));
-      expect(used, item.name).toEqual(compiled);
+      // a composite in the code is replaced by what it expands to, so it is not in the artifact
+      const composites = new Set(Object.entries(manifest.components as Record<string, { template?: unknown }>).filter(([, c]) => c.template).map(([n]) => n));
+      const direct = new Set([...used].filter((n) => !composites.has(n)));
+      if (direct.size === used.size) expect(used, item.name).toEqual(compiled);
+      else {
+        for (const n of direct) expect(compiled.has(n), `${item.name}: ${n}`).toBe(true);
+        for (const n of composites) expect(compiled.has(n), `${item.name}: ${n} must be expanded`).toBe(false);
+      }
     }
   });
 });

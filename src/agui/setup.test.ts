@@ -29,6 +29,7 @@ describe("AGUI setup stays true", () => {
     const mapped = manifest.implementations["web/solid"].components as Record<string, { import?: string }>;
     // drawn by hand in components.tsx, or described by a mapping with an import (the generic adapter, src/agui/mapped.tsx)
     for (const name of Object.keys(manifest.components)) {
+      if (manifest.components[name].template) continue; // a composite is expanded by the compiler, it has no adapter
       const byHand = new RegExp(`\\b${name}\\b`).test(adapters);
       expect(byHand || Boolean(mapped[name]?.import), `${name} has no adapter`).toBe(true);
     }

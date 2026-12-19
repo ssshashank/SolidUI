@@ -12,7 +12,41 @@ const mount = (name: string, p: Record<string, unknown>, children: unknown = nul
   flush();
   return { host, emit, done: () => { dispose(); host.remove(); } };
 };
+const mountSplit = (p: Record<string, unknown>, parts: string[]) => {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const dispose = render(() => AGUI_COMPONENTS.ResizableSplit({ p: (n: string) => p[n], emit: vi.fn(), children: null as never, parts: parts.map((t) => <span>{t}</span>) } as Ctx) as never, host);
+  flush();
+  return { host, done: () => { dispose(); host.remove(); } };
+};
 const byLabel = (host: HTMLElement, re: RegExp) => [...host.querySelectorAll("button")].find((b) => re.test(b.getAttribute("aria-label") ?? b.textContent ?? "")) as HTMLButtonElement;
+
+describe("ResizableSplit", () => {
+  it("one pane per child with a draggable divider between each", () => {
+    const { host, done } = mountSplit({ direction: "horizontal", sizes: [30, 70], height: 200 }, ["left", "right"]);
+    expect(host.textContent).toContain("left");
+    expect(host.textContent).toContain("right");
+    expect(host.querySelectorAll("[role='separator']").length).toBe(1);
+    expect((host.firstElementChild as HTMLElement).style.height).toBe("200px");
+    done();
+  });
+
+  it("three children get two dividers; a vertical split is vertical", () => {
+    const v = mountSplit({ direction: "vertical" }, ["a", "b", "c"]);
+    const h = mountSplit({ direction: "horizontal" }, ["a", "b", "c"]);
+    expect(v.host.querySelectorAll("[role='separator']").length).toBe(2);
+    expect(v.host.querySelector("[role='separator']")!.getAttribute("aria-orientation")).not.toBe(h.host.querySelector("[role='separator']")!.getAttribute("aria-orientation"));
+    v.done();
+    h.done();
+  });
+
+  it("sizes that do not match the number of children, and a silly height, do not break it", () => {
+    const { host, done } = mountSplit({ sizes: [10], height: 99999 }, ["a", "b"]);
+    expect(host.textContent).toContain("a");
+    expect((host.firstElementChild as HTMLElement).style.height).toBe("1200px");
+    done();
+  });
+});
 
 describe("components added from the rest of solidUI", () => {
   it("Pills: one label per item", () => {

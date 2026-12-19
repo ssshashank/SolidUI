@@ -10,4 +10,5 @@ import { buildMappedKit } from "./mapped";
 const generic = buildMappedKit(manifest as never);
 export const AGUI_COMPONENTS = { ...generic.kit, ...HAND_WRITTEN };
 /** Manifest components with neither: a document can use them, nothing draws them yet. */
-export const UNDRAWN = Object.keys(manifest.components).filter((n) => !(n in AGUI_COMPONENTS));
+// a composite (it has a template) is expanded by the compiler into other components, so the kit never draws it itself
+export const UNDRAWN = Object.entries(manifest.components as Record<string, { template?: unknown }>).filter(([n, c]) => !c.template && !(n in AGUI_COMPONENTS)).map(([n]) => n);

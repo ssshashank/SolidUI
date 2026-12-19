@@ -51,6 +51,10 @@ export function AguiRenderer(props: AguiRendererProps) {
         p: (name) => rt.value((n.props as Record<string, unknown> | undefined)?.[name]),
         emit: (event, payload) => rt.run(n.on?.[event], payload),
         children,
+        // each child as its own view, for a component that has to wrap or separate them (ResizableSplit)
+        get parts() {
+          return (kids.get(i) ?? []).map(view);
+        },
       });
     };
     return n.visible === undefined || n.visible === true ? (

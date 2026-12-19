@@ -1,0 +1,19 @@
+{
+  "slot": "helper for building components, not something a document places",
+  "error-boundary": "app plumbing (catches errors), not a visual component",
+  "with-loader": "wrapper helper used by other components",
+  "icons": "icon set, not a component",
+  "reactive": "hooks, not a component",
+  "utils": "utilities and styles, not a component",
+  "a11y": "accessibility helpers (VisuallyHidden, SkipLink, LiveRegion) the other components use",
+  "wasm": "WebAssembly demo runner",
+  "wasm-primes": "WebAssembly demo",
+  "wasm-hasher": "WebAssembly demo",
+  "wasm-memory": "WebAssembly demo",
+  "wasm-bridge": "WebAssembly demo",
+  "webgpu": "WebGPU demo",
+  "webgpu-particles": "WebGPU demo",
+  "webgpu-wave-grid": "WebGPU demo",
+  "webgpu-collab": "WebGPU demo",
+  "container": "decided not to add: a plain box is covered by Card, Row and Stack; 'container' becomes a synonym instead (board card f13)"
+}

@@ -4,6 +4,7 @@ import { InlineCitation, InlineCitationCard, InlineCitationCardBody, InlineCitat
 import { Pills, PillsLabel } from "../components/_common/pills";
 import { BottomNavbar } from "../components/_common/bottomNavbar";
 import { Carousel } from "../components/_common/carousel";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../components/_common/resizable";
 import { DiffViewer } from "../components/_common/diffViewer";
 import { Kanban, type KanbanCard } from "../components/_common/kanban";
 import { Canvas } from "../components/_common/canvas";
@@ -51,6 +52,29 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
   DiffViewer: (c) => (
     <DiffViewer files={parseUnifiedDiff(str(c.p("diff")))} title={opt(c.p("title"))} baseRef={opt(c.p("baseRef"))} headRef={opt(c.p("headRef"))} initialLayout={c.p("layout") === "split" ? "split" : "unified"} />
   ),
+  // Two or more panes side by side (or one above another) with a draggable divider between each. Each child is one pane.
+  ResizableSplit: (c) => {
+    const parts = c.parts ?? [];
+    const vertical = c.p("direction") === "vertical";
+    const n = Math.max(parts.length, 1);
+    const given = Array.isArray(c.p("sizes")) ? (c.p("sizes") as unknown[]).map(Number).filter((x) => Number.isFinite(x) && x > 0) : [];
+    // sizes only count when there is one per pane; otherwise the panes share the space equally
+    const size = (i: number) => (given.length === n ? given[i] : 100 / n);
+    const min = Math.min(Math.max(Number(c.p("minSize") ?? 10) || 10, 1), 100 / n);
+    const h = Math.min(Math.max(Number(c.p("height") ?? 320) || 320, 120), 1200);
+    return (
+      <div class="w-full overflow-hidden rounded-lg border border-border" style={{ height: `${h}px` }}>
+        <ResizablePanelGroup direction={vertical ? "vertical" : "horizontal"}>
+          {parts.flatMap((part, i) => [
+            i > 0 ? <ResizableHandle withHandle /> : null,
+            <ResizablePanel defaultSize={size(i)} minSize={min}>
+              <div class="h-full overflow-auto p-3">{part}</div>
+            </ResizablePanel>,
+          ])}
+        </ResizablePanelGroup>
+      </div>
+    );
+  },
   Carousel: (c) => (
     <Carousel
       slides={rows(c.p("slides")).map((sl) => (

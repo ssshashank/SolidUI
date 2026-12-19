@@ -123,6 +123,26 @@ export const demos = [
     },
   },
   {
+    name: "Kanban from state", about: "list.set with where: the move event has no position, only the card's id, so the handler names the item by its fields. The board shows the state, the state follows the board.",
+    doc: {
+      specVersion: "1",
+      state: {
+        cards: { type: "array", items: { fields: { id: "string", title: "string", column: "string" } }, initial: [
+          { id: "a", title: "Write the spec", column: "todo" }, { id: "b", title: "Build the runtime", column: "doing" }, { id: "c", title: "Ship it", column: "todo" }] },
+        last: { type: "string", initial: "Drag a card to another column." },
+      },
+      root: c("Stack", { gap: "md" }, [
+        c("Kanban", { columns: [{ id: "todo", title: "To do" }, { id: "doing", title: "Doing" }, { id: "done", title: "Done" }], cards: st("cards") }, null, {
+          on: { move: [
+            act("list.set", { target: "cards", where: { id: bind("event.id") }, field: "column", value: bind("event.column") }),
+            act("state.set", { target: "last", value: fn("concat", "Moved ", bind("event.id"), " to ", bind("event.column")) }),
+          ] },
+        }),
+        c("Text", { text: st("last") }),
+      ]),
+    },
+  },
+  {
     name: "Weather (one answer, several states)", about: "resources.fields: one request fills several states, all or nothing. Do not declare two resources for the same URL.",
     doc: {
       specVersion: "1",

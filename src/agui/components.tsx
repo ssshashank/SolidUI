@@ -1,4 +1,4 @@
-import { For, Show, createEffect } from "solid-js";
+import { For, Show, createEffect, createSignal } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { Accordion, AccordionItem } from "../components/_common/accordion";
@@ -23,6 +23,7 @@ import { DatePicker } from "../components/_common/datePicker";
 import { EmptyState } from "../components/_common/emptyState";
 import { Image } from "../components/_common/image";
 import { Input } from "../components/_common/inputField";
+import { dateError, fieldError } from "./validate";
 import { Modal } from "../components/_common/modal";
 import { Pills, PillsLabel } from "../components/_common/pills";
 import { Progress, type ProgressVariant } from "../components/_common/progress";
@@ -161,20 +162,55 @@ export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
       {str(c.p("label"))}
     </Button>
   ),
-  Input: (c) => (
-    <div class="flex flex-col gap-1">
-      <Show when={c.p("label")}>
-        <Input.Label>{str(c.p("label"))}</Input.Label>
-      </Show>
-      <Input.Field
-        type={c.p("inputType") ?? "text"}
-        placeholder={str(c.p("placeholder"))}
-        value={str(c.p("value"))}
-        disabled={c.p("disabled") === true}
-        onInput={(e: InputEvent & { currentTarget: HTMLInputElement }) => c.emit("change", { value: e.currentTarget.value })}
-      />
-    </div>
-  ),
+  // The field checks its own rules (required, length, range, pattern, and the type: email, url, tel, number) and tells the document the result:
+  // change and blur carry {value, valid}. The error shows after the person leaves the field, or at once when the document sets `error`.
+  Input: (c) => {
+    const [touched, setTouched] = createSignal(false);
+    const rules = () => ({
+      type: c.p("inputType") ?? "text",
+      required: c.p("required") === true,
+      minLength: typeof c.p("minLength") === "number" ? c.p("minLength") : undefined,
+      maxLength: typeof c.p("maxLength") === "number" ? c.p("maxLength") : undefined,
+      min: typeof c.p("min") === "number" ? c.p("min") : undefined,
+      max: typeof c.p("max") === "number" ? c.p("max") : undefined,
+      pattern: c.p("pattern") == null ? undefined : str(c.p("pattern")),
+      message: c.p("message") == null || c.p("message") === "" ? undefined : str(c.p("message")),
+    });
+    const problem = () => fieldError(c.p("value"), rules());
+    const shown = () => (c.p("error") ? str(c.p("error")) : touched() ? problem() : "");
+    return (
+      <div class="flex flex-col gap-1">
+        <Show when={c.p("label")}>
+          <Input.Label>
+            {str(c.p("label"))}
+            <Show when={c.p("required") === true}>
+              <span class="ml-0.5 text-danger-subtle-text" aria-hidden="true">*</span>
+            </Show>
+          </Input.Label>
+        </Show>
+        <Input.Field
+          type={c.p("inputType") ?? "text"}
+          placeholder={str(c.p("placeholder"))}
+          value={str(c.p("value"))}
+          disabled={c.p("disabled") === true}
+          aria-invalid={shown() ? "true" : undefined}
+          aria-required={c.p("required") === true ? "true" : undefined}
+          onInput={(e: InputEvent & { currentTarget: HTMLInputElement }) => {
+            const value = e.currentTarget.value;
+            c.emit("change", { value, valid: fieldError(value, rules()) === "" });
+          }}
+          onBlur={(e: FocusEvent & { currentTarget: HTMLInputElement }) => {
+            setTouched(true);
+            const value = e.currentTarget.value;
+            c.emit("blur", { value, valid: fieldError(value, rules()) === "" });
+          }}
+        />
+        <Show when={shown()}>
+          <Input.Error>{shown()}</Input.Error>
+        </Show>
+      </div>
+    );
+  },
   // Solid's own Checkbox is a card-style selection group, not a single tick box, so this uses a native input.
   Checkbox: (c) => (
     <label class="flex items-center gap-2 text-xs text-text-primary">
@@ -293,18 +329,37 @@ export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
       </div>
     );
   },
-  DatePicker: (c) => (
-    <div class="flex flex-col gap-1">
-      <Show when={c.p("label")}>
-        <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
-      </Show>
-      <DatePicker
-        mode={c.p("mode") === "month" ? "month" : "single"}
-        value={parseDate(c.p("value"))}
-        onChange={(d) => c.emit("change", { value: formatDate(d) })}
-      />
-    </div>
-  ),
+  DatePicker: (c) => {
+    const [picked, setPicked] = createSignal(false);
+    const rules = () => ({ required: c.p("required") === true, min: c.p("min") == null ? undefined : str(c.p("min")), max: c.p("max") == null ? undefined : str(c.p("max")), message: c.p("message") ? str(c.p("message")) : undefined });
+    const shown = () => (c.p("error") ? str(c.p("error")) : picked() || c.p("value") ? dateError(c.p("value"), rules()) : "");
+    return (
+      <div class="flex flex-col gap-1">
+        <Show when={c.p("label")}>
+          <span class="text-xs font-medium text-text-primary">
+            {str(c.p("label"))}
+            <Show when={c.p("required") === true}>
+              <span class="ml-0.5 text-danger-subtle-text" aria-hidden="true">*</span>
+            </Show>
+          </span>
+        </Show>
+        <DatePicker
+          mode={c.p("mode") === "month" ? "month" : "single"}
+          value={parseDate(c.p("value"))}
+          minDate={parseDate(c.p("min")) ?? undefined}
+          maxDate={parseDate(c.p("max")) ?? undefined}
+          onChange={(d) => {
+            setPicked(true);
+            const value = formatDate(d);
+            c.emit("change", { value, valid: dateError(value, rules()) === "" });
+          }}
+        />
+        <Show when={shown()}>
+          <p class="text-xs text-danger-subtle-text" data-form-error="">{shown()}</p>
+        </Show>
+      </div>
+    );
+  },
   // Compound: the panel is Drawer + Content + Header + Title + Body; closing it (button, Escape, backdrop) fires "close"
   Drawer: (c) => (
     <Drawer open={c.p("open") === true} side={c.p("side") ?? "right"} size={c.p("size") ?? "md"} onOpenChange={(v) => !v && c.emit("close")}>

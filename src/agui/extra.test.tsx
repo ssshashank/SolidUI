@@ -165,3 +165,43 @@ describe("components added from the rest of solidUI", () => {
     done();
   });
 });
+
+describe("Input and DatePicker check themselves", () => {
+  const type = (input: HTMLInputElement, v: string) => { input.value = v; input.dispatchEvent(new InputEvent("input", { bubbles: true })); flush(); };
+  const leave = (input: HTMLInputElement) => { input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); input.dispatchEvent(new FocusEvent("blur")); flush(); };
+  it("change carries valid; the error shows only after blur", () => {
+    const { host, emit, done } = mount("Input", { label: "Email", inputType: "email", required: true, value: "" });
+    const input = host.querySelector("input")!;
+    expect(host.textContent).not.toMatch(/required|valid/i);
+    expect(host.textContent).toContain("*");
+    type(input, "nope");
+    expect(emit).toHaveBeenLastCalledWith("change", { value: "nope", valid: false });
+    type(input, "a@b.co");
+    expect(emit).toHaveBeenLastCalledWith("change", { value: "a@b.co", valid: true });
+    done();
+  });
+  it("blur event fires with valid, and an error from the document shows at once", () => {
+    const a = mount("Input", { value: "", required: true });
+    leave(a.host.querySelector("input")!);
+    expect(a.emit).toHaveBeenCalledWith("blur", { value: "", valid: false });
+    a.done();
+    const b = mount("Input", { value: "x", error: "Passwords do not match" });
+    expect(b.host.textContent).toContain("Passwords do not match");
+    expect(b.host.querySelector("input")!.getAttribute("aria-invalid")).toBe("true");
+    b.done();
+  });
+  it("the error text can be replaced by message", () => {
+    const { host, done } = mount("Input", { value: "", required: true, message: "Tell us your name", error: "" });
+    leave(host.querySelector("input")!);
+    expect(host.textContent).toContain("Tell us your name");
+    done();
+  });
+  it("DatePicker shows an error from the document and a message for an end before the start", () => {
+    const { host, done } = mount("DatePicker", { label: "End", required: true, min: "2026-12-20", value: "2026-12-10", message: "End cannot be before the start" });
+    expect(host.textContent).toContain("End cannot be before the start");
+    done();
+    const ok = mount("DatePicker", { label: "End", min: "2026-12-20", value: "2026-12-25" });
+    expect(ok.host.querySelector("[data-form-error]")).toBeNull();
+    ok.done();
+  });
+});

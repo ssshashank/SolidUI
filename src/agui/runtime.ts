@@ -23,7 +23,7 @@ const FN: Record<string, (...a: any[]) => unknown> = {
   min: (...a) => Math.min(...a),
   max: (...a) => Math.max(...a),
   concat: (...a) => a.map((x) => (x == null ? "" : String(x))).join(""),
-  length: (a) => (a == null ? 0 : String(a).length),
+  length: (a) => (a == null ? 0 : Array.isArray(a) ? a.length : String(a).length),
 };
 
 export interface AguiRuntime {
@@ -40,6 +40,12 @@ export interface AguiRuntime {
 
 const DEFAULTS = { string: "", number: 0, boolean: false } as const;
 
+type Scalar = "string" | "number" | "boolean";
+/** Values are converted to the declared item type, like the Rust runtime does, so a list never holds a wrong type. */
+const coerce = (t: Scalar | undefined, v: unknown): unknown =>
+  t === "number" ? (typeof v === "number" ? v : Number(v)) : t === "string" ? (v == null ? "" : String(v)) : t === "boolean" ? Boolean(v) : v;
+const same = (a: unknown, b: unknown) => a === b || (typeof a === "number" && typeof b === "number" && a === b);
+
 /**
  * AGUI's state model on Solid signals: one signal per declared state for reactivity, plus a plain mirror that handlers
  * read and write synchronously. Solid 2.0 reads lag writes until the microtask, but AGUI's semantics are that the second
@@ -49,7 +55,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
   const mirror: Record<string, unknown> = {};
   const sig: Record<string, { get: () => unknown; set: (v: unknown) => void }> = {};
   for (const [name, d] of Object.entries(art.state ?? {})) {
-    mirror[name] = d.initial !== undefined ? d.initial : DEFAULTS[d.type];
+    mirror[name] = d.initial !== undefined ? d.initial : d.type === "array" ? [] : DEFAULTS[d.type];
     const [get, set] = createSignal<unknown>(mirror[name]);
     sig[name] = { get, set: (v) => set(() => v) };
   }
@@ -77,6 +83,17 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
     }
     return v;
   };
+  const listOf = (name: string) => (Array.isArray(mirror[name]) ? (mirror[name] as unknown[]) : []);
+  const itemsOf = (name: string) => art.state?.[name]?.items;
+  /** Which item an action means: `index`, or the first item whose `where` fields all equal the given values. -1 when nothing matches. */
+  const locate = (a: AguiAction, list: unknown[], payload: Payload): number => {
+    if (a.where) {
+      const want = Object.entries(a.where).map(([k, v]) => [k, evalv(v, payload, false)] as const);
+      return list.findIndex((it) => it !== null && typeof it === "object" && want.every(([k, v]) => same((it as Record<string, unknown>)[k], v)));
+    }
+    const i = Number(evalv(a.index, payload, false));
+    return Number.isInteger(i) && i >= 0 && i < list.length ? i : -1;
+  };
   const rt: AguiRuntime = {
     ...hooks,
     value: (v, payload) => evalv(v, payload, true),
@@ -87,7 +104,29 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
         else if (a.action === "state.update") {
           const cur = mirror[a.target!] as number, by = a.by ?? 1;
           write(a.target!, a.op === "inc" ? cur + by : a.op === "dec" ? cur - by : !mirror[a.target!]);
-        } else if (a.action === "nav.go") rt.onNavigate?.(a.to!);
+        } else if (a.action === "list.append") {
+          const items = itemsOf(a.target!), v = a.value;
+          const item =
+            items && typeof items === "object" && v && typeof v === "object" && !("bind" in v) && !("fn" in v)
+              ? Object.fromEntries(Object.entries(items.fields).map(([k, t]) => [k, coerce(t, evalv((v as Record<string, Operand>)[k], payload, false))]))
+              : coerce(typeof items === "string" ? items : undefined, evalv(v, payload, false));
+          write(a.target!, [...listOf(a.target!), item]);
+        } else if (a.action === "list.remove") {
+          const list = listOf(a.target!), i = locate(a, list, payload);
+          if (i >= 0) write(a.target!, list.filter((_, j) => j !== i));
+        } else if (a.action === "list.set") {
+          const list = listOf(a.target!), i = locate(a, list, payload), items = itemsOf(a.target!);
+          if (i < 0) continue;
+          const v = evalv(a.value, payload, false);
+          const next = list.slice();
+          if (items && typeof items === "object") {
+            const t = items.fields[a.field ?? ""];
+            if (!t) continue;
+            next[i] = { ...(list[i] as Record<string, unknown>), [a.field!]: coerce(t, v) };
+          } else next[i] = coerce(typeof items === "string" ? items : undefined, v);
+          write(a.target!, next);
+        } else if (a.action === "list.clear") write(a.target!, []);
+        else if (a.action === "nav.go") rt.onNavigate?.(a.to!);
         else if (a.action === "resource.refetch") rt.onRefetch?.(a.resource!);
       }
     },

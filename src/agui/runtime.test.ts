@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { createAguiRuntime } from "./runtime";
+import type { AguiAction } from "./types";
+
+const art = {
+  state: {
+    cards: { type: "array", items: { fields: { id: "string", column: "string", n: "number" } }, initial: [{ id: "a", column: "todo", n: 1 }, { id: "b", column: "todo", n: 2 }, { id: "b", column: "todo", n: 3 }] },
+    tags: { type: "array", items: "string", initial: ["x"] },
+    pick: { type: "string", initial: "b" },
+  },
+} as const;
+const make = () => createAguiRuntime(art as never);
+const run = (rt: ReturnType<typeof make>, a: Partial<AguiAction>, payload?: Record<string, unknown>) => rt.run([a as AguiAction], payload);
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const cards = (rt: ReturnType<typeof make>) => rt.get("cards") as { id: string; column: string; n: number }[];
+
+describe("solid engine: list actions", () => {
+  it("append builds an item from every field and converts types", async () => {
+    const rt = make();
+    run(rt, { action: "list.append", target: "cards", value: { id: "c", column: "done", n: "7" as never } });
+    await tick();
+    expect(cards(rt).at(-1)).toEqual({ id: "c", column: "done", n: 7 });
+    run(rt, { action: "list.append", target: "tags", value: { bind: "state.pick" } });
+    await tick();
+    expect(rt.get("tags")).toEqual(["x", "b"]);
+  });
+  it("remove and set by index", async () => {
+    const rt = make();
+    run(rt, { action: "list.set", target: "cards", index: 1, field: "column", value: "done" });
+    await tick();
+    expect(cards(rt).map((c) => c.column)).toEqual(["todo", "done", "todo"]);
+    run(rt, { action: "list.remove", target: "cards", index: 0 });
+    await tick();
+    expect(cards(rt).map((c) => c.n)).toEqual([2, 3]);
+    run(rt, { action: "list.remove", target: "cards", index: 9 });
+    await tick();
+    expect(cards(rt).length).toBe(2);
+  });
+  it("where picks the first match; several fields mean and; no match changes nothing", async () => {
+    const rt = make();
+    run(rt, { action: "list.set", target: "cards", where: { id: { bind: "event.id" } }, field: "column", value: { bind: "event.column" } }, { id: "b", column: "done" });
+    await tick();
+    expect(cards(rt).map((c) => c.column)).toEqual(["todo", "done", "todo"]);
+    run(rt, { action: "list.remove", target: "cards", where: { id: "b", n: 3 } });
+    await tick();
+    expect(cards(rt).map((c) => c.n)).toEqual([1, 2]);
+    const before = cards(rt);
+    run(rt, { action: "list.remove", target: "cards", where: { id: "zzz" } });
+    await tick();
+    expect(cards(rt)).toBe(before);
+    run(rt, { action: "list.set", target: "cards", where: { id: { bind: "event.nope" } }, field: "n", value: 0 }, { id: "a" });
+    await tick();
+    expect(cards(rt)).toBe(before);
+  });
+  it("where sees earlier actions of the same handler, and clear empties", async () => {
+    const rt = make();
+    rt.run([
+      { action: "state.set", target: "pick", value: "a" },
+      { action: "list.remove", target: "cards", where: { id: { bind: "state.pick" } } },
+    ] as AguiAction[]);
+    await tick();
+    expect(cards(rt).map((c) => c.id)).toEqual(["b", "b"]);
+    run(rt, { action: "list.clear", target: "cards" });
+    await tick();
+    expect(cards(rt)).toEqual([]);
+  });
+  it("length counts an array and an undeclared initial is an empty list", async () => {
+    const rt = createAguiRuntime({ state: { l: { type: "array", items: "string" } } } as never);
+    await tick();
+    expect(rt.value({ fn: "length", args: [{ bind: "state.l" }] })).toBe(0);
+    rt.run([{ action: "list.append", target: "l", value: "q" } as AguiAction]);
+    await tick();
+    expect(rt.value({ fn: "length", args: [{ bind: "state.l" }] })).toBe(1);
+  });
+});

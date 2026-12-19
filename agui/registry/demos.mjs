@@ -98,6 +98,31 @@ export const demos = [
     },
   },
   {
+    name: "Table from state", about: "An array prop takes a whole array state: rows is {bind: state.users}. The answer of the resource fills the state, the table follows it, and so does list.append. The state's items must fit the prop's items (here name and email, strings).",
+    doc: {
+      specVersion: "1",
+      state: {
+        role: { type: "string", initial: "admin" },
+        users: { type: "array", items: { fields: { name: "string", email: "string" } }, initial: [] },
+        busy: { type: "boolean", initial: false },
+        err: { type: "string", initial: "" },
+      },
+      resources: { users: { url: "https://api.example.com/users?role={role}", into: "users", path: "users", loading: "busy", error: "err" } },
+      root: c("Card", { title: "Users" }, [
+        c("Select", { label: "Role", options: ["admin", "guest"], value: st("role") }, null, {
+          on: { change: [act("state.set", { target: "role", value: bind("event.value") }), act("resource.refetch", { resource: "users" })] },
+        }),
+        c("Text", { text: "Loading..." }, null, { visible: st("busy") }),
+        c("Text", { text: st("err") }, null, { visible: fn("gt", fn("length", st("err")), 0) }),
+        c("Table", { caption: "People", columns: [{ key: "name", label: "Name" }, { key: "email", label: "Email" }], rows: st("users") }),
+        c("Row", null, [
+          c("Button", { label: "Add Sam", variant: "secondary" }, null, { on: { press: [act("list.append", { target: "users", value: { name: "Sam", email: "sam@example.com" } })] } }),
+          c("Text", { text: fn("concat", fn("length", st("users")), " people") }),
+        ]),
+      ]),
+    },
+  },
+  {
     name: "Weather (one answer, several states)", about: "resources.fields: one request fills several states, all or nothing. Do not declare two resources for the same URL.",
     doc: {
       specVersion: "1",

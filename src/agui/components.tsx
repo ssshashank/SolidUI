@@ -34,6 +34,7 @@ import SwitchControl from "../components/_common/switch";
 import Tooltip from "../components/_common/tooltip";
 import type { AguiAction } from "./types";
 import { EXTRA } from "./components-extra";
+import { LANDING } from "./components-landing";
 
 /** What every AGUI component implementation receives: reactive prop readers, event runners, rendered children. */
 export interface Ctx {
@@ -523,6 +524,7 @@ export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
     </span>
   ),
   Copyable: (c) => <Copyable value={str(c.p("value"))} display={c.p("display") == null ? undefined : str(c.p("display"))} showOnHover={false} iconPosition="end" />,  ...EXTRA,
+  ...LANDING,
 };
 
 /** Components named in registry/solidui that this kit does not implement yet (see Unsupported in AguiRenderer). */

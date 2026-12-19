@@ -52,7 +52,7 @@ const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2)
 const PALETTE = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444", "#06b6d4"];
 
 /** The icons a document can name (it cannot give an icon element). Same drawings the solidUI Sidebar uses. */
-const ICONS: Record<string, (p: { size?: number }) => JSX.Element> = {
+export const ICONS: Record<string, (p: { size?: number }) => JSX.Element> = {
   home: HomeIcon, box: BoxIcons, container: ContainerIcon, layers: LayersIcon, folder: FolderIcon, file: FileIcon, network: NetworkIcons,
   cpu: CPUIcons, memory: MemoryIcons, tag: TagsIcon, link: LinkIcon, eye: EyeIcon, info: InfoIcons, plus: PlusIcon, play: PlayIcon,
   pencil: PencilIcon, trash: TrashIcon, stop: StopIcon,

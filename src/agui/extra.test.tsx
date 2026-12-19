@@ -205,3 +205,92 @@ describe("Input and DatePicker check themselves", () => {
     ok.done();
   });
 });
+
+describe("landing page blocks", () => {
+  it("Navbar: brand, links and an action; an unsafe link becomes #", () => {
+    const { host, emit, done } = mount("Navbar", { brand: "Acme", links: [{ label: "Docs", href: "/docs" }, { label: "Bad", href: "javascript:alert(1)" }, { label: "Proto", href: "//evil.com" }], actionLabel: "Sign up" });
+    expect(host.textContent).toContain("Acme");
+    const hrefs = [...host.querySelectorAll("nav a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/docs", "#", "#"]);
+    (host.querySelector("button") as HTMLButtonElement).click();
+    expect(emit).toHaveBeenCalledWith("action");
+    done();
+  });
+  it("a button with a safe href is a link, and an unsafe href falls back to a button", () => {
+    const a = mount("Hero", { title: "T", primaryLabel: "Go", primaryHref: "https://example.com/x", secondaryLabel: "Hmm", secondaryHref: "javascript:alert(1)" });
+    expect(a.host.querySelector("a[href='https://example.com/x']")?.textContent).toBe("Go");
+    expect(a.host.querySelector("a[href^='javascript']")).toBeNull();
+    const b = [...a.host.querySelectorAll("button")].find((x) => x.textContent === "Hmm") as HTMLButtonElement;
+    b.click();
+    expect(a.emit).toHaveBeenCalledWith("secondary");
+    a.done();
+  });
+  it("Hero shows only an https image and no buttons when none are given", () => {
+    const ok = mount("Hero", { title: "T", image: "https://example.com/p.png", imageAlt: "shot" });
+    expect(ok.host.querySelector("img")?.getAttribute("alt")).toBe("shot");
+    expect(ok.host.querySelectorAll("a, button").length).toBe(0);
+    ok.done();
+    const bad = mount("Hero", { title: "T", image: "http://example.com/p.png" });
+    expect(bad.host.querySelector("img")).toBeNull();
+    bad.done();
+  });
+  it("Hero text is text, not HTML", () => {
+    const { host, done } = mount("Hero", { title: "<img src=x onerror=alert(1)>" });
+    expect(host.querySelector("h1 img")).toBeNull();
+    expect(host.querySelector("h1")?.textContent).toBe("<img src=x onerror=alert(1)>");
+    done();
+  });
+  it("Section: heading and children; tone picks a background", () => {
+    const { host, done } = mount("Section", { title: "Features", subtitle: "Three", tone: "brand" }, <span>inside</span>);
+    expect(host.querySelector("h2")?.textContent).toBe("Features");
+    expect(host.textContent).toContain("inside");
+    expect(host.firstElementChild!.className).toContain("bg-primary-600");
+    done();
+  });
+  it("PricingPlan lists features, marks the highlighted one and fires choose", () => {
+    const { host, emit, done } = mount("PricingPlan", { name: "Pro", price: "$19", period: "/month", features: ["A", "B", 3], highlighted: true, badge: "Most popular", ctaLabel: "Go Pro" });
+    expect([...host.querySelectorAll("li")].map((l) => l.textContent?.replace("✓", "").trim())).toEqual(["A", "B", "3"]);
+    expect(host.textContent).toContain("Most popular");
+    (host.querySelector("button") as HTMLButtonElement).click();
+    expect(emit).toHaveBeenCalledWith("choose");
+    done();
+    const plain = mount("PricingPlan", { name: "Free", price: "$0", badge: "Most popular" });
+    expect(plain.host.textContent).not.toContain("Most popular");
+    plain.done();
+  });
+  it("Testimonial shows initials without an avatar, and only an https avatar", () => {
+    const a = mount("Testimonial", { quote: "Great", name: "Priya Shah" });
+    expect(a.host.textContent).toContain("PS");
+    a.done();
+    const b = mount("Testimonial", { quote: "Great", name: "Priya Shah", avatar: "http://x.com/a.png" });
+    expect(b.host.querySelector("img")).toBeNull();
+    b.done();
+  });
+  it("CallToAction fires press, or links when it has an href", () => {
+    const a = mount("CallToAction", { title: "Go", buttonLabel: "Start" });
+    (a.host.querySelector("button") as HTMLButtonElement).click();
+    expect(a.emit).toHaveBeenCalledWith("press");
+    a.done();
+    const b = mount("CallToAction", { title: "Go", buttonLabel: "Start", buttonHref: "#signup" });
+    expect(b.host.querySelector("a")?.getAttribute("href")).toBe("#signup");
+    b.done();
+  });
+  it("Feature without an icon draws no icon box", () => {
+    const { host, done } = mount("Feature", { title: "Fast", text: "Quick" });
+    expect(host.querySelector("[aria-hidden]")).toBeNull();
+    expect(host.textContent).toContain("Quick");
+    done();
+  });
+});
+
+describe("Feature icon", () => {
+  it("an icon name draws the library icon, anything else is shown as text", () => {
+    const named = mount("Feature", { title: "Boxes", icon: "box" });
+    expect(named.host.querySelector("[aria-hidden] svg")).not.toBeNull();
+    expect(named.host.querySelector("[aria-hidden]")!.textContent).toBe("");
+    named.done();
+    const emoji = mount("Feature", { title: "Fast", icon: "⚡" });
+    expect(emoji.host.querySelector("[aria-hidden]")!.textContent).toBe("⚡");
+    emoji.done();
+  });
+});

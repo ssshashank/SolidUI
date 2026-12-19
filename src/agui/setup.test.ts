@@ -25,7 +25,7 @@ describe("AGUI setup stays true", () => {
 
   it("the manifest's components all have a solidUI adapter", () => {
     const manifest = JSON.parse(read("public/agui/manifest.json"));
-    const adapters = read("src/agui/components.tsx");
+    const adapters = ["components", "components-extra", "components-landing"].map((f) => read(`src/agui/${f}.tsx`)).join("\n");
     const mapped = manifest.implementations["web/solid"].components as Record<string, { import?: string }>;
     // drawn by hand in components.tsx, or described by a mapping with an import (the generic adapter, src/agui/mapped.tsx)
     for (const name of Object.keys(manifest.components)) {

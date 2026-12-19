@@ -2,7 +2,7 @@
 export type Operand = string | number | boolean | { bind: string } | { fn: string; args: Operand[] };
 
 export interface AguiAction {
-  action: "state.set" | "state.update" | "nav.go" | "resource.refetch" | "list.append" | "list.remove" | "list.set" | "list.clear";
+  action: "state.set" | "state.update" | "nav.go" | "resource.refetch" | "list.append" | "list.remove" | "list.set" | "list.clear" | "set.add" | "set.remove" | "set.toggle" | "set.clear";
   target?: string;
   value?: Operand | Record<string, Operand>;
   /** list.remove / list.set: the item's position, or `where` (the first item whose fields all equal these values) */
@@ -29,7 +29,7 @@ export interface AguiNode {
 export interface AguiArtifact {
   artifact_version: string;
   pins: { registry: Record<string, string> };
-  state: Record<string, { type: "string" | "number" | "boolean" | "array"; initial?: unknown; items?: "string" | "number" | "boolean" | { fields: Record<string, "string" | "number" | "boolean"> } }>;
+  state: Record<string, { type: "string" | "number" | "boolean" | "array" | "set"; initial?: unknown; items?: "string" | "number" | "boolean" | { fields: Record<string, "string" | "number" | "boolean"> } }>;
   nodes: AguiNode[];
   content_hash: string;
 }

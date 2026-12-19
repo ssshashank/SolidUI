@@ -72,4 +72,41 @@ describe("solid engine: list actions", () => {
     await tick();
     expect(rt.value({ fn: "length", args: [{ bind: "state.l" }] })).toBe(1);
   });
+
+  it("sets keep each value once; has and length follow", async () => {
+    const rt = createAguiRuntime({ state: { p: { type: "set", items: "string", initial: ["a"] } } } as never);
+    const has = (x: string) => rt.value({ fn: "has", args: [{ bind: "state.p" }, x] });
+    run(rt, { action: "set.add", target: "p", value: "b" });
+    run(rt, { action: "set.add", target: "p", value: "b" });
+    await tick();
+    expect(rt.get("p")).toEqual(["a", "b"]);
+    expect(has("b")).toBe(true);
+    run(rt, { action: "set.toggle", target: "p", value: "a" });
+    await tick();
+    expect(rt.get("p")).toEqual(["b"]);
+    expect(has("a")).toBe(false);
+    run(rt, { action: "set.remove", target: "p", value: "zzz" });
+    await tick();
+    expect(rt.get("p")).toEqual(["b"]);
+    run(rt, { action: "set.clear", target: "p" });
+    await tick();
+    expect(rt.get("p")).toEqual([]);
+  });
+
+  it("numbers follow the Rust rules: junk, NaN and infinity become 0, so a set never holds two NaN", async () => {
+    const rt = createAguiRuntime({ state: { n: { type: "set", items: "number", initial: [1] } } } as never);
+    for (const v of ["abc", "abc", "0x10", "inf", "1e400", " 7 ", "-0"]) run(rt, { action: "set.add", target: "n", value: v });
+    await tick();
+    expect(rt.get("n")).toEqual([1, 0, 7]);
+    run(rt, { action: "set.toggle", target: "n", value: "abc" });
+    await tick();
+    expect(rt.get("n")).toEqual([1, 7]);
+  });
+  it("clearing an empty list or set writes nothing", async () => {
+    const rt = createAguiRuntime({ state: { p: { type: "set", items: "string", initial: [] } } } as never);
+    const before = rt.get("p");
+    run(rt, { action: "set.clear", target: "p" });
+    await tick();
+    expect(rt.get("p")).toBe(before);
+  });
 });

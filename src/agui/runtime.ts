@@ -23,6 +23,7 @@ const FN: Record<string, (...a: any[]) => unknown> = {
   min: (...a) => Math.min(...a),
   max: (...a) => Math.max(...a),
   concat: (...a) => a.map((x) => (x == null ? "" : String(x))).join(""),
+  has: (set, x) => Array.isArray(set) && set.some((i) => i === x),
   length: (a) => (a == null ? 0 : Array.isArray(a) ? a.length : String(a).length),
 };
 
@@ -42,8 +43,14 @@ const DEFAULTS = { string: "", number: 0, boolean: false } as const;
 
 type Scalar = "string" | "number" | "boolean";
 /** Values are converted to the declared item type, like the Rust runtime does, so a list never holds a wrong type. */
+/** Same rule as the Rust runtime: text that is not a plain decimal number, NaN and infinity become 0, so a list never holds NaN or null. */
+const DECIMAL = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const toNumber = (v: unknown): number => {
+  const n = typeof v === "number" ? v : typeof v === "boolean" ? Number(v) : typeof v === "string" && DECIMAL.test(v.trim()) ? Number(v.trim()) : 0;
+  return Number.isFinite(n) ? (n === 0 ? 0 : n) : 0;
+};
 const coerce = (t: Scalar | undefined, v: unknown): unknown =>
-  t === "number" ? (typeof v === "number" ? v : Number(v)) : t === "string" ? (v == null ? "" : String(v)) : t === "boolean" ? Boolean(v) : v;
+  t === "number" ? toNumber(v) : t === "string" ? (v == null ? "" : String(v)) : t === "boolean" ? Boolean(v) : v;
 const same = (a: unknown, b: unknown) => a === b || (typeof a === "number" && typeof b === "number" && a === b);
 
 /**
@@ -55,7 +62,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
   const mirror: Record<string, unknown> = {};
   const sig: Record<string, { get: () => unknown; set: (v: unknown) => void }> = {};
   for (const [name, d] of Object.entries(art.state ?? {})) {
-    mirror[name] = d.initial !== undefined ? d.initial : d.type === "array" ? [] : DEFAULTS[d.type];
+    mirror[name] = d.initial !== undefined ? d.initial : d.type === "array" || d.type === "set" ? [] : DEFAULTS[d.type];
     const [get, set] = createSignal<unknown>(mirror[name]);
     sig[name] = { get, set: (v) => set(() => v) };
   }
@@ -125,7 +132,15 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
             next[i] = { ...(list[i] as Record<string, unknown>), [a.field!]: coerce(t, v) };
           } else next[i] = coerce(typeof items === "string" ? items : undefined, v);
           write(a.target!, next);
-        } else if (a.action === "list.clear") write(a.target!, []);
+        } else if (a.action === "set.add" || a.action === "set.remove" || a.action === "set.toggle") {
+          const items = itemsOf(a.target!), list = listOf(a.target!);
+          const v = coerce(typeof items === "string" ? items : undefined, evalv(a.value, payload, false));
+          const at = list.findIndex((x) => x === v);
+          if (a.action !== "set.remove" && at < 0) write(a.target!, [...list, v]);
+          else if (a.action !== "set.add" && at >= 0) write(a.target!, list.filter((_, j) => j !== at));
+        } else if (a.action === "list.clear" || a.action === "set.clear") {
+          if (listOf(a.target!).length) write(a.target!, []);
+        }
         else if (a.action === "nav.go") rt.onNavigate?.(a.to!);
         else if (a.action === "resource.refetch") rt.onRefetch?.(a.resource!);
       }

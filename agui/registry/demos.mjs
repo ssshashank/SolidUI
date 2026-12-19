@@ -143,6 +143,27 @@ export const demos = [
     },
   },
   {
+    name: "Selection (set)", about: "A set state holds each value once. set.toggle adds a value that is missing and removes one that is there; has() asks, length() counts. The checkbox reads has() inside the each, so it follows the set.",
+    doc: {
+      specVersion: "1",
+      state: {
+        fruits: { type: "array", items: "string", initial: ["Apple", "Banana", "Cherry"] },
+        picked: { type: "set", items: "string", initial: ["Banana"] },
+      },
+      root: c("Card", { title: "Pick fruit" }, [
+        { kind: "each", of: st("fruits"), as: "f", children: [
+          c("Checkbox", { label: bind("f"), checked: fn("has", st("picked"), bind("f")) }, null, { on: { change: [act("set.toggle", { target: "picked", value: bind("f") })] } }),
+        ] },
+        c("Row", null, [
+          c("Text", { text: fn("concat", fn("length", st("picked")), " picked") }),
+          c("Button", { label: "Clear", variant: "ghost", size: "sm", disabled: fn("eq", fn("length", st("picked")), 0) }, null, { on: { press: [act("set.clear", { target: "picked" })] } }),
+          c("Button", { label: "Add Mango", variant: "secondary", size: "sm", disabled: fn("gt", fn("length", st("fruits")), 3) }, null, { on: { press: [act("list.append", { target: "fruits", value: "Mango" })] } }),
+        ]),
+        c("Text", { text: "Banana is picked" }, null, { visible: fn("has", st("picked"), "Banana") }),
+      ]),
+    },
+  },
+  {
     name: "Weather (one answer, several states)", about: "resources.fields: one request fills several states, all or nothing. Do not declare two resources for the same URL.",
     doc: {
       specVersion: "1",

@@ -48,6 +48,24 @@ describe("ResizableSplit", () => {
   });
 });
 
+describe("ResizableSplit nested (the gallery example)", () => {
+  it("a horizontal split holding a vertical one draws both, with two dividers", async () => {
+    const gallery = (await import("./gallery.json")).default;
+    const { AguiRenderer } = await import("./AguiRenderer");
+    const item = gallery.items.find((i) => i.name === "ResizableSplit")!;
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(() => <AguiRenderer artifact={item.artifact as never} />, host);
+    flush();
+    for (const t of ["One", "Two (Top)", "Three (Bottom)"]) expect(host.textContent).toContain(t);
+    expect(host.querySelectorAll("[role='separator']").length).toBe(2);
+    expect(host.querySelectorAll("[data-panel-group-direction='vertical']").length).toBe(1);
+    expect(host.querySelectorAll("[data-panel-group-direction='horizontal']").length).toBe(1);
+    dispose();
+    host.remove();
+  });
+});
+
 describe("components added from the rest of solidUI", () => {
   it("Pills: one label per item", () => {
     const { host, done } = mount("Pills", { labels: ["design", "backend", 3] });

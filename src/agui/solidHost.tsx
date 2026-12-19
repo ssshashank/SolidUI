@@ -38,7 +38,36 @@ function adapt(impl: (c: Ctx) => ReturnType<(typeof AGUI_COMPONENTS)[string]>) {
     el.style.display = "contents";
     const slot = document.createElement("div");
     slot.style.display = "contents";
-    const dispose = render(() => impl({ p: read, emit: host.emit, children: slot as unknown as Ctx["children"] }), el);
+    // The host appends each child's element to `slot`. A component that lays its children out one by one (ResizableSplit) reads `parts`:
+    // the children's elements in order, as they come and go. A child moved into a pane stays in the list; one the host removed is detached, so it drops out.
+    let list: Node[] = [];
+    const [parts, setParts] = createSignal<Node[]>([]);
+    const watch = new MutationObserver((records) => {
+      for (const m of records) if (m.target === slot) for (const n of m.addedNodes) if (!list.includes(n)) list.push(n);
+      const next = list.filter((n) => n.parentNode !== null);
+      if (next.length !== list.length || records.some((m) => m.target === slot && m.addedNodes.length)) {
+        list = next;
+        setParts(() => list.slice());
+      }
+    });
+    watch.observe(slot, { childList: true });
+    watch.observe(el, { childList: true, subtree: true });
+    const dispose0 = render(
+      () =>
+        impl({
+          p: read,
+          emit: host.emit,
+          children: slot as unknown as Ctx["children"],
+          get parts() {
+            return parts() as unknown as Ctx["parts"];
+          },
+        }),
+      el,
+    );
+    const dispose = () => {
+      watch.disconnect();
+      dispose0();
+    };
     return {
       el,
       mount: slot,

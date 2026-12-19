@@ -20,7 +20,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -65,7 +65,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:9ff2ce406250bd39950c376bc4e1abcd8f0aef5f959b37e4e4b7d217ba4bc12b"
+    "contentHash": "sha256:10800d5de51725f68da1bcce51db88f78ec12c2c16dbf8f5d7035250236598e3"
    }
   },
   {
@@ -79,7 +79,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -124,7 +124,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:99a3d48a0437f77f955eb5540e85030a7a49cd41232f783c9252e4aed5ead4a6"
+    "contentHash": "sha256:54ffaae2f429d14bba67296d0f0491db0ebeadfa2726633a08e5e0ab1b352648"
    }
   },
   {
@@ -138,7 +138,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -234,7 +234,7 @@
       "source": "/root/children/3/children/0"
      }
     ],
-    "contentHash": "sha256:da807cc008d54eb00bbe8ae4554fcc09f830d3b1c7b2c291a01d6b8da5c0495c"
+    "contentHash": "sha256:1ce38eee6f1af939b88fcdf0b657ff2ab942caf97030efe7135ee002741f78c9"
    }
   },
   {
@@ -248,7 +248,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -288,7 +288,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:b227764b04ef25ce8a35ca126b9456215dd22171d5c51a6821c28ea228d43a23"
+    "contentHash": "sha256:d244ba442b006c739668a5b87b97d8686d6c30e3d4cccc7085b8cda485ebe59f"
    }
   },
   {
@@ -302,7 +302,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -344,7 +344,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:00bade97e4bd0d660d9b8a22a3824f35c5513730482a8bbf7c10db7661b1a2f3"
+    "contentHash": "sha256:016e53f71ab7eb185326398da78e40c0e2e0f681d3c691096a0ac9355b12363c"
    }
   },
   {
@@ -358,7 +358,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -415,21 +415,21 @@
       "source": "/root/children/1/children/0"
      }
     ],
-    "contentHash": "sha256:9aff7678460ec437c0ef62f09e3508a77783d8690d8ad52ed987f8776fec2b76"
+    "contentHash": "sha256:206e3b6743cb93fffd3f54a8d43c87ffc820b846febee8b34d688ac306b50070"
    }
   },
   {
    "name": "ResizableSplit",
    "group": "Layout",
-   "about": "Panes with a draggable divider. Each child is one pane.",
-   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"ResizableSplit\",\n    \"props\": {\n      \"direction\": \"horizontal\",\n      \"sizes\": [\n        30,\n        70\n      ],\n      \"height\": 220\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Stack\",\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Heading\",\n            \"props\": {\n              \"text\": \"Inbox\",\n              \"level\": 3\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Drag the divider to give this list more room.\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Stack\",\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Heading\",\n            \"props\": {\n              \"text\": \"Message\",\n              \"level\": 3\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"The detail pane takes the rest.\"\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "about": "Panes with a draggable divider. Each child is one pane. Splits nest: here a horizontal split holds a vertical one.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"ResizableSplit\",\n    \"props\": {\n      \"direction\": \"horizontal\",\n      \"sizes\": [\n        35,\n        65\n      ],\n      \"height\": 320,\n      \"align\": \"center\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Stack\",\n        \"props\": {\n          \"gap\": \"sm\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Heading\",\n            \"props\": {\n              \"text\": \"One\",\n              \"level\": 3\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": \"Drag the dividers to resize the panes.\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"ResizableSplit\",\n        \"props\": {\n          \"direction\": \"vertical\",\n          \"sizes\": [\n            50,\n            50\n          ],\n          \"height\": 296,\n          \"align\": \"center\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Heading\",\n            \"props\": {\n              \"text\": \"Two (Top)\",\n              \"level\": 3\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"Heading\",\n            \"props\": {\n              \"text\": \"Three (Bottom)\",\n              \"level\": 3\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
    "artifact": {
     "artifactVersion": "1",
     "pins": {
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -439,12 +439,13 @@
       "name": "ResizableSplit",
       "parent": null,
       "props": {
+       "align": "center",
        "direction": "horizontal",
-       "height": 220,
+       "height": 320,
        "minSize": 10,
        "sizes": [
-        30,
-        70
+        35,
+        65
        ]
       },
       "source": "/root"
@@ -455,7 +456,7 @@
       "name": "Stack",
       "parent": 0,
       "props": {
-       "gap": "md"
+       "gap": "sm"
       },
       "source": "/root/children/0"
      },
@@ -466,7 +467,7 @@
       "parent": 1,
       "props": {
        "level": 3,
-       "text": "Inbox"
+       "text": "One"
       },
       "source": "/root/children/0/children/0"
      },
@@ -476,17 +477,24 @@
       "name": "Text",
       "parent": 1,
       "props": {
-       "text": "Drag the divider to give this list more room."
+       "text": "Drag the dividers to resize the panes."
       },
       "source": "/root/children/0/children/1"
      },
      {
       "key": "@/root/children/1",
       "kind": "component",
-      "name": "Stack",
+      "name": "ResizableSplit",
       "parent": 0,
       "props": {
-       "gap": "md"
+       "align": "center",
+       "direction": "vertical",
+       "height": 296,
+       "minSize": 10,
+       "sizes": [
+        50,
+        50
+       ]
       },
       "source": "/root/children/1"
      },
@@ -497,41 +505,42 @@
       "parent": 4,
       "props": {
        "level": 3,
-       "text": "Message"
+       "text": "Two (Top)"
       },
       "source": "/root/children/1/children/0"
      },
      {
       "key": "@/root/children/1/children/1",
       "kind": "component",
-      "name": "Text",
+      "name": "Heading",
       "parent": 4,
       "props": {
-       "text": "The detail pane takes the rest."
+       "level": 3,
+       "text": "Three (Bottom)"
       },
       "source": "/root/children/1/children/1"
      }
     ],
-    "contentHash": "sha256:25a9e1ff62b2bc648711e6246e0e5233e337dbcf37ef385e112a3a5ccae29d01"
+    "contentHash": "sha256:a7435a87cfadc733dbf3b59e706be4355a568f29a622a3e57453d57fb213e1f4"
    }
   },
   {
    "name": "Sidebar",
    "group": "Layout",
-   "about": "A navigation panel. SidebarItem rows inside; the active one is highlighted. A composite: it expands into Card, Stack and Button.",
-   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"page\": {\n      \"type\": \"string\",\n      \"initial\": \"home\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Row\",\n    \"props\": {\n      \"gap\": \"lg\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"Sidebar\",\n        \"props\": {\n          \"title\": \"Menu\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarSection\",\n            \"props\": {\n              \"label\": \"Main\"\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarItem\",\n            \"props\": {\n              \"label\": \"Home\",\n              \"active\": {\n                \"fn\": \"eq\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.page\"\n                  },\n                  \"home\"\n                ]\n              }\n            },\n            \"on\": {\n              \"select\": [\n                {\n                  \"action\": \"state.set\",\n                  \"target\": \"page\",\n                  \"value\": \"home\"\n                }\n              ]\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarItem\",\n            \"props\": {\n              \"label\": \"Reports\",\n              \"active\": {\n                \"fn\": \"eq\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.page\"\n                  },\n                  \"reports\"\n                ]\n              }\n            },\n            \"on\": {\n              \"select\": [\n                {\n                  \"action\": \"state.set\",\n                  \"target\": \"page\",\n                  \"value\": \"reports\"\n                }\n              ]\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarSection\",\n            \"props\": {\n              \"label\": \"Account\"\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarItem\",\n            \"props\": {\n              \"label\": \"Settings\",\n              \"active\": {\n                \"fn\": \"eq\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.page\"\n                  },\n                  \"settings\"\n                ]\n              }\n            },\n            \"on\": {\n              \"select\": [\n                {\n                  \"action\": \"state.set\",\n                  \"target\": \"page\",\n                  \"value\": \"settings\"\n                }\n              ]\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"Card\",\n        \"props\": {\n          \"title\": \"Page\"\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"Text\",\n            \"props\": {\n              \"text\": {\n                \"fn\": \"concat\",\n                \"args\": [\n                  \"Showing: \",\n                  {\n                    \"bind\": \"state.page\"\n                  }\n                ]\n              }\n            }\n          }\n        ]\n      }\n    ]\n  }\n}",
+   "about": "An icon rail with a panel beside it. Press a rail icon to change what the panel shows.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"page\": {\n      \"type\": \"string\",\n      \"initial\": \"containers\"\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Sidebar\",\n    \"props\": {\n      \"items\": [\n        {\n          \"id\": \"containers\",\n          \"label\": \"Containers\",\n          \"icon\": \"box\"\n        },\n        {\n          \"id\": \"images\",\n          \"label\": \"Images\",\n          \"icon\": \"layers\"\n        },\n        {\n          \"id\": \"volumes\",\n          \"label\": \"Volumes\",\n          \"icon\": \"folder\"\n        }\n      ],\n      \"active\": {\n        \"bind\": \"state.page\"\n      },\n      \"brand\": \"S\",\n      \"height\": 330\n    },\n    \"on\": {\n      \"select\": [\n        {\n          \"action\": \"state.set\",\n          \"target\": \"page\",\n          \"value\": {\n            \"bind\": \"event.id\"\n          }\n        }\n      ]\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarPanel\",\n        \"props\": {\n          \"title\": \"Containers\",\n          \"subtitle\": \"running\",\n          \"badge\": \"2\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.page\"\n            },\n            \"containers\"\n          ]\n        },\n        \"children\": [\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarListItem\",\n            \"props\": {\n              \"title\": \"api-gateway\",\n              \"subtitle\": \"nginx:alpine\",\n              \"icon\": \"box\",\n              \"active\": true\n            }\n          },\n          {\n            \"kind\": \"component\",\n            \"name\": \"SidebarListItem\",\n            \"props\": {\n              \"title\": \"worker-pool\",\n              \"subtitle\": \"node:22-slim\",\n              \"icon\": \"box\"\n            }\n          }\n        ]\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarEmptyState\",\n        \"props\": {\n          \"message\": \"No images yet\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.page\"\n            },\n            \"images\"\n          ]\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarEmptyState\",\n        \"props\": {\n          \"message\": \"No volumes yet\"\n        },\n        \"visible\": {\n          \"fn\": \"eq\",\n          \"args\": [\n            {\n              \"bind\": \"state.page\"\n            },\n            \"volumes\"\n          ]\n        }\n      }\n    ]\n  }\n}",
    "artifact": {
     "artifactVersion": "1",
     "pins": {
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
      "page": {
-      "initial": "home",
+      "initial": "containers",
       "type": "string"
      }
     },
@@ -539,347 +548,314 @@
      {
       "key": "@/root",
       "kind": "component",
-      "name": "Row",
+      "name": "Sidebar",
       "parent": null,
       "props": {
-       "gap": "lg"
+       "active": {
+        "bind": "state.page"
+       },
+       "brand": "S",
+       "height": 330,
+       "items": [
+        {
+         "icon": "box",
+         "id": "containers",
+         "label": "Containers"
+        },
+        {
+         "icon": "layers",
+         "id": "images",
+         "label": "Images"
+        },
+        {
+         "icon": "folder",
+         "id": "volumes",
+         "label": "Volumes"
+        }
+       ]
+      },
+      "on": {
+       "select": [
+        {
+         "action": "state.set",
+         "target": "page",
+         "value": {
+          "bind": "event.id"
+         }
+        }
+       ]
       },
       "source": "/root"
      },
      {
-      "key": "@/root/children/0/~Sidebar",
+      "key": "@/root/children/0",
       "kind": "component",
-      "name": "Card",
+      "name": "SidebarPanel",
       "parent": 0,
       "props": {
-       "title": "Menu"
+       "badge": "2",
+       "subtitle": "running",
+       "title": "Containers"
       },
-      "source": "/root/children/0/~Sidebar"
+      "visible": {
+       "args": [
+        {
+         "bind": "state.page"
+        },
+        "containers"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/0"
      },
      {
-      "key": "@/root/children/0/~Sidebar/children/0",
+      "key": "@/root/children/0/children/0",
       "kind": "component",
-      "name": "Stack",
+      "name": "SidebarListItem",
       "parent": 1,
       "props": {
-       "gap": "sm"
+       "active": true,
+       "dimmed": false,
+       "icon": "box",
+       "subtitle": "nginx:alpine",
+       "title": "api-gateway"
       },
-      "source": "/root/children/0/~Sidebar/children/0"
+      "source": "/root/children/0/children/0"
      },
      {
-      "key": "@/root/children/0/children/0/~SidebarSection",
+      "key": "@/root/children/0/children/1",
       "kind": "component",
-      "name": "Heading",
-      "parent": 2,
+      "name": "SidebarListItem",
+      "parent": 1,
       "props": {
-       "level": 3,
-       "text": "Main"
+       "active": false,
+       "dimmed": false,
+       "icon": "box",
+       "subtitle": "node:22-slim",
+       "title": "worker-pool"
       },
-      "source": "/root/children/0/children/0/~SidebarSection"
-     },
-     {
-      "key": "@/root/children/0/children/1/~SidebarItem",
-      "kind": "component",
-      "name": "Button",
-      "parent": 2,
-      "props": {
-       "disabled": false,
-       "label": "Home",
-       "loading": false,
-       "size": "sm",
-       "variant": {
-        "args": [
-         {
-          "args": [
-           {
-            "bind": "state.page"
-           },
-           "home"
-          ],
-          "fn": "eq"
-         },
-         "primary",
-         "ghost"
-        ],
-        "fn": "if"
-       }
-      },
-      "on": {
-       "press": [
-        {
-         "action": "state.set",
-         "target": "page",
-         "value": "home"
-        }
-       ]
-      },
-      "source": "/root/children/0/children/1/~SidebarItem"
-     },
-     {
-      "key": "@/root/children/0/children/2/~SidebarItem",
-      "kind": "component",
-      "name": "Button",
-      "parent": 2,
-      "props": {
-       "disabled": false,
-       "label": "Reports",
-       "loading": false,
-       "size": "sm",
-       "variant": {
-        "args": [
-         {
-          "args": [
-           {
-            "bind": "state.page"
-           },
-           "reports"
-          ],
-          "fn": "eq"
-         },
-         "primary",
-         "ghost"
-        ],
-        "fn": "if"
-       }
-      },
-      "on": {
-       "press": [
-        {
-         "action": "state.set",
-         "target": "page",
-         "value": "reports"
-        }
-       ]
-      },
-      "source": "/root/children/0/children/2/~SidebarItem"
-     },
-     {
-      "key": "@/root/children/0/children/3/~SidebarSection",
-      "kind": "component",
-      "name": "Heading",
-      "parent": 2,
-      "props": {
-       "level": 3,
-       "text": "Account"
-      },
-      "source": "/root/children/0/children/3/~SidebarSection"
-     },
-     {
-      "key": "@/root/children/0/children/4/~SidebarItem",
-      "kind": "component",
-      "name": "Button",
-      "parent": 2,
-      "props": {
-       "disabled": false,
-       "label": "Settings",
-       "loading": false,
-       "size": "sm",
-       "variant": {
-        "args": [
-         {
-          "args": [
-           {
-            "bind": "state.page"
-           },
-           "settings"
-          ],
-          "fn": "eq"
-         },
-         "primary",
-         "ghost"
-        ],
-        "fn": "if"
-       }
-      },
-      "on": {
-       "press": [
-        {
-         "action": "state.set",
-         "target": "page",
-         "value": "settings"
-        }
-       ]
-      },
-      "source": "/root/children/0/children/4/~SidebarItem"
+      "source": "/root/children/0/children/1"
      },
      {
       "key": "@/root/children/1",
       "kind": "component",
-      "name": "Card",
+      "name": "SidebarEmptyState",
       "parent": 0,
       "props": {
-       "title": "Page"
+       "message": "No images yet"
+      },
+      "visible": {
+       "args": [
+        {
+         "bind": "state.page"
+        },
+        "images"
+       ],
+       "fn": "eq"
       },
       "source": "/root/children/1"
      },
      {
-      "key": "@/root/children/1/children/0",
+      "key": "@/root/children/2",
       "kind": "component",
-      "name": "Text",
-      "parent": 8,
+      "name": "SidebarEmptyState",
+      "parent": 0,
       "props": {
-       "text": {
-        "args": [
-         "Showing: ",
-         {
-          "bind": "state.page"
-         }
-        ],
-        "fn": "concat"
-       }
+       "message": "No volumes yet"
       },
-      "source": "/root/children/1/children/0"
+      "visible": {
+       "args": [
+        {
+         "bind": "state.page"
+        },
+        "volumes"
+       ],
+       "fn": "eq"
+      },
+      "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:e2389323e942f5b9f7c951e2261fd46690797474d5aafd062f2bb2ceeb05997b"
+    "contentHash": "sha256:7c78444ceb85b18fcf0478a26165309be9a5ca1a103825e549356b84e0053608"
    }
   },
   {
-   "name": "SidebarItem",
+   "name": "SidebarPanel",
    "group": "Layout",
-   "about": "One row of a Sidebar. Pressing it fires select.",
-   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"on\": {\n      \"type\": \"boolean\",\n      \"initial\": false\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Sidebar\",\n    \"props\": {\n      \"title\": \"Menu\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarItem\",\n        \"props\": {\n          \"label\": \"Inbox\",\n          \"active\": {\n            \"bind\": \"state.on\"\n          }\n        },\n        \"on\": {\n          \"select\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"on\",\n              \"value\": true\n            }\n          ]\n        }\n      }\n    ]\n  }\n}",
+   "about": "A header (title, small line, count) and rows. Goes inside a Sidebar.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"SidebarPanel\",\n    \"props\": {\n      \"title\": \"Workloads\",\n      \"subtitle\": \"docker.local\",\n      \"badge\": \"2\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarListItem\",\n        \"props\": {\n          \"title\": \"api-server\",\n          \"subtitle\": \"node:22-alpine\",\n          \"icon\": \"box\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarListItem\",\n        \"props\": {\n          \"title\": \"queue-worker\",\n          \"subtitle\": \"redis:7-alpine\",\n          \"icon\": \"box\",\n          \"dimmed\": true\n        }\n      }\n    ]\n  }\n}",
    "artifact": {
     "artifactVersion": "1",
     "pins": {
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
+     }
+    },
+    "nodes": [
+     {
+      "key": "@/root",
+      "kind": "component",
+      "name": "SidebarPanel",
+      "parent": null,
+      "props": {
+       "badge": "2",
+       "subtitle": "docker.local",
+       "title": "Workloads"
+      },
+      "source": "/root"
+     },
+     {
+      "key": "@/root/children/0",
+      "kind": "component",
+      "name": "SidebarListItem",
+      "parent": 0,
+      "props": {
+       "active": false,
+       "dimmed": false,
+       "icon": "box",
+       "subtitle": "node:22-alpine",
+       "title": "api-server"
+      },
+      "source": "/root/children/0"
+     },
+     {
+      "key": "@/root/children/1",
+      "kind": "component",
+      "name": "SidebarListItem",
+      "parent": 0,
+      "props": {
+       "active": false,
+       "dimmed": true,
+       "icon": "box",
+       "subtitle": "redis:7-alpine",
+       "title": "queue-worker"
+      },
+      "source": "/root/children/1"
+     }
+    ],
+    "contentHash": "sha256:d52a6615cf572df2d9d4ae5eb513703ca325d462e96ea6c0e8a569c576ff2f51"
+   }
+  },
+  {
+   "name": "SidebarListItem",
+   "group": "Layout",
+   "about": "One row: icon, title, small line, and an optional action button. Pressing the action fires action.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"state\": {\n    \"running\": {\n      \"type\": \"boolean\",\n      \"initial\": true\n    }\n  },\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"SidebarPanel\",\n    \"props\": {\n      \"title\": \"Workloads\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarListItem\",\n        \"props\": {\n          \"title\": \"api-server\",\n          \"subtitle\": {\n            \"fn\": \"if\",\n            \"args\": [\n              {\n                \"bind\": \"state.running\"\n              },\n              \"running\",\n              \"stopped\"\n            ]\n          },\n          \"icon\": \"box\",\n          \"dimmed\": {\n            \"fn\": \"not\",\n            \"args\": [\n              {\n                \"bind\": \"state.running\"\n              }\n            ]\n          },\n          \"action\": {\n            \"fn\": \"if\",\n            \"args\": [\n              {\n                \"bind\": \"state.running\"\n              },\n              \"stop\",\n              \"play\"\n            ]\n          },\n          \"actionTitle\": \"Start or stop\"\n        },\n        \"on\": {\n          \"action\": [\n            {\n              \"action\": \"state.set\",\n              \"target\": \"running\",\n              \"value\": {\n                \"fn\": \"not\",\n                \"args\": [\n                  {\n                    \"bind\": \"state.running\"\n                  }\n                ]\n              }\n            }\n          ]\n        }\n      }\n    ]\n  }\n}",
+   "artifact": {
+    "artifactVersion": "1",
+    "pins": {
+     "spec": "1",
+     "compiler": "0.1.0",
+     "registry": {
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
-     "on": {
-      "initial": false,
+     "running": {
+      "initial": true,
       "type": "boolean"
      }
     },
     "nodes": [
      {
-      "key": "@/root/~Sidebar",
+      "key": "@/root",
       "kind": "component",
-      "name": "Card",
+      "name": "SidebarPanel",
       "parent": null,
       "props": {
-       "title": "Menu"
+       "title": "Workloads"
       },
-      "source": "/root/~Sidebar"
+      "source": "/root"
      },
      {
-      "key": "@/root/~Sidebar/children/0",
+      "key": "@/root/children/0",
       "kind": "component",
-      "name": "Stack",
+      "name": "SidebarListItem",
       "parent": 0,
       "props": {
-       "gap": "sm"
-      },
-      "source": "/root/~Sidebar/children/0"
-     },
-     {
-      "key": "@/root/children/0/~SidebarItem",
-      "kind": "component",
-      "name": "Button",
-      "parent": 1,
-      "props": {
-       "disabled": false,
-       "label": "Inbox",
-       "loading": false,
-       "size": "sm",
-       "variant": {
+       "action": {
         "args": [
          {
-          "bind": "state.on"
+          "bind": "state.running"
          },
-         "primary",
-         "ghost"
+         "stop",
+         "play"
         ],
         "fn": "if"
-       }
+       },
+       "actionTitle": "Start or stop",
+       "active": false,
+       "dimmed": {
+        "args": [
+         {
+          "bind": "state.running"
+         }
+        ],
+        "fn": "not"
+       },
+       "icon": "box",
+       "subtitle": {
+        "args": [
+         {
+          "bind": "state.running"
+         },
+         "running",
+         "stopped"
+        ],
+        "fn": "if"
+       },
+       "title": "api-server"
       },
       "on": {
-       "press": [
+       "action": [
         {
          "action": "state.set",
-         "target": "on",
-         "value": true
+         "target": "running",
+         "value": {
+          "args": [
+           {
+            "bind": "state.running"
+           }
+          ],
+          "fn": "not"
+         }
         }
        ]
       },
-      "source": "/root/children/0/~SidebarItem"
+      "source": "/root/children/0"
      }
     ],
-    "contentHash": "sha256:b2baddddeafbfbd4a1321758882b86ac6c11678a1de8756a73f82bff6d223638"
+    "contentHash": "sha256:7c742c589d21e07d656d18c96602a9f13d6cbe9cd468eec2b4a4079bc356b4b1"
    }
   },
   {
-   "name": "SidebarSection",
+   "name": "SidebarEmptyState",
    "group": "Layout",
-   "about": "A small heading that groups rows in a Sidebar.",
-   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"Sidebar\",\n    \"props\": {\n      \"title\": \"Menu\"\n    },\n    \"children\": [\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarSection\",\n        \"props\": {\n          \"label\": \"Projects\"\n        }\n      },\n      {\n        \"kind\": \"component\",\n        \"name\": \"SidebarItem\",\n        \"props\": {\n          \"label\": \"Alpha\"\n        }\n      }\n    ]\n  }\n}",
+   "about": "A picture and a message for a panel with nothing in it.",
+   "code": "{\n  \"specVersion\": \"1\",\n  \"root\": {\n    \"kind\": \"component\",\n    \"name\": \"SidebarEmptyState\",\n    \"props\": {\n      \"message\": \"Nothing here yet\"\n    }\n  }\n}",
    "artifact": {
     "artifactVersion": "1",
     "pins": {
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
      {
-      "key": "@/root/~Sidebar",
+      "key": "@/root",
       "kind": "component",
-      "name": "Card",
+      "name": "SidebarEmptyState",
       "parent": null,
       "props": {
-       "title": "Menu"
+       "message": "Nothing here yet"
       },
-      "source": "/root/~Sidebar"
-     },
-     {
-      "key": "@/root/~Sidebar/children/0",
-      "kind": "component",
-      "name": "Stack",
-      "parent": 0,
-      "props": {
-       "gap": "sm"
-      },
-      "source": "/root/~Sidebar/children/0"
-     },
-     {
-      "key": "@/root/children/0/~SidebarSection",
-      "kind": "component",
-      "name": "Heading",
-      "parent": 1,
-      "props": {
-       "level": 3,
-       "text": "Projects"
-      },
-      "source": "/root/children/0/~SidebarSection"
-     },
-     {
-      "key": "@/root/children/1/~SidebarItem",
-      "kind": "component",
-      "name": "Button",
-      "parent": 1,
-      "props": {
-       "disabled": false,
-       "label": "Alpha",
-       "loading": false,
-       "size": "sm",
-       "variant": {
-        "args": [
-         false,
-         "primary",
-         "ghost"
-        ],
-        "fn": "if"
-       }
-      },
-      "source": "/root/children/1/~SidebarItem"
+      "source": "/root"
      }
     ],
-    "contentHash": "sha256:df4f7b74f5827142fcaf2b73a34d664439acee3eee0b388141f1caf28471e9ad"
+    "contentHash": "sha256:56cbd28bf84b79421c519c9ddefb5f460f31b64e4f7890e56ce8ef18a64b7afd"
    }
   },
   {
@@ -893,7 +869,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -941,7 +917,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:909a4871f82b9aad8fd0750caaf149a2e85f37f30df13e3eb7e087188919efd1"
+    "contentHash": "sha256:7fb4a601fd445f869ae0e06e7665a1f162511da4204bf4d72835249897405b8e"
    }
   },
   {
@@ -955,7 +931,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1022,7 +998,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:ea0f2b8f0386311f0baa2049eba360bf65532b8cb23f0ea72b46256190259c70"
+    "contentHash": "sha256:e811217931635ae784ae68157d4293e51bca0528b27dbc02f052cfeefc8e8807"
    }
   },
   {
@@ -1036,7 +1012,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -1071,7 +1047,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:359c1398f03534ce0620fa491191dbeb28849e2ed2dbf48ad279a99bd0640211"
+    "contentHash": "sha256:d30e7dc15c7cee7e1748af8f22d71a1525b2227389363d0150142b90f5d33064"
    }
   },
   {
@@ -1085,7 +1061,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -1133,7 +1109,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:26086005c26cc7beec81979143d8f65cddbd96e6d54b9c5c28119442903a332d"
+    "contentHash": "sha256:20679122d22292ad5f9eb14768cbf7a3b326b890aff729baf5fd91d771294978"
    }
   },
   {
@@ -1147,7 +1123,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -1166,7 +1142,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:fa129b0c82f0b3155d233b1ed0fa5f27c4121b1ed9f3e4e6a1fe0c7265830ed8"
+    "contentHash": "sha256:35c101bd88b8d8cd7f7ba5ec5fe3f65cff5068092c5171c68dae6b6187a7a35a"
    }
   },
   {
@@ -1180,7 +1156,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -1196,7 +1172,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:4c25e872d69a57aaf6a86b11231d8ec98852f99b8c42fd348fe401d2a2255c60"
+    "contentHash": "sha256:f25b7eeb875bfe284affeda29e1d02b3c518a0853ab211f936f83b61d42c9658"
    }
   },
   {
@@ -1210,7 +1186,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1314,7 +1290,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:6cf4e9b50931307459730a7c4ca8606616e38268af3730d7cfe9104675536679"
+    "contentHash": "sha256:6378e92f04e159cb64d4914cf29d3e653d62533cdc4bdd75ab4f06f05d8427c7"
    }
   },
   {
@@ -1328,7 +1304,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1399,7 +1375,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:ac3da8062f800b67a5da802ad8283c6be787d2735892e3a039ae53ae03963da7"
+    "contentHash": "sha256:af03563c9b79300f7c18c99906ff56e4f1c5ef1b925934b01e3d59785f2e4454"
    }
   },
   {
@@ -1413,7 +1389,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1480,7 +1456,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:18a783d78067dffa4afa7adab1dae574d1248ac01366edeabac51a0e01397a39"
+    "contentHash": "sha256:9853e186f5332b8eabdc05912625ad3570fd3699e313a5dd49ef7ab3f1ad06e3"
    }
   },
   {
@@ -1494,7 +1470,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1559,7 +1535,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:8484b9e430f1a6aaccd946ae31f8fa6e5a88ca496071b55363342caf4dd4c151"
+    "contentHash": "sha256:100330f1b4afc496bd0ad63490b63f3664b8e7af72b09af94ae655b953cdf627"
    }
   },
   {
@@ -1573,7 +1549,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1642,7 +1618,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:aed71ec89b03b9eeea0974ba31233c5026b528332a48ee078b51a336890aa44d"
+    "contentHash": "sha256:e78a7c65bbe59bd2969c5433e7dbd7135cd1948e9000794eac26b32f47f79cb4"
    }
   },
   {
@@ -1656,7 +1632,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1720,7 +1696,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:6359cfbf7abddf0c2774f470a198c3612ffe4e31bef537a55dbc8c33e9c806ca"
+    "contentHash": "sha256:43609f77ab37e76f1a33fe728ddc6d137811a5bee9ac28e064137ea71b42f775"
    }
   },
   {
@@ -1734,7 +1710,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1815,7 +1791,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:e0314ded2002942fb47c8698b9b9039ba643dc5c5f8d9bb50b648156626cc958"
+    "contentHash": "sha256:e4672d81a3160d57c50d3da49997671437a6b633c8fa46d727b4d84146adfdbb"
    }
   },
   {
@@ -1829,7 +1805,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -1864,7 +1840,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:172358dd441e12488ee5ae814ccea6a807df24fbd7b3bb8154d8b81036265144"
+    "contentHash": "sha256:af721c637ef2c735b900e9d05e6394a756a4b8dea8dc4d826a97f3aa371d654d"
    }
   },
   {
@@ -1878,7 +1854,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -1953,7 +1929,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:3b5eb81fe59feb15b77be0bb928715040ef1743259946136889e107eea4f9c1b"
+    "contentHash": "sha256:19a99762c86aef5647908172511a1f3e1693b0270604c49b0da5b31b42f5876e"
    }
   },
   {
@@ -1967,7 +1943,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -1997,7 +1973,7 @@
       "source": "/root/children/0"
      }
     ],
-    "contentHash": "sha256:5d21665835011bd8ba255952c1370b948ad7794924ce245bdaba47c3e7bd78e2"
+    "contentHash": "sha256:2301c9adfb02024052acc0864d3dd623255e68a5323cf0ad6d54228fd90158f4"
    }
   },
   {
@@ -2011,7 +1987,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2111,7 +2087,7 @@
       "source": "/root/children/1/children/1"
      }
     ],
-    "contentHash": "sha256:afa49aac3b7f776fbf7a42014f3f91cd055985144a8d7f57f802537596bd1f44"
+    "contentHash": "sha256:ef5e01920aaca0ccd182546b75ba3c2374321cc6fafc8108fa0315b1fa495d0e"
    }
   },
   {
@@ -2125,7 +2101,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2172,7 +2148,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:3a5a1f40cc2d3a9379b994b00d69fca286387c3cd3bb71ffc6bb7817f3379f58"
+    "contentHash": "sha256:fda2dcc9efa11c382ec346e98d589523d3d6a12043459314fe84d9649de28a39"
    }
   },
   {
@@ -2186,7 +2162,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2292,7 +2268,7 @@
       "source": "/root/children/3"
      }
     ],
-    "contentHash": "sha256:8cd39c4c630ec5d81dfeac811c3f9a6a8995e0f5ea265911a16d650de3cdedbd"
+    "contentHash": "sha256:bdf21de8d5663c9a3d340f48e1281a393ffc9cc785a2d7a840946811639cc1b9"
    }
   },
   {
@@ -2306,7 +2282,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2357,7 +2333,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:8fb6d913afec67cb2ea255c9c84aabab70f622a5e565fcc573fdf6399aa5736b"
+    "contentHash": "sha256:0f8e2a1919148a1054de2521438e19637cb5abfb9eb4001e9d46dc33a9f274a9"
    }
   },
   {
@@ -2371,7 +2347,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2387,7 +2363,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:d4811b97119e467c8e6c97a19b416809a568d93ece920364c5fab789a1e4a242"
+    "contentHash": "sha256:96c929a1aaae6b8dc702b2cda47babf55c9f56e4268a421eb5dc5ec5b1a5f588"
    }
   },
   {
@@ -2401,7 +2377,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2473,7 +2449,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:6178460196e1e9c6668960efb488652dad68a61fc839f25f8550773f039606db"
+    "contentHash": "sha256:2510db909226a3d93859cf50cd2b6f9476933c2836bd3c06586fcb4a99234353"
    }
   },
   {
@@ -2487,7 +2463,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2551,7 +2527,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:e05e09ae769e1452d4d758d27da9832748ee9d98d9eaf47749be44c1a81cc6f7"
+    "contentHash": "sha256:b80961829978b981bde6a6f9764c0d87f08b8de8426736c371219eca0868367e"
    }
   },
   {
@@ -2565,7 +2541,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2645,7 +2621,7 @@
       "source": "/root/children/2"
      }
     ],
-    "contentHash": "sha256:a8ec90f85e3358af2cb50dc09124d978503049b100f34554c37f3b2adc2a13a3"
+    "contentHash": "sha256:4dcff5738cd10d3b7d4129f9ac64290b6d8cd39331c373f529f68aa625c9850c"
    }
   },
   {
@@ -2659,7 +2635,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2681,7 +2657,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:52ffd1466786a394e4c5589ff745d9a8832e1420a4019be30c93ba4aed37d8a4"
+    "contentHash": "sha256:950ef07bc295839f814e9ccc10d1fa13d140473aea745cbbf8453c747c93fa73"
    }
   },
   {
@@ -2695,7 +2671,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2735,7 +2711,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:fb58a478e1e522144fd764c6b2139d96e600c9a49ea459f38852fb54cd402a13"
+    "contentHash": "sha256:542e9a6169e01f120da851f8fa65d5d553c35aacd17a01fb82be81d726d9461a"
    }
   },
   {
@@ -2749,7 +2725,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2768,7 +2744,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:43f515fa9ffb56a06adc80d9f93f1d344eadfc0d153c7aaea0959d6ea83b0696"
+    "contentHash": "sha256:c3963fb4ccaec3102be07210d7001fbe99c8e51321249c6b8958eee954dd17c7"
    }
   },
   {
@@ -2782,7 +2758,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2852,7 +2828,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:3ee70dae52776a9ba98c85c346d816a0f104d95078334df0d959a40eebfba071"
+    "contentHash": "sha256:8de31376af84ff9305ddc8dcb2f92c6de13c4e171bef1f580ade4f1b94546caa"
    }
   },
   {
@@ -2866,7 +2842,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -2896,7 +2872,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:9029b9ae9d6653ced2917e4ddd330f6b36d16150d73c632e1d543f21a94cf96f"
+    "contentHash": "sha256:8c160ce5f0631c947ea7dae0a605bdea375e1d1f28e4522765662193ceb5376c"
    }
   },
   {
@@ -2910,7 +2886,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -2979,7 +2955,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:81f810d9d9c1304f237f6187c5a293f529719845ffa35658d8caaa6910c78679"
+    "contentHash": "sha256:996822b3b9f9a7be1f0da7fed9c8e267937fec37267e5d84d7ba03e5ff7d2f56"
    }
   },
   {
@@ -2993,7 +2969,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -3020,7 +2996,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:7bee6eb50ca6ee51e06cad5b58cad9c4236e9f1d277baddb9526eb660c999c48"
+    "contentHash": "sha256:aa0d3528bce878f512cd38b274539a777b25179cd64de59bf12eb277aa06026a"
    }
   },
   {
@@ -3034,7 +3010,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3111,7 +3087,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:c9669ffd8e1170bfc95776731480b92fbf88ab69b9e5f0f87e177dd956ceb4a1"
+    "contentHash": "sha256:70bfb368feb17590a15d523c40f6e5d9c4ecc935317bccd31b8ae3e3f94ca522"
    }
   },
   {
@@ -3125,7 +3101,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3186,7 +3162,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:791a41e65315a1058826413075a986a8d4149013fb15657216a7a21c20c099a2"
+    "contentHash": "sha256:faee9d496aa1c7512fce47c1de4179671a05eb6d69a6ad1f555672b24c2f7e03"
    }
   },
   {
@@ -3200,7 +3176,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -3216,7 +3192,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:a8d29fa678e3e9db2d0318a4c07435febd491a7e1c7bb129a42e0ab7b313b0ba"
+    "contentHash": "sha256:7a5fe67d7c160b86acb3cd5df6ffe14551adb572a8d6e11bb256495263cf8f07"
    }
   },
   {
@@ -3230,7 +3206,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -3249,7 +3225,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:65ee50db4ef558c4f6039a0627dd3d13f7e574d64df52dc30ce2c7a7cba5fced"
+    "contentHash": "sha256:50544c103cbf53c9b64cc2081de02706e28c2e69f3998f81ecfb49be47b60434"
    }
   },
   {
@@ -3263,7 +3239,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3364,7 +3340,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:58f7defb8e80d17e787c2b665ebc0be40eeb86dd925cf5cfb6d5bbcf797cad94"
+    "contentHash": "sha256:64f5c36fd55e7968dd8101591d8e1754d0ae94142ee19697ded19713096d0d97"
    }
   },
   {
@@ -3378,7 +3354,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -3396,7 +3372,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:7b43f9b85adce6d5760dca1da2cf0e7901c18adcc76624ea0af7ddc40c41e9fd"
+    "contentHash": "sha256:4edaa39b16ec46d805be2f0dc8e504c80651182727409b1e8a657e1aaa410fbc"
    }
   },
   {
@@ -3410,7 +3386,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3470,7 +3446,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:65a3b2eab5aedfe213a9a32301576b58acdee74aff4aff17e00e992ad4b861ba"
+    "contentHash": "sha256:f3843679d4a8e293bc7cfcd8071024eeab765c408072a424b41d3ff522beca01"
    }
   },
   {
@@ -3484,7 +3460,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3559,7 +3535,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:fc9f5c6a9d2e04f3227ac13ec094f9b1cb86904e76d5013e2d4d28ea23850308"
+    "contentHash": "sha256:d2014769712a8a42209b0aba1e1b27fc85f50970c5d81e2fd7c3035b38b4db96"
    }
   },
   {
@@ -3573,7 +3549,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3667,7 +3643,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:19f0e1e71794dbe1bbd63921f33b8575f739fa5a9d0304c74f22eb23aeca1f0d"
+    "contentHash": "sha256:c1dfa1a53a243cebae80b43bca4c8643539b5940109c317be908590808394f8e"
    }
   },
   {
@@ -3681,7 +3657,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3780,7 +3756,7 @@
       "source": "/root/children/1/children/1"
      }
     ],
-    "contentHash": "sha256:60ddf1947583fb2af99c71c188a88c5c0167d04c9bf1112d2847cbda1f8b3100"
+    "contentHash": "sha256:7be07ce8ed71f2396fc08d210300614f34042929e3e426b8bbb3f8c20ed21f32"
    }
   },
   {
@@ -3794,7 +3770,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -3924,7 +3900,7 @@
       "source": "/root/children/4"
      }
     ],
-    "contentHash": "sha256:56c5b022064a89c950476b450b5f260c90d6e446a2a05bfd17f7e2fb8e9f82c9"
+    "contentHash": "sha256:c613c6c7868be1c694540b6e0bfccc2b0fc19c676b94824936ef59fed5be6185"
    }
   },
   {
@@ -3938,7 +3914,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -3984,7 +3960,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:6294bee7101a23ce43d9937f26b86366b4d41938efa5e140303ccafe525e236a"
+    "contentHash": "sha256:8755eb4250e546bbff547d59a8dc817978d9a79a3b2be66ec04f2183cf48c9d5"
    }
   },
   {
@@ -3998,7 +3974,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4097,7 +4073,7 @@
       "source": "/root/children/1/children/1"
      }
     ],
-    "contentHash": "sha256:ea3bff586acab2585e2fba588e4b5dd5945d8e0f1a09fbbf9acff459bb3955f3"
+    "contentHash": "sha256:d0d3df4c3b61572effbb6575db2b11a7374235d073c75b2fcbf97106a6cd2359"
    }
   },
   {
@@ -4111,7 +4087,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4203,7 +4179,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:db8e1b19066eb89125606b48ec9a2c57a8edb97c6d8c756d6f00b9105c809d91"
+    "contentHash": "sha256:dd92bf3d7f0ce004347b5068bcfb438cc86483e2c3de2a2527ce01742f0b77ac"
    }
   },
   {
@@ -4217,7 +4193,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4309,7 +4285,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:4ed87c784581d438d58e6da112b232401e7f88d043b36092387862c0de56177d"
+    "contentHash": "sha256:00f1d159ef8980c89d98ae17509b085a92bd1f5b93ac54192836a4f2f4b37142"
    }
   },
   {
@@ -4323,7 +4299,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -4343,7 +4319,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:5df1f0a3fd9599c3a3908f8c529a1e36eef457c5a287fe1f0b69cc9a245125dc"
+    "contentHash": "sha256:9d1c734b673db35978a1730abf77bf1e2ade757966ea833f2215c01790f87846"
    }
   },
   {
@@ -4357,7 +4333,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -4395,7 +4371,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:fa1f2102ee1b4087bdd5d55bdb10dbdbc31e03e0495e2ee9178c13d04fde7a8c"
+    "contentHash": "sha256:b0a56f5d699e132a13f7d6376a9280d9f5b0fe7557e24af2dfaee4eb1f8ef75a"
    }
   },
   {
@@ -4409,7 +4385,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -4428,7 +4404,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:86ab02b4bb6cc2f4d1339cca5ab38a4c687bb3948ed53f302a32bb6231c3499c"
+    "contentHash": "sha256:62fcc04fa51ce63397a2895da2c408a962b6e21e992daa2b36cc6afb93666b8e"
    }
   },
   {
@@ -4442,7 +4418,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4521,7 +4497,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:606bc5c8c20dc989ca03ee500fe737fddc08879dac319b20a3aaa249f0bef8dc"
+    "contentHash": "sha256:85fdd5f5f5f2aa3b6225c3604609c8ff1a8c29e8309868a04b9e9e102a7ea9b9"
    }
   },
   {
@@ -4535,7 +4511,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4653,7 +4629,7 @@
       "source": "/root/children/3"
      }
     ],
-    "contentHash": "sha256:371c88b33872ed43ab625c5f0d39426f57202b365ad2d0fab7dd8dc95aa5a6b1"
+    "contentHash": "sha256:34c49bba4323d48ba6596cb37783ae8defe7030891e098f5e985a7fc7bca1db4"
    }
   },
   {
@@ -4667,7 +4643,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4774,7 +4750,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:b14f7bef44cfc40874042cfb957bce8de93ffe1c74c95726af9d93c7513da82e"
+    "contentHash": "sha256:2783993690258dbc8d5af3e88b277b09caacdaf6eb927d04c2c937381e384214"
    }
   },
   {
@@ -4788,7 +4764,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4886,7 +4862,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:a63184721134f7fc4b7be75bc07652a5d150ea990e0b7ba94ed4f7fc80ac7272"
+    "contentHash": "sha256:448a68dc9fddf70f6de8aa21c1ceded58636e547dcd9d6ac440ddcea3c378d91"
    }
   },
   {
@@ -4900,7 +4876,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -4918,7 +4894,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:01d8afa085240f0d6e798a2c0c8a9e330b64c2bb118da6ce4bf55e8456ca1f39"
+    "contentHash": "sha256:6ff29bdf7144af3b6c525fe85eebc88e01411f09952b585656d0215bc0268b07"
    }
   },
   {
@@ -4932,7 +4908,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -4994,7 +4970,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:88403198d4cf402c2e274b9419a647f84e15e33bc58e58b860c36dee6d12104d"
+    "contentHash": "sha256:ee01c968f083c3112c278ff3f93e09180f195ca48c1ecfb2aa592f894d9cc6ed"
    }
   },
   {
@@ -5008,7 +4984,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5066,7 +5042,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:9c5d774f079f4eeddceef251a3d4a4290114b71da73fff642c14b8d58f6669d4"
+    "contentHash": "sha256:fd7ce6fde59dfaf4e66b2c38340ceaf084b201582ebb3211dd988f5afc5d5be7"
    }
   },
   {
@@ -5080,7 +5056,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5141,7 +5117,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:cd5f1ddc2b98721c6d7c4f44ed89f0a04286882826d7733bfb82ee192106636b"
+    "contentHash": "sha256:145aac650d0bcb657f3ff2b16afade893d489979308a680836b38e65d8bd18d7"
    }
   },
   {
@@ -5155,7 +5131,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5217,7 +5193,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:5cc2c977b66f61ff8b3e8e74f77735acfd659f7762b2c2ddfcd45358ffa951ab"
+    "contentHash": "sha256:9d084d20eadddb26b2b47e7eb8eaedac8878c4da9825bfd7ea885e2b09567f82"
    }
   },
   {
@@ -5231,7 +5207,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5311,7 +5287,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:2bee1e33b67203a7dcc539f8687f711b4febc0dcebe2a60bfacbb8271697809c"
+    "contentHash": "sha256:c223e2bf01d4bdfb77bf4187881083ae5a94210cc7048410a0bca4d33b79bc88"
    }
   },
   {
@@ -5325,7 +5301,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -5372,7 +5348,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:9a2e01c5b999b0247a81f6c7fec62c65ab9c7578809f13d254d89d24c0cbe9b8"
+    "contentHash": "sha256:3708fff53122ea555d22955e5435fae7e13acbfcbe96b3542c045c6180f8c238"
    }
   },
   {
@@ -5386,7 +5362,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5455,7 +5431,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:5e4ad1e9893f5448449a28f6ddc6abed59079701e4e323ee434dcbe2da809a61"
+    "contentHash": "sha256:d259f7b33c7c35c456014fc08f9bf26dd171cf35e6f662c9ad623cbea8106afc"
    }
   },
   {
@@ -5469,7 +5445,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -5586,7 +5562,7 @@
       "source": "/root/children/4/children/0"
      }
     ],
-    "contentHash": "sha256:a35b847d0551394f0a6c12a1513c561356323c8f2476b5ebf7514a6b07aecf6c"
+    "contentHash": "sha256:d9ff07318f8a645752e4923e849bbe9d7a6dfc5756e4cc7cf487d5ca3d78a190"
    }
   },
   {
@@ -5600,7 +5576,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5679,7 +5655,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:d6283b8f35494a4436a31924fca210b6af2b3d5e79f6831fc6790fab395d4898"
+    "contentHash": "sha256:d0e9d7f1699f66a3de3af95254222ba18222a37e68a10bdcfa9d3a8ee79e8b9c"
    }
   },
   {
@@ -5693,7 +5669,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5771,7 +5747,7 @@
       "source": "/root/children/1/children/0"
      }
     ],
-    "contentHash": "sha256:e1d8cf10a5c2212984911b40c0b9ec6e25bc017f8086746e3bf805257add8abb"
+    "contentHash": "sha256:2703fd6370933486e1785b9cdb10a3810d16b003902397bf42bff742efe9ca92"
    }
   },
   {
@@ -5785,7 +5761,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -5810,7 +5786,7 @@
       "source": "/root/children/0"
      }
     ],
-    "contentHash": "sha256:0f8dd12ef133d6d1c086c8393736cc94c925bd138f73008701cec82a448a8c87"
+    "contentHash": "sha256:13744594eec1242668a1f7beeb64290142d765293fe4451c84e7b1aff7d3bc1e"
    }
   },
   {
@@ -5824,7 +5800,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "nodes": [
@@ -5851,7 +5827,7 @@
       "source": "/root"
      }
     ],
-    "contentHash": "sha256:a1e8da5185c3a5c5b21298ab556302bf5d53c9e4596c9c4480f819bcc60075f3"
+    "contentHash": "sha256:ca6791157f1585e8f1db11e91532a7514233408bbf1b750ef789d8c776994cb8"
    }
   },
   {
@@ -5865,7 +5841,7 @@
      "spec": "1",
      "compiler": "0.1.0",
      "registry": {
-      "solidui": "0.7.0#sha256:43808075340c3840642430bd96f0287fed76a327456a3950de88ecdf3ea6e3a6"
+      "solidui": "0.7.0#sha256:52eeae17661b1b9c99bd6f8284963fe6d7225e2e889366c47f88e44b1b0190b6"
      }
     },
     "state": {
@@ -5948,7 +5924,7 @@
       "source": "/root/children/1"
      }
     ],
-    "contentHash": "sha256:c96fe79c2f1aff92447a5ace484cbf63af0aae3812452079afb36a2a4f7fa14c"
+    "contentHash": "sha256:16a152658fad94baa1b9a68eabad82c1bda329f60ed1bed080cbe5cff3842773"
    }
   }
  ]

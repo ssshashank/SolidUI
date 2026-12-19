@@ -1,3 +1,4 @@
+import "./agui-core.css";
 import { For, Show } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";

@@ -1,3 +1,4 @@
+import "./agui-core.css";
 import "./agui-classes.css";
 import { createSignal } from "solid-js";
 import { render } from "@solidjs/web";

@@ -1,3 +1,4 @@
+import "./agui-core.css";
 import { createEffect } from "solid-js";
 import "./wasm.css";
 

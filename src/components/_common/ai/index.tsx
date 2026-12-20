@@ -77,7 +77,7 @@ export function AIMessage(props: AIMessageProps) {
             <span class="font-mono text-[10px] text-text-tertiary">{props.timestamp}</span>
           </Show>
           <Show when={props.streaming}>
-            <span class="inline-flex items-center gap-1 font-mono text-[10px] text-primary-500">
+            <span class="inline-flex items-center gap-1 font-mono text-[10px] text-primary-700 dark:text-primary-400">
               <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-primary-500" />
               Streaming
             </span>

@@ -233,7 +233,7 @@ export function VirtualizedTable<T extends Record<string, unknown>>(
               >
                 <span class="truncate">{col.header}</span>
                 <Show when={col.sortable}>
-                  <span class="font-mono text-[10px] text-primary-500">
+                  <span class="font-mono text-[10px] text-primary-700 dark:text-primary-400">
                     {sortKey() === col.key ? (sortDir() === "asc" ? "↑" : "↓") : "↕"}
                   </span>
                 </Show>

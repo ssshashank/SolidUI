@@ -68,7 +68,7 @@ export function AISources(props: AISourcesProps) {
                 class="flex flex-col gap-1 rounded-md border border-border-subtle bg-bg-surface-2/60 p-2.5 no-underline transition-colors hover:border-border-strong hover:bg-bg-surface-2 hover:no-underline"
               >
                 <span class="truncate font-medium text-text-primary">{src.title}</span>
-                <span class="truncate font-mono text-[10px] text-primary-500">
+                <span class="truncate font-mono text-[10px] text-primary-700 dark:text-primary-400">
                   {getDomain(src)}
                 </span>
                 <Show when={src.snippet}>

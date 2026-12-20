@@ -167,7 +167,7 @@ export function DiffViewer(props: DiffViewerProps) {
               {props.baseRef} ← {props.headRef}
             </span>
           </Show>
-          <span class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+          <span class="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
             +{totals().add}
           </span>
           <span class="font-mono text-[11px] text-rose-600 dark:text-rose-400">
@@ -282,7 +282,7 @@ export function DiffViewer(props: DiffViewerProps) {
                       </span>
                     </div>
                     <span class="shrink-0 font-mono text-[10px]">
-                      <span class="text-emerald-600 dark:text-emerald-400">+{file.additions}</span>{" "}
+                      <span class="text-emerald-700 dark:text-emerald-400">+{file.additions}</span>{" "}
                       <span class="text-rose-600 dark:text-rose-400">-{file.deletions}</span>
                     </span>
                   </button>
@@ -334,7 +334,7 @@ export function DiffViewer(props: DiffViewerProps) {
 
                     <div class="flex items-center gap-2">
                       <span class="font-mono text-[10px]">
-                        <span class="text-emerald-600 dark:text-emerald-400">+{file.additions}</span>{" "}
+                        <span class="text-emerald-700 dark:text-emerald-400">+{file.additions}</span>{" "}
                         <span class="text-rose-600 dark:text-rose-400">-{file.deletions}</span>
                       </span>
                       <Button

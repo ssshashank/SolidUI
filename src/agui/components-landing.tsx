@@ -87,7 +87,7 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
         <Show when={has(c.p("title")) || has(c.p("subtitle"))}>
           <div class={["flex flex-col gap-2", c.p("align") === "start" ? "items-start text-left" : "items-center text-center"]}>
             <Show when={has(c.p("title"))}>
-              <h2 class={["text-2xl font-semibold tracking-tight sm:text-3xl", c.p("align") === "start" ? "text-left" : "text-center"]}>{str(c.p("title"))}</h2>
+              <h2 class={["text-2xl font-semibold tracking-tight text-inherit sm:text-3xl", c.p("align") === "start" ? "text-left" : "text-center"]}>{str(c.p("title"))}</h2>
             </Show>
             <Show when={has(c.p("subtitle"))}>
               <p class={["max-w-2xl text-base", c.p("tone") === "brand" ? "text-white/80" : "text-text-secondary"]}>{str(c.p("subtitle"))}</p>
@@ -165,7 +165,7 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
   CallToAction: (c) => (
     <section class="agui-wide w-full px-6 py-8">
       <div class="mx-auto flex max-w-5xl flex-col items-center gap-4 rounded-2xl bg-primary-600 px-8 py-12 text-center text-white">
-        <h2 class="max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">{str(c.p("title"))}</h2>
+        <h2 class="max-w-2xl text-2xl font-semibold tracking-tight text-inherit sm:text-3xl">{str(c.p("title"))}</h2>
         <Show when={has(c.p("text"))}>
           <p class="max-w-xl text-base text-white/80">{str(c.p("text"))}</p>
         </Show>

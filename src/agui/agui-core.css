@@ -37,10 +37,14 @@
   --color-text-tertiary: var(--agui-textMuted);
 }
 
-/* Parts that paint their own theme-coloured surface (buttons, fields, tabs) keep the theme's text, whatever fill the Box around them has. */
-[data-agui-tone] :is(button, input, select, textarea, [role="button"], [role="tab"], [role="combobox"]) {
-  color: var(--agui-text);
-  --color-text-primary: var(--agui-text);
-  --color-text-secondary: var(--agui-textMuted);
-  --color-text-tertiary: var(--agui-textMuted);
+/* Parts that paint their own theme-coloured surface (buttons, fields, tabs) keep the theme's text, whatever fill the Box around them has.
+   This sits in the components layer: an unlayered rule would beat every utility class, and a primary Button (text-on-primary on its own
+   dark fill) came out with the theme's dark text, unreadable. A class a component sets for its own text colour must win. */
+@layer components {
+  [data-agui-tone] :is(button, input, select, textarea, [role="button"], [role="tab"], [role="combobox"]) {
+    color: var(--agui-text);
+    --color-text-primary: var(--agui-text);
+    --color-text-secondary: var(--agui-textMuted);
+    --color-text-tertiary: var(--agui-textMuted);
+  }
 }

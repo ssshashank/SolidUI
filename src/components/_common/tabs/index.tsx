@@ -301,7 +301,7 @@ const TabsNav = (props: TabsNavProps) => {
             size="none"
             type="submit"
             onClick={props?.onSave}
-            class="cursor-pointer px-4 py-1.5 rounded text-sm bg-primary-600 text-white hover:bg-primary-500 transition-colors">
+            class="cursor-pointer px-4 py-1.5 rounded text-sm bg-primary-600 text-on-primary hover:bg-primary-500 transition-colors">
             {props?.saveLabel || "Save"}
           </Button>
         }>
@@ -309,7 +309,7 @@ const TabsNav = (props: TabsNavProps) => {
           variant="unstyled"
           size="none"
           onClick={goNext}
-          class="cursor-pointer px-4 py-1.5 rounded text-sm bg-primary-600 text-white hover:bg-primary-500 transition-colors">
+          class="cursor-pointer px-4 py-1.5 rounded text-sm bg-primary-600 text-on-primary hover:bg-primary-500 transition-colors">
           {props?.nextLabel || "Next →"}
         </Button>
       </Show>

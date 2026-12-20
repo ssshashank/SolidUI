@@ -121,7 +121,7 @@ const StepperItem = (props: StepperItemProps) => {
     _CN(
       "relative z-10 flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold border-2 transition-all duration-300 shrink-0",
       status() === "completed"
-        ? "bg-primary-600 border-primary-600 text-white"
+        ? "bg-primary-600 border-primary-600 text-on-primary"
         : status() === "active"
           ? "bg-bg-surface border-primary-600 text-primary-600 dark:text-primary-300"
           : "bg-bg-surface border-border text-text-tertiary"

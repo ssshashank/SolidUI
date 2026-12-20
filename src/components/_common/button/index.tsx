@@ -23,7 +23,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   default:
     "bg-bg-surface-2 hover:bg-bg-surface-3 text-text-primary border border-border hover:border-border-strong rounded-md font-medium",
   primary:
-    "bg-primary-600 hover:bg-primary-500 text-white border border-primary-700/40 rounded-md font-medium",
+    "bg-primary-600 hover:bg-primary-500 text-on-primary border border-primary-700/40 rounded-md font-medium",
   secondary:
     "bg-bg-surface-2 hover:bg-bg-surface-3 text-text-primary border border-border hover:border-border-strong rounded-md font-medium",
   success:

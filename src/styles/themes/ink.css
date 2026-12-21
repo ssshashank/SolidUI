@@ -3,7 +3,8 @@
    - Dark: Crisp Carbon & Graphite Neutral
    - Light: Alabaster Newsprint & Charcoal Ink
    ========================================================================== */
-:root[data-preset="ink"][data-theme="dark"] {
+:root[data-preset="ink"][data-theme="dark"],
+:root[data-preset="ink"] [data-agui-tone="onDark"] {
   --theme-swatch-primary: #d4d4d8;
   --theme-swatch-surface: #141414;
 
@@ -55,7 +56,8 @@
   --syntax-regex: #e5c687;
 }
 
-:root[data-preset="ink"][data-theme="light"] {
+:root[data-preset="ink"][data-theme="light"],
+:root[data-preset="ink"] [data-agui-tone="onLight"] {
   --theme-swatch-primary: #18181b;
   --theme-swatch-surface: #ffffff;
 

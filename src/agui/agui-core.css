@@ -1,6 +1,6 @@
 /* The language's own colour names (the Box component: background, color, borderColor, gradientFrom...) mapped to this theme.
    A Box writes var(--agui-brand, #4f46e5): where a name is not mapped here, its fallback is used. */
-:root, :host, .agui-wasm {
+:root, :host, .agui-wasm, [data-agui-tone] {
   --agui-base: var(--color-bg-base);
   --agui-surface: var(--color-bg-surface);
   --agui-surface2: var(--color-bg-surface-2);

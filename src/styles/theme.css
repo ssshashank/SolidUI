@@ -1,4 +1,5 @@
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
+/* a Box with a light fill (data-agui-tone="onLight") is a light island, one with a dark fill a dark island, whatever mode the page is in */
+@custom-variant dark (&:where(:is([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *):not([data-agui-tone="onLight"], [data-agui-tone="onLight"] *), [data-agui-tone="onDark"], [data-agui-tone="onDark"] *));
 
 /* ==========================================================================
    Centralized Warm Theme Tokens:
@@ -202,7 +203,9 @@
   --transition-slow: 250ms var(--ease-out);
 }
 
-:root[data-theme="light"] {
+:root[data-theme="light"],
+[data-agui-tone="onLight"] {
+  color-scheme: light;
   /* Warm Cream / Oat Paper (gentle, glare-free) */
   --color-bg-base: #f7f3eb;
   --color-bg-surface: #fcfaf5;
@@ -267,4 +270,77 @@
   --syntax-function: #b06218;
   --syntax-keyword: #9e3b33;
   --syntax-regex: #9a6b16;
+}
+
+/* The dark island: the default dark theme's tokens for the parts that change between light and dark (a preset has its own, see themes/). */
+[data-agui-tone="onDark"] {
+  color-scheme: dark;
+  --color-bg-base: #12100e;
+  --color-bg-surface: #191613;
+  --color-bg-surface-2: #221e1a;
+  --color-bg-surface-3: #2c2721;
+  --color-bg-overlay: rgba(18, 16, 14, 0.76);
+  --color-border-subtle: #26211c;
+  --color-border: #342d26;
+  --color-border-strong: #473e34;
+  --color-text-primary: #f3ece1;
+  --color-text-secondary: #b7ab9a;
+  --color-text-tertiary: #887c6d;
+  --color-text-disabled: #5a5146;
+  --color-text-inverse: #12100e;
+  --color-text-link: var(--color-primary-300);
+  --color-primary-subtle-bg: rgba(232, 155, 66, 0.13);
+  --color-primary-subtle-border: rgba(232, 155, 66, 0.32);
+  --color-success-subtle-bg: rgba(78, 184, 110, 0.13);
+  --color-success-subtle-text: #7dd694;
+  --color-success-subtle-border: rgba(78, 184, 110, 0.3);
+  --color-danger-subtle-bg: rgba(229, 107, 93, 0.13);
+  --color-danger-subtle-text: #f08e82;
+  --color-danger-subtle-border: rgba(229, 107, 93, 0.3);
+  --color-warning-subtle-bg: rgba(230, 162, 60, 0.13);
+  --color-warning-subtle-text: #f3c06b;
+  --color-warning-subtle-border: rgba(230, 162, 60, 0.3);
+  --color-info-subtle-bg: rgba(90, 184, 178, 0.13);
+  --color-info-subtle-text: #7fd1cb;
+  --color-info-subtle-border: rgba(90, 184, 178, 0.3);
+  --color-pending-subtle-bg: rgba(223, 176, 56, 0.13);
+  --color-pending-subtle-text: #f0cc69;
+  --color-pending-subtle-border: rgba(223, 176, 56, 0.3);
+  --color-halted-subtle-bg: rgba(183, 171, 154, 0.12);
+  --color-halted-subtle-text: #b7ab9a;
+  --color-halted-subtle-border: rgba(183, 171, 154, 0.28);
+  --sidebar-bg: #151310;
+  --sidebar-item-bg-hover: rgba(243, 236, 225, 0.05);
+  --color-sidebar-bg: var(--sidebar-bg);
+  --color-code-bg: #14110e;
+  --color-code-text: #efe6d5;
+  --syntax-comment: #8a7f72;
+  --syntax-punctuation: #c4b59d;
+  --syntax-tag: #eb8a6b;
+  --syntax-number: #f5a25d;
+  --syntax-string: #c8bf7a;
+  --syntax-attr-name: #e6b46b;
+  --syntax-attr-value: #c8bf7a;
+  --syntax-operator: #d9a773;
+  --syntax-function: #f2be74;
+  --syntax-keyword: #e07b67;
+  --syntax-regex: #e5b567;
+  --shadow-focus-ring: 0 0 0 2px var(--color-primary-subtle-border);
+  --sidebar-border: var(--color-border);
+  --sidebar-text: var(--color-text-secondary);
+  --sidebar-text-active: var(--color-text-primary);
+  --sidebar-icon: var(--color-text-tertiary);
+  --sidebar-item-bg-active: var(--color-primary-subtle-bg);
+  --sidebar-section-label: var(--color-text-tertiary);
+}
+
+/* values that are computed from those tokens are computed again inside an island, so they follow it */
+[data-agui-tone="onLight"] {
+  --shadow-focus-ring: 0 0 0 2px var(--color-primary-subtle-border);
+  --sidebar-border: var(--color-border);
+  --sidebar-text: var(--color-text-secondary);
+  --sidebar-text-active: var(--color-text-primary);
+  --sidebar-icon: var(--color-text-tertiary);
+  --sidebar-item-bg-active: var(--color-primary-subtle-bg);
+  --sidebar-section-label: var(--color-text-tertiary);
 }

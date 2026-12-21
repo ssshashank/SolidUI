@@ -4,12 +4,14 @@
    - Light: Warm Parchment & Terracotta Ink (:root[data-theme="light"] in theme.css)
    This file explicitly scopes [data-preset="warm"] parity aliases when needed.
    ========================================================================== */
-:root[data-preset="warm"][data-theme="dark"] {
+:root[data-preset="warm"][data-theme="dark"],
+:root[data-preset="warm"] [data-agui-tone="onDark"] {
   --theme-swatch-primary: #d97e24;
   --theme-swatch-surface: #191613;
 }
 
-:root[data-preset="warm"][data-theme="light"] {
+:root[data-preset="warm"][data-theme="light"],
+:root[data-preset="warm"] [data-agui-tone="onLight"] {
   --theme-swatch-primary: #c26518;
   --theme-swatch-surface: #fcfaf5;
 }

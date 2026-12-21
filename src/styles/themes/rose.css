@@ -3,7 +3,8 @@
    - Dark: Warm Plum Charcoal & Terracotta Rose
    - Light: Soft Blush Paper & Crimson Clay
    ========================================================================== */
-:root[data-preset="rose"][data-theme="dark"] {
+:root[data-preset="rose"][data-theme="dark"],
+:root[data-preset="rose"] [data-agui-tone="onDark"] {
   --theme-swatch-primary: #e06c75;
   --theme-swatch-surface: #1a1416;
 
@@ -55,7 +56,8 @@
   --syntax-regex: #e5b869;
 }
 
-:root[data-preset="rose"][data-theme="light"] {
+:root[data-preset="rose"][data-theme="light"],
+:root[data-preset="rose"] [data-agui-tone="onLight"] {
   --theme-swatch-primary: #c2414d;
   --theme-swatch-surface: #fdfafb;
 

@@ -3,7 +3,8 @@
    - Dark: Deep Marine Obsidian & Cyan Teal
    - Light: Crisp Sea Mist & Deep Teal Ink
    ========================================================================== */
-:root[data-preset="ocean"][data-theme="dark"] {
+:root[data-preset="ocean"][data-theme="dark"],
+:root[data-preset="ocean"] [data-agui-tone="onDark"] {
   --theme-swatch-primary: #35b2b8;
   --theme-swatch-surface: #12191c;
 
@@ -55,7 +56,8 @@
   --syntax-regex: #e5c26b;
 }
 
-:root[data-preset="ocean"][data-theme="light"] {
+:root[data-preset="ocean"][data-theme="light"],
+:root[data-preset="ocean"] [data-agui-tone="onLight"] {
   --theme-swatch-primary: #167e85;
   --theme-swatch-surface: #fafcfd;
 

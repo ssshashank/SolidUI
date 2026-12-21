@@ -3,7 +3,8 @@
    - Dark: Architectural Charcoal & Cobalt Blue
    - Light: Cool Stone Paper & Crisp Steel Ink
    ========================================================================== */
-:root[data-preset="slate"][data-theme="dark"] {
+:root[data-preset="slate"][data-theme="dark"],
+:root[data-preset="slate"] [data-agui-tone="onDark"] {
   --theme-swatch-primary: #4c8dff;
   --theme-swatch-surface: #15181e;
 
@@ -55,7 +56,8 @@
   --syntax-regex: #e5c07b;
 }
 
-:root[data-preset="slate"][data-theme="light"] {
+:root[data-preset="slate"][data-theme="light"],
+:root[data-preset="slate"] [data-agui-tone="onLight"] {
   --theme-swatch-primary: #2d66d6;
   --theme-swatch-surface: #ffffff;
 

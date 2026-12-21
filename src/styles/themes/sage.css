@@ -3,7 +3,8 @@
    - Dark: Botanical Moss Obsidian & Jade Accent
    - Light: Soft Sage Mist & Deep Forest Ink
    ========================================================================== */
-:root[data-preset="sage"][data-theme="dark"] {
+:root[data-preset="sage"][data-theme="dark"],
+:root[data-preset="sage"] [data-agui-tone="onDark"] {
   --theme-swatch-primary: #3fa67c;
   --theme-swatch-surface: #141916;
 
@@ -55,7 +56,8 @@
   --syntax-regex: #d9bd6c;
 }
 
-:root[data-preset="sage"][data-theme="light"] {
+:root[data-preset="sage"][data-theme="light"],
+:root[data-preset="sage"] [data-agui-tone="onLight"] {
   --theme-swatch-primary: #257a56;
   --theme-swatch-surface: #fbfcfa;
 

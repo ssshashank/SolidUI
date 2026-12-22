@@ -1,9 +1,9 @@
 import "./agui-core.css";
-import { For, Show } from "solid-js";
+import { For, Show, onSettled } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { AGUI_COMPONENTS } from "./kit";
-import { createAguiRuntime, isDynamic } from "./runtime";
+import { createAguiRuntime, isDynamic, type AguiScope } from "./runtime";
 import type { AguiArtifact, AguiNode } from "./types";
 
 export interface AguiRendererProps {
@@ -11,6 +11,8 @@ export interface AguiRendererProps {
   artifact: AguiArtifact;
   onNavigate?: (to: string) => void;
   onRefetch?: (resource: string) => void;
+  /** Used for the artifact's resources instead of the global fetch (tests, offline demos). */
+  fetch?: typeof fetch;
 }
 
 /**
@@ -20,21 +22,37 @@ export interface AguiRendererProps {
 // An artifact is immutable: to show a different one, mount a new <AguiRenderer>. So props are read once on purpose.
 export function AguiRenderer(props: AguiRendererProps) {
   const art = props.artifact;
-  const rt = createAguiRuntime(art, { onNavigate: props.onNavigate, onRefetch: props.onRefetch });
+  const rt = createAguiRuntime(art, { onNavigate: props.onNavigate, onRefetch: props.onRefetch, fetch: props.fetch });
+  // answers of requests still in flight are dropped once the UI is gone
+  onSettled(() => () => rt.dispose());
   const kids = new Map<number | null, number[]>();
   art.nodes.forEach((n, i) => kids.set(n.parent, [...(kids.get(n.parent) ?? []), i]));
 
-  const view = (i: number): JSX.Element => {
+  // `scope`: inside an `each`, which item this copy of the template is for
+  const view = (i: number, scope?: AguiScope): JSX.Element => {
     const n: AguiNode = art.nodes[i];
     const body = (): JSX.Element => {
-      if (n.kind === "text") return <>{String(rt.value(n.text) ?? "")}</>;
-      const children = <For each={kids.get(i) ?? []}>{(c) => view(c)}</For>;
+      if (n.kind === "text") return <>{String(rt.value(n.text, undefined, scope) ?? "")}</>;
+      if (n.kind === "each") {
+        // the template (the each's children) once per item, by position: a changed item updates its copy in place
+        const p = n.props as { of: { bind: string }; as: string };
+        const list = () => {
+          const v = rt.value(p.of);
+          return Array.isArray(v) ? v : [];
+        };
+        return (
+          <For each={list()} keyed={false}>
+            {(_item, index) => <For each={kids.get(i) ?? []}>{(c) => view(c, { name: p.as, of: p.of.bind, index })}</For>}
+          </For>
+        );
+      }
+      const children = <For each={kids.get(i) ?? []}>{(c) => view(c, scope)}</For>;
       if (n.kind === "element") {
         return (
           <Dynamic
             component={n.name!}
-            onClick={n.on?.press ? () => rt.run(n.on!.press) : undefined}
-            onInput={n.on?.change ? (e: InputEvent & { currentTarget: HTMLInputElement }) => rt.run(n.on!.change, { value: e.currentTarget.value }) : undefined}
+            onClick={n.on?.press ? () => rt.run(n.on!.press, undefined, scope) : undefined}
+            onInput={n.on?.change ? (e: InputEvent & { currentTarget: HTMLInputElement }) => rt.run(n.on!.change, { value: e.currentTarget.value }, scope) : undefined}
           >
             {children}
           </Dynamic>
@@ -49,19 +67,19 @@ export function AguiRenderer(props: AguiRendererProps) {
         );
       }
       return impl({
-        p: (name) => rt.value((n.props as Record<string, unknown> | undefined)?.[name]),
-        emit: (event, payload) => rt.run(n.on?.[event], payload),
+        p: (name) => rt.value((n.props as Record<string, unknown> | undefined)?.[name], undefined, scope),
+        emit: (event, payload) => rt.run(n.on?.[event], payload, scope),
         children,
         // each child as its own view, for a component that has to wrap or separate them (ResizableSplit)
         get parts() {
-          return (kids.get(i) ?? []).map(view);
+          return (kids.get(i) ?? []).map((c) => view(c, scope));
         },
       });
     };
     return n.visible === undefined || n.visible === true ? (
       body()
     ) : n.visible === false ? null : isDynamic(n.visible) ? (
-      <Show when={rt.value(n.visible)}>{body()}</Show>
+      <Show when={rt.value(n.visible, undefined, scope)}>{body()}</Show>
     ) : null;
   };
 

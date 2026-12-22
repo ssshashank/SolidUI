@@ -19,7 +19,7 @@ export interface AguiAction {
 
 export interface AguiNode {
   key: string;
-  kind: "component" | "element" | "text";
+  kind: "component" | "element" | "text" | "each";
   name?: string;
   parent: number | null;
   props?: Record<string, Operand | unknown>;
@@ -35,6 +35,21 @@ export interface AguiArtifact {
   artifact_version: string;
   pins: { registry: Record<string, string> };
   state: Record<string, { type: "string" | "number" | "boolean" | "array" | "set" | "object"; initial?: unknown; fields?: Record<string, AguiShape>; items?: AguiShape }>;
+  /** One HTTPS GET each; the answer lands in state (`into` + `path`, or `fields`: state -> path). `{state}` in the url is filled in. */
+  resources?: Record<string, AguiResource>;
   nodes: AguiNode[];
   content_hash: string;
+}
+
+export interface AguiResource {
+  url: string;
+  into?: string;
+  path?: string;
+  fields?: Record<string, string>;
+  loading?: string;
+  error?: string;
+  /** default true: fetched when the UI starts; false: only on resource.refetch */
+  auto?: boolean;
+  /** with `into` a list of rows: their key field; the answer is merged with what the user changed while it loaded */
+  mergeBy?: string;
 }

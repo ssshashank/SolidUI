@@ -9,7 +9,7 @@
     "agui:sync": "node agui/registry/sync.mjs",
     "agui:watch": "node agui/registry/watch.mjs",
     "agui:registry": "node agui/registry/sync.mjs && node agui/registry/draft.mjs --check && node agui/registry/build.mjs && node agui/registry/gallery.mjs && node agui/registry/demos-build.mjs",
-    "agui:classes": "node ../agui/tools/tailwind-classes.mjs src/styles/theme.css --tailwind node_modules/tailwindcss --into agui/registry/source.json --css-out src/agui/agui-classes.css",
+    "agui:classes": "node ../agui/tools/tailwind-classes.ts src/styles/theme.css --tailwind node_modules/tailwindcss --into agui/registry/source.json --css-out src/agui/agui-classes.css",
     "agui:check": "agui check --dir agui/screens --registry public/agui/manifest.json",
     "agui:build": "agui build --dir agui/screens --out src/agui/artifacts --registry public/agui/manifest.json --strip",
     "build:ssg": "vite build && bun scripts/prerender.mjs",

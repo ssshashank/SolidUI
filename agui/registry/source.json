@@ -4101,7 +4101,12 @@
             "count": "number",
             "names": "string",
             "files": "string[]",
-            "first": { "fields": { "name": "string", "size": "number" } }
+            "first": {
+              "fields": {
+                "name": "string",
+                "size": "number"
+              }
+            }
           }
         },
         "remove": {
@@ -4736,6 +4741,7 @@
       "bg-info",
       "bg-info-subtle-border",
       "bg-info-subtle-text",
+      "bg-on-primary",
       "bg-pending",
       "bg-pending-subtle-border",
       "bg-pending-subtle-text",
@@ -5096,6 +5102,7 @@
       "text-left",
       "text-lg",
       "text-md",
+      "text-on-primary",
       "text-pending",
       "text-pending-subtle-text",
       "text-primary",

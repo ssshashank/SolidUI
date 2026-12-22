@@ -864,6 +864,9 @@
 .bg-info-subtle-text {
   background-color: var(--color-info-subtle-text);
 }
+.bg-on-primary {
+  background-color: var(--color-on-primary);
+}
 .bg-pending {
   background-color: var(--color-pending);
 }
@@ -1228,6 +1231,9 @@
 }
 .text-info-subtle-text {
   color: var(--color-info-subtle-text);
+}
+.text-on-primary {
+  color: var(--color-on-primary);
 }
 .text-pending {
   color: var(--color-pending);

@@ -5,6 +5,8 @@ import counter from "./fixtures/solidui-counter.artifact.json";
 import demo from "./fixtures/solidui-kit-demo.artifact.json";
 import table from "./fixtures/solidui-table.artifact.json";
 import demo2 from "./fixtures/solidui-kit-demo2.artifact.json";
+import stackDoc from "./fixtures/solidui-stack.artifact.json";
+import datesDoc from "./fixtures/solidui-dates.artifact.json";
 import { formatDate, parseDate } from "./components";
 import { AguiRenderer } from "./AguiRenderer";
 import { createAguiRuntime } from "./runtime";
@@ -163,6 +165,58 @@ describe("<AguiRenderer /> with solidUI components", () => {
     expect([...host.querySelectorAll("th")].map((e) => e.textContent)).toEqual(["Item", "Qty"]);
     expect([...host.querySelectorAll("tbody tr")].map((r) => r.textContent)).toEqual(["Tea2", "Rice10"]);
     expect(host.querySelector("td:nth-child(2)")?.className).toContain("text-right");
+    dispose();
+  });
+});
+
+describe("<AguiRenderer /> (Solid engine): Stack layers and date / pattern checks", () => {
+  const layers = (host: HTMLElement) => [...host.querySelectorAll<HTMLElement>(".agui-layers")];
+  it("Stack: each child is a layer; align follows state; a hidden layer goes away; one child works", () => {
+    const { host, dispose } = mount(stackDoc);
+    const all = layers(host);
+    expect(all.length).toBe(2); // the bound one and the single-child one (Stack inside each: the Rust-runtime Chrome test)
+    const [main, single] = all;
+    expect(main.dataset.align).toBe("topRight");
+    expect([...main.children].map((c) => c.className)).toEqual(["agui-layer", "agui-layer"]);
+    expect(main.textContent).toContain("Back layer");
+    expect(main.textContent).toContain("Front layer");
+    click(button(host, "Move"));
+    expect(main.dataset.align).toBe("bottomLeft");
+    click(button(host, "Hide"));
+    expect(main.textContent).not.toContain("Front layer");
+    expect(main.textContent).toContain("Back layer");
+    expect(single.dataset.align).toBe("center");
+    expect(single.children.length).toBe(1);
+    dispose();
+  });
+
+  it("before / after / matches drive visible as the user types", () => {
+    const { host, dispose } = mount(datesDoc);
+    const [end, code] = [...host.querySelectorAll("input")] as HTMLInputElement[];
+    const type = (el: HTMLInputElement, v: string) => {
+      el.value = v;
+      el.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      flush();
+    };
+    // empty end: neither before nor after
+    expect(host.textContent).not.toContain("RANGE-ERROR");
+    expect(host.textContent).not.toContain("LATER-OK");
+    type(end, "2026-12-01");
+    expect(host.textContent).toContain("RANGE-ERROR");
+    type(end, "2027-01-05");
+    expect(host.textContent).not.toContain("RANGE-ERROR");
+    expect(host.textContent).toContain("LATER-OK");
+    type(end, "2026-02-30"); // not a real day
+    expect(host.textContent).not.toContain("RANGE-ERROR");
+    expect(host.textContent).not.toContain("LATER-OK");
+    type(end, "2026-12-22T09:30");
+    expect(host.textContent).toContain("LATER-OK"); // a time on the same day is later than the bare date
+    type(code, "ABC-1234");
+    expect(host.textContent).toContain("CODE-OK");
+    type(code, "ABC-1234x"); // the whole text must match
+    expect(host.textContent).not.toContain("CODE-OK");
+    type(code, "abc-1234");
+    expect(host.textContent).not.toContain("CODE-OK");
     dispose();
   });
 });

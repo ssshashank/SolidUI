@@ -127,8 +127,13 @@ const fromTime = (t: { hours: number; minutes: number } | null) => (t ? `${pad(t
 
 export const HAND_WRITTEN: Record<string, (c: Ctx) => JSX.Element> = {
   Column: (c) => <div class={["flex flex-col", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
-  // deprecated, kept so old documents still render: use Column
-  Stack: (c) => <div class={["flex flex-col", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
+  // layers: each child in its own wrapper, all in the same grid cell; the first fills it, the others are placed by align (agui-core.css).
+  // The children come as `parts` (the host wraps each in display: contents, so CSS could not reach them otherwise).
+  Stack: (c) => (
+    <div class="agui-layers" data-align={typeof c.p("align") === "string" ? (c.p("align") as string) : "center"}>
+      <For each={(c.parts ?? []) as unknown as JSX.Element[]}>{(part) => <div class="agui-layer">{part}</div>}</For>
+    </div>
+  ),
   Row: (c) => <div class={["flex flex-wrap items-center", GAP[c.p("gap")] ?? "gap-3"]}>{c.children}</div>,
   Grid: (c) => <div class={["grid", GAP[c.p("gap")] ?? "gap-3", COLS[c.p("columns")] ?? "sm:grid-cols-2"]}>{c.children}</div>,
   Card: (c) => (

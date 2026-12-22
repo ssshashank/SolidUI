@@ -38,6 +38,9 @@ describe("agui gallery (/agui)", () => {
       const compiled = new Set((item.artifact as { nodes: { name?: string }[] }).nodes.filter((n) => n.name).map((n) => n.name));
       // a composite in the code is replaced by what it expands to, so it is not in the artifact
       const composites = new Set(Object.entries(manifest.components as Record<string, { template?: unknown }>).filter(([, c]) => c.template).map(([n]) => n));
+      // a Box (the language's layout macro) becomes plain elements, so it is not in the artifact either
+      composites.add("Box");
+      for (const n of [...compiled]) if (n && n === n.toLowerCase()) compiled.delete(n);
       const direct = new Set([...used].filter((n) => !composites.has(n)));
       if (direct.size === used.size) expect(used, item.name).toEqual(compiled);
       else {

@@ -60,3 +60,19 @@
     --color-text-tertiary: var(--agui-textMuted);
   }
 }
+
+/* Stack: children in layers. All share one grid cell; the first is the back layer and fills it, the others sit in front, placed by align. */
+.agui-layers { display: grid; position: relative; }
+.agui-layers > * { grid-area: 1 / 1; min-width: 0; }
+/* every layer is its own stacking context, so a raised piece inside the back layer (an image overlay, z-10) never covers the front */
+.agui-layers > :first-child { place-self: stretch; z-index: 0; }
+.agui-layers > :not(:first-child) { z-index: 1; place-self: center; }
+.agui-layers[data-align="top"] > :not(:first-child) { place-self: start center; }
+.agui-layers[data-align="bottom"] > :not(:first-child) { place-self: end center; }
+.agui-layers[data-align="topLeft"] > :not(:first-child) { place-self: start start; }
+.agui-layers[data-align="topRight"] > :not(:first-child) { place-self: start end; }
+.agui-layers[data-align="bottomLeft"] > :not(:first-child) { place-self: end start; }
+.agui-layers[data-align="bottomRight"] > :not(:first-child) { place-self: end end; }
+.agui-layers[data-align="fill"] > :not(:first-child) { place-self: stretch; }
+/* a layer at an edge or a corner keeps a little room from it */
+.agui-layers:is([data-align^="top"], [data-align^="bottom"]) > :not(:first-child) { margin: 0.5rem; }

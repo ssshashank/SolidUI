@@ -181,6 +181,22 @@ describe("components added from the rest of solidUI", () => {
     b.done();
   });
 
+  it("Stack: children are layers in one grid cell, placed by align (center by default)", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(() => AGUI_COMPONENTS.Stack({ p: (n: string) => ({ align: "topRight" } as Record<string, unknown>)[n], emit: vi.fn(), children: null as never, parts: [<div>back</div>, <span>front</span>] } as Ctx) as never, host);
+    flush();
+    const el = host.firstElementChild as HTMLElement;
+    expect(el.className).toBe("agui-layers");
+    expect(el.dataset.align).toBe("topRight");
+    expect([...el.children].map((x) => x.className + ":" + x.textContent)).toEqual(["agui-layer:back", "agui-layer:front"]);
+    dispose();
+    host.remove();
+    const b = mount("Stack", {}, [<div>back</div>]);
+    expect((b.host.firstElementChild as HTMLElement).dataset.align).toBe("center");
+    b.done();
+  });
+
   it("DiffViewer: draws the files of the diff text, and nothing for text that is not a diff", () => {
     const d = mount("DiffViewer", { diff: "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-old line\n+new line\n" });
     expect(d.host.textContent).toContain("x.ts");

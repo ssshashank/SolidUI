@@ -14,7 +14,7 @@ export const groups = ["Layout", "Text and media", "Inputs", "Feedback", "Data",
 
 export const examples = [
   { name: "Column", group: "Layout", about: "Vertical layout. The default container.", doc: doc(null, c("Column", { gap: "md" }, [T("First"), T("Second"), T("Third")])) },
-  { name: "Stack", group: "Layout", about: "Deprecated: use Column. Today it is the same vertical layout; later Stack will put children on top of each other.", doc: doc(null, c("Stack", { gap: "md" }, [T("First"), T("Second"), T("Third")])) },
+  { name: "Stack", group: "Layout", about: "Layers: the first child is the back, the others sit on top of it, placed by align. Here a badge on a panel's corner.", doc: doc(null, c("Stack", { align: "topRight" }, [c("Box", { background: "brandSoft", padding: "xl", radius: "lg" }, [c("Heading", { text: "Summer sale", level: 3 }), T("Up to 40% off every plan.")]), c("Badge", { label: "New" })])) },
   { name: "Row", group: "Layout", about: "Horizontal layout.", doc: doc(null, c("Row", { gap: "md" }, [c("Badge", { label: "One" }), c("Badge", { label: "Two" }), c("Badge", { label: "Three" })])) },
   { name: "Grid", group: "Layout", about: "Equal columns (1 to 4).", doc: doc(null, c("Grid", { columns: 2, gap: "md" }, [c("Card", { title: "A" }, [T("Alpha")]), c("Card", { title: "B" }, [T("Beta")]), c("Card", { title: "C" }, [T("Gamma")]), c("Card", { title: "D" }, [T("Delta")])])) },
   { name: "Card", group: "Layout", about: "A titled container.", doc: doc(null, c("Card", { title: "Plan", subtitle: "Billing" }, [T("You are on the Pro plan."), c("Button", { label: "Manage", variant: "secondary" })])) },

@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show, type ComponentProps } from "solid-js";
 import { _CN } from "../../../utils/cn";
 import { motionEnter } from "../../../utils/motion";
 import { Avatar } from "../avatar";
@@ -86,6 +86,9 @@ function computeShipImpact(
  * segmented effort bars, drag-and-drop ship-date impact preview, Undo toast,
  * stream filtering, grouping, collapsible columns, and inline task creation.
  */
+/** A dropdown's trigger drawn as a small Button: the trigger itself is this button (a Button inside the trigger's own button is invalid HTML). */
+const TriggerButton = (p: ComponentProps<typeof Button>) => <Button variant="default" size="sm" {...p} />;
+
 export function Kanban(props: KanbanProps) {
   const [cards, setCards] = createSignal<KanbanCard[]>(() => props.cards);
   const [searchQuery, setSearchQuery] = createSignal("");
@@ -277,10 +280,8 @@ export function Kanban(props: KanbanProps) {
           </div>
 
           <Dropdown>
-            <DropdownTrigger>
-              <Button variant="default" size="sm" class="shrink-0 whitespace-nowrap">
+            <DropdownTrigger as={TriggerButton} class="shrink-0 whitespace-nowrap">
                 Group: {groupBy() === "status" ? "Status" : "Stream"}
-              </Button>
             </DropdownTrigger>
             <DropdownContent>
               <DropdownItem onClick={() => setGroupBy("status")}>Group by Status</DropdownItem>
@@ -289,10 +290,8 @@ export function Kanban(props: KanbanProps) {
           </Dropdown>
 
           <Dropdown>
-            <DropdownTrigger>
-              <Button variant="default" size="sm" class="shrink-0 whitespace-nowrap">
+            <DropdownTrigger as={TriggerButton} class="shrink-0 whitespace-nowrap">
                 {selectedStream() === "all" ? "All streams" : selectedStream()}
-              </Button>
             </DropdownTrigger>
             <DropdownContent>
               <DropdownItem onClick={() => setSelectedStream("all")}>All streams</DropdownItem>
@@ -632,10 +631,8 @@ export function Kanban(props: KanbanProps) {
               <div>
                 <label class="mb-1 block text-xs font-medium text-text-secondary">Column</label>
                 <Dropdown>
-                  <DropdownTrigger>
-                    <Button variant="default" size="sm" class="w-full justify-between">
+                  <DropdownTrigger as={TriggerButton} class="w-full justify-between">
                       {props.columns.find((c) => c.id === draftColId())?.title ?? draftColId()}
-                    </Button>
                   </DropdownTrigger>
                   <DropdownContent>
                     <For each={props.columns}>

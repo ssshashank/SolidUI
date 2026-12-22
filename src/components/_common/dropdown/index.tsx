@@ -75,7 +75,7 @@ const DropdownTrigger = (props: DropdownTriggerProps) => {
   return (
     <Dynamic
       aria-haspopup="menu"
-      aria-expanded={ctx.isOpen()}
+      aria-expanded={ctx.isOpen() ? "true" : "false"}
       data-state={ctx.isOpen() ? "open" : "closed"}
       component={props?.as || "button"}
       ref={(el: HTMLElement) => {

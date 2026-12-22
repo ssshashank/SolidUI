@@ -19,7 +19,7 @@ Always reply with ONE JSON document, no markdown fences, no commentary. Check it
 
 ## Nodes
 
-Layout names: if the component list has `Column`, use it for a vertical layout and `Row` for a horizontal one. `Stack` is deprecated there (the compiler warns, UI2017) and will later mean layers on top of each other. When a registry has no `Column`, `Stack` is its vertical container.
+Layout names: if the component list has `Column`, use it for a vertical layout and `Row` for a horizontal one. In a registry with `Column`, `Stack` means **layers**: its children sit on top of each other (the first is the back and fills the area, the others are placed in front of it by `align`: a badge on a card's corner, a caption over a picture). Never use it for a list. When a registry has no `Column`, `Stack` is its vertical container.
 
 - component: `{ "kind": "component", "name": "<registry component>", "props": {...}, "on": {...}, "children": [...] }`
 - element: `{ "kind": "element", "tag": "div", ... }` (plain HTML tag; prefer components)
@@ -38,7 +38,7 @@ Use only components, props and events that the registry lists. Unknown fields on
 
 `{ "fn": "gt", "args": [{ "bind": "state.count" }, 0] }` is `count > 0`.
 
-Functions: `eq neq` (same type), `gt gte lt lte` (numbers), `not and or`, `add sub mul min max`, `concat` (any values to a string), `length` (a string, or an array), `if` (cond, then, else of the same type).
+Functions: `eq neq` (same type), `gt gte lt lte` (numbers), `not and or`, `add sub mul min max`, `concat` (any values to a string), `length` (a string, or an array), `before after` (two dates as text `"2026-12-31"`; false when one is empty), `matches` (text, a literal pattern the whole text must match; no look-around), `if` (cond, then, else of the same type).
 
 `"visible": <boolean | binding | expression>` on a node is `cond && <Node/>`: the node exists only while it is true. A fragment cannot have it. Props that are booleans (`disabled`) accept expressions.
 
@@ -85,8 +85,10 @@ todos.map((todo, index) => <Row>{todo.title}</Row>)
 - **The template is UI only.** There is no `break`, no `continue`, no filtering, no sorting, no computing a new list. To show only some rows, put `visible` on a child of the template (`"visible": { "bind": "todo.done" }`).
 - **No `each` inside an `each`.** Flatten the data (one array of objects with every field you need).
 - **Array state is not a value.** You cannot show it, compare it or put it in `concat`; only `each.of` and `length` accept it, plus one case: an array **prop** (Table `rows`, Select `options`, Carousel `slides`, Kanban `cards`) can take the whole state, `"rows": {"bind": "state.users"}`, so a fetched or edited list fills a table. Never `state.users.name`, never inside an expression; the state's items must fit the prop's items (UI3021). Props with nested lists (Footer `columns`) must stay literal; enum values of item fields are not checked for a bound state. `state.set` and `state.update` on an array are errors: use `list.*`.
-- **Sets.** For "which ones are picked" (selected rows, chosen tags) declare `{ "type": "set", "items": "string", "initial": [] }` (items `string` or `number`, no duplicates). Change it with `set.add`, `set.remove`, `set.toggle` (all take `target` and `value`) and `set.clear`; ask with `{ "fn": "has", "args": [{ "bind": "state.picked" }, value] }` and count with `length`. A set cannot be shown, repeated with `each` or filled by a resource; use an array state for those.
-- **The `each` has no element of its own.** It is like a fragment. To get a row, put a `Stack` (or any container) as the template child. Several template children are repeated one after the other.
+- **Objects.** For values that belong together (a profile, an address, settings) declare `{ "type": "object", "fields": { "name": "string", "age": "number", "admin": "boolean" }, "initial": { "name": "Asha" } }` (fields are `string`, `number`, `boolean`, or a nested list or object; a field left out of `initial` starts empty). Read a field with `{ "bind": "state.user.name" }`; change one with `state.set` or `state.update` and a dotted target: `"target": "user.name"`. The whole object cannot be shown or set, only its fields.
+- **Nested state.** A field of an object, or of a list's rows, can be a list or an object, declared like a state: `"links": { "type": "array", "items": { "fields": { "label": "string", "href": "string" } } }`, `"owner": { "type": "object", "fields": { "name": "string" } }` (up to 4 levels). Use it to give a component nested data from state (`"columns": { "bind": "state.cols" }` on Footer, whose columns each hold links); inside `each` bind `col.links` to a list prop. Read through dots (`state.site.owner.name`); change a text/number/yes-no field at any depth (`"target": "site.owner.name"`); `list.append` a whole row with its nested list. A nested list or object is not changed in one step.
+- **Sets.** A table's selection (`select` gives `selected`, the list of the chosen rows' ids) goes into a set in one step: `{ "action": "set.replace", "target": "picked", "value": { "bind": "event.selected" } }`; bind the same set to the table's `selected` prop (`"selected": { "bind": "state.picked" }`) so a Clear button (`set.clear`) unticks the rows too. A prop whose type is `set` takes only a set state (not an array state). text with commas works too (`separator` if it is not a comma). A list from an event into an array state: `list.replace`. An event object (an upload's `first`) fills an object state with `state.set`, or read one field: `event.first.name`. For "which ones are picked" (selected rows, chosen tags) declare `{ "type": "set", "items": "string", "initial": [] }` (items `string` or `number`, no duplicates). Change it with `set.add`, `set.remove`, `set.toggle` (all take `target` and `value`) and `set.clear`; ask with `{ "fn": "has", "args": [{ "bind": "state.picked" }, value] }` and count with `length`. A set cannot be shown, repeated with `each` or filled by a resource; use an array state for those.
+- **The `each` has no element of its own.** It is like a fragment. To get a row, put a `Row` or `Column` (or any container) as the template child. Several template children are repeated one after the other.
 - **Item fields are read-only in the template.** Change them with `list.set`, which needs the position `{ "bind": "index" }` inside an `each`, or `where` anywhere else: `"where": { "id": { "bind": "event.id" } }` picks the first item whose `id` equals the event's `id` (use it for events like a Kanban `move`, which have no position). Give `index` or `where`, never both.
 - **`list.append` needs every field** of an object item, each an operand: `"value": { "title": { "bind": "state.draft" }, "done": false }`. For plain-value items it is just the value.
 - **Emptiness is `length` = 0:** `"visible": { "fn": "eq", "args": [{ "fn": "length", "args": [{ "bind": "state.todos" }] }, 0] }` shows an "Nothing here" text only for an empty list.
@@ -107,6 +109,7 @@ useEffect(() => { fetch(url).then(r => r.json()).then(d => setCity(d.data.city))
 - `url`: `https://` only. It may contain `{state}` placeholders after the host: `"https://api.example.com/search?q={query}"` is filled with the current value of the `query` state (string, number or boolean; the value is URL-encoded for you) each time a request starts. A placeholder in the host, or for an array state, is an error (UI3019). Never put a secret in a url: a password field's state (or a state named password, token, secret) is an error (UI3020); a login is a mutation (POST) that sends the password in its `body`, see "Sending data" below. The host may also limit which servers a document may call: UI4006 lists the allowed hosts, use one of them. `into`: the state that receives the value. `path`: dot path into the JSON (`data.city`, `items.0.name`); omit it to take the whole answer.
 - **One answer, several states: use `fields`** instead of `into`/`path`: `"fields": { "city": "city", "temp": "main.tempC" }` (state name to path). It is one request. Do NOT declare two resources for the same URL: they would be two requests that can disagree.
 - `into` can be a string, number or boolean state (the value must match; text accepts numbers), or an **array** state (the path must reach an array; each item needs every declared field; other fields are dropped).
+- **Rows the user adds, edits or removes while a list loads:** add `"mergeBy": "id"` (the rows' key field) next to `into`. Without it the answer replaces the list and the user's change is lost. With it, a row added while loading stays (after the answer's rows), an edited or removed row stays that way, the rest comes from the answer.
 - `loading` (boolean state) is `true` from the request until it ends, already true in the first frame. `error` (string state) is empty or a message. On failure the old value stays.
 - A change to a placeholder state does **not** fetch by itself. To search or load the selected item, set the state and refetch in the same handler: `[{ "action": "state.set", "target": "query", "value": { "bind": "event.value" } }, { "action": "resource.refetch", "resource": "search" }]` (the refetch sees the new value). On a page that opens with `auto` the first request uses the initial values.
 - It fetches when the page opens. `"auto": false` waits for `{ "action": "resource.refetch", "resource": "weather" }` (your Reload / Retry button).
@@ -145,7 +148,7 @@ Read a prop's type in the registry literally. `array of {key*:string, label*:str
   "specVersion": "1",
   "state": { "agree": { "type": "boolean", "initial": false } },
   "root": {
-    "kind": "component", "name": "Stack",
+    "kind": "component", "name": "Column",
     "children": [
       { "kind": "component", "name": "Table",
         "props": {
@@ -198,7 +201,7 @@ Only when the registry's field components list these props (check the component 
 - Several rules, each with its own message: `checks`, a list checked in order; the first rule that fails shows its message. `{"rule": "required", "message": "Email is required"}`, `{"rule": "email", "message": "Enter a valid email"}`, `{"rule": "minLength", "value": 8, "message": "At least 8 characters"}`, `{"rule": "pattern", "pattern": "(?=.*[0-9]).+", "message": "Add a number"}`. Rules: `required`, `email`, `url`, `tel`, `number`, `min` and `max` (with `value`), `minLength` and `maxLength` (with `value`), `pattern`. An empty field only fails `required`. Use `checks` when messages differ; use the plain props plus one `message` when one text will do.
 - Password strength is one `pattern`: `"pattern": "(?=.*[A-Z])(?=.*[0-9]).{8,}"` plus a `message` that says the rule.
 - A rule that compares two fields goes in `error` (shown at once when it is not empty). Confirm password: on the second Input set `"error": {"fn":"if","args":[{"fn":"and","args":[{"fn":"gt","args":[{"fn":"length","args":[{"bind":"state.confirm"}]},0]},{"fn":"neq","args":[{"bind":"state.password"},{"bind":"state.confirm"}]}]},"Passwords do not match",""]}`.
-- A date range: a DatePicker's `min` and `max` are `YYYY-MM-DD` text and can be bound to state. The end date is `{"min": {"bind":"state.start"}, "message": "End cannot be before the start"}`. Dates are text: never compare them with `lt` or `gt` (UI3011, those take numbers); use `min` and `max` on the DatePicker.
+- A date range: a DatePicker's `min` and `max` are `YYYY-MM-DD` text and can be bound to state. The end date is `{"min": {"bind":"state.start"}, "message": "End cannot be before the start"}`. Dates are text: never compare them with `lt` or `gt` (UI3011, those take numbers); compare two dates with `{"fn":"before","args":[{"bind":"state.start"},{"bind":"state.end"}]}` (or `after`), or use `min` and `max` on the DatePicker.
 - A number field: use `"inputType": "number"` and bind it to a number state; then `gte`, `lte`, `lt` and `gt` work on it.
 - `change` and `blur` events carry `valid` (true when the field passes its own rules). To disable Submit until the form is good, store `event.valid` in one boolean state per field with `state.set`, then `"disabled": {"fn":"not","args":[{"fn":"and","args":[{"bind":"state.emailOk"},{"bind":"state.passwordOk"}]}]}`. Cross-field rules go into that `and` too, for example `eq` of the two passwords.
 
@@ -246,7 +249,7 @@ A playlist: songs added from a field, removed one by one.
         "children": [
           {
             "kind": "component",
-            "name": "Stack",
+            "name": "Column",
             "children": [
               {
                 "kind": "component",
@@ -399,7 +402,7 @@ Prices loaded from a server, with loading and retry.
   },
   "root": {
     "kind": "component",
-    "name": "Stack",
+    "name": "Column",
     "children": [
       {
         "kind": "component",
@@ -506,12 +509,14 @@ Prices loaded from a server, with loading and retry.
 
 If the user gives a design (a picture, a PDF, a file, or words about the look), copy its layout, style and wording first. Use the theme and the default components only for what the design does not show. The user's words win over a picture, and a picture wins over the theme. See IMAGES.md for pictures.
 
+**Colours follow the same order.** When the user gives any design (a picture, a PDF, a hex colour, words like "dark green"), write its colours exactly, as `#rrggbb`. Only for a part the design does not show, or when there is no design at all, use the theme colour names (`brand`, `surface`, `textMuted`...), so the page takes the theme of the registry (solidUI or whichever design system it follows) and follows its light and dark mode. Never mix: do not nudge a colour from the picture toward a theme colour.
+
 ## Box: layout and look from the language
 
 `Box` is built into the language, so it exists in every registry (unless the registry has its own). It is an invisible container with typed props for how things are arranged and how they look. Write every value literally (no bindings): a Box becomes plain markup when the page is compiled.
 
 - **Arrange:** `direction` (`column` default, or `row`), `gap`, `align`, `justify` (`between` pushes the first and last to the edges), `wrap` (a row does not wrap by default, so an avatar stays beside its text), `columns` (a grid: 1 to 12, or 0 for as many as fit) with `span` and `rowSpan` on the children Boxes (a bento is a grid whose children have different spans), `padding`/`paddingX`/`paddingY`, `margin`/`marginX`/`marginY` (`auto` centres), `width` (`full`, `half`, `third`, `twoThirds`, `quarter`, `fit`), `maxWidth` (`xs` 20rem to `2xl` 80rem, `prose`), `height`/`minHeight` (rem steps `xs` to `2xl`; never `vh`), `grow`, `shrink`, `overflow`.
-- **Look:** `background` (a theme name or `#rrggbb`), `gradientFrom` + `gradientTo` + `gradientAngle`, `backgroundImage` (https only, only if the user gave the address), `color`, `radius` (`none` to `xl`, `full`), `border` + `borderColor`, `shadow` (`sm`, `md`, `lg`), `opacity`, `textSize` (`xs` to `7xl`, 12 to 72 px), `weight` (`light` to `extrabold`), `lineHeight`, `letterSpacing`, `textAlign`, `aspect` (`16/9` and so on).
+- **Look:** `background` (a theme name or `#rrggbb`), `gradientFrom` + `gradientTo` + `gradientAngle` (add `gradientVia` for a middle colour when the picture's gradient has three), `pattern` (`hatch`, `dots`, `grid`, `streaks`, `stripes`, `lines`) + `patternColor` for a striped, dotted or streaked band, `rotate` (degrees, a tilted sticker or card) and `skewX`/`skewY`, `borderStyle` (`dashed`, `dotted`), `radiusTopLeft`/`radiusTopRight`/`radiusBottomRight`/`radiusBottomLeft` (unequal corners), `outline` (a flat list of corner points in percent, any polygon: notch, triangle, blob) with `outlineRound`, `shape` (`vcutTop`, `vcutBottom`, `waveTop`, `waveBottom`, `slantTop`, `slantBottom`, `archTop`, with `shapeDepth`) to cut an edge, `textGradientFrom` + `textGradientTo` (+ `textGradientAngle`) for letters filled with a gradient (on a Box that holds only the text and has no fill of its own), `shadow` also `xl`, `soft` and `glow` (with `shadowColor`), `blur` and `backdropBlur` (pixels, frosted glass), `backgroundImage` (https only, only if the user gave the address), `color`, `radius` (`none` to `xl`, `full`), `border` + `borderColor`, `shadow` (`sm`, `md`, `lg`), `opacity`, `textSize` (`xs` to `7xl`, 12 to 72 px), `weight` (`light` to `extrabold`), `font` (`sans`, `serif`, `mono`: use `serif` when the picture's headings have serifs), `lineHeight`, `letterSpacing`, `textAlign`, `aspect` (`16/9` and so on).
 - **Border and shadow are off unless asked for or visible.** A Box has no border and no shadow by default; set `border` or `shadow` only when the user's words or the attachment show one. Do not add them to make a panel look finished. A `Card` always draws its own border: when the panel should be flat, use a `Box`.
 - **Theme colours:** base, surface, surface2, surface3, text, textMuted, border, brand, brandSoft, onBrand, danger, success, warning, info, dark, onDark, transparent. When the user sends a picture, write its colours as `#rrggbb` instead.
 - **Placeholder:** `placeholder` (`photo`, `chart`, `avatar`, `screen`, `logo`) draws a quiet filled shape where something cannot be drawn, with `label` as its text. Give it a size (`width`, `height` or `aspect`).

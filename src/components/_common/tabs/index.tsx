@@ -158,35 +158,51 @@ const TabsTrigger = (props: TabsTriggerProps) => {
   const isActive = () => ctx.activeTab() === props.value;
   const isLocked = () => ctx.lockedTabs().includes(props.value);
 
+  // Roving tabindex: only one tab is in the Tab order (the active one, or the first when none is active); the arrow
+  // keys, Home and End move between tabs, skip locked ones, and take the focus along.
+  const isTabStop = () => isActive() || (index() === 0 && !ctx.tabs().some((t) => t.value === ctx.activeTab()));
+
+  const moveTo = (target: TabRecord | undefined) => {
+    if (!target) return;
+    ctx.setActiveTab(target.value);
+    target.el?.focus();
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
-    const total = ctx.tabs().length;
+    const all = ctx.tabs();
+    const total = all.length;
     const isVertical = ctx.orientation() === "vertical";
+    const open = (t: TabRecord | undefined) => !!t && !ctx.lockedTabs().includes(t.value);
+    // the next tab that is not locked, `step` at a time from `from` (wrapping around)
+    const seek = (from: number, step: number) => {
+      for (let n = 1; n <= total; n++) {
+        const t = all[(((from + step * n) % total) + total) % total];
+        if (open(t)) return t;
+      }
+      return undefined;
+    };
 
     const prevKey = isVertical ? "ArrowUp" : "ArrowLeft";
     const nextKey = isVertical ? "ArrowDown" : "ArrowRight";
 
     if (e.key === nextKey) {
       e.preventDefault();
-      const next = ctx.tabs()[(index() + 1) % total];
-      if (next && !ctx.lockedTabs().includes(next.value)) ctx.setActiveTab(next.value);
+      moveTo(seek(index(), 1));
     }
 
     if (e.key === prevKey) {
       e.preventDefault();
-      const prev = ctx.tabs()[(index() - 1 + total) % total];
-      if (prev && !ctx.lockedTabs().includes(prev.value)) ctx.setActiveTab(prev.value);
+      moveTo(seek(index(), -1));
     }
 
     if (e.key === "Home") {
       e.preventDefault();
-      const first = ctx.tabs()[0];
-      if (first && !ctx.lockedTabs().includes(first.value)) ctx.setActiveTab(first.value);
+      moveTo(seek(-1, 1));
     }
 
     if (e.key === "End") {
       e.preventDefault();
-      const last = ctx.tabs()[total - 1];
-      if (last && !ctx.lockedTabs().includes(last.value)) ctx.setActiveTab(last.value);
+      moveTo(seek(total, -1));
     }
   };
 
@@ -199,7 +215,7 @@ const TabsTrigger = (props: TabsTriggerProps) => {
       }}
       role="tab"
       type="button"
-      tabindex={isActive() ? 0 : 0}
+      tabindex={isTabStop() ? 0 : -1}
       aria-selected={isActive() ? "true" : "false"}
       aria-disabled={isLocked() ? "true" : undefined}
       data-state={isActive() ? "active" : "inactive"}

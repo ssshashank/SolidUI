@@ -50,4 +50,37 @@ describe("<Tabs />", () => {
     expect(tabs().map((t) => t.getAttribute("aria-selected"))).toEqual(["false", "true", "false"]);
     done();
   });
+
+  it("roving tabindex: only the active tab is a Tab stop; arrows, Home and End move the focus too and skip a locked tab", async () => {
+    const { artifact } = await captureArtifact(() => {
+      const { tabs, done } = mount({ lockedTabs: ["two"] });
+      const stops = () => tabs().map((t) => t.getAttribute("tabindex"));
+      const key = (k: string) => {
+        (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+        flush();
+      };
+      expect(stops()).toEqual(["0", "-1", "-1"]);
+      tabs()[0].focus();
+      key("ArrowRight"); // Two is locked: straight to Three
+      expect(document.activeElement).toBe(tabs()[2]);
+      expect(tabs()[2].getAttribute("aria-selected")).toBe("true");
+      expect(stops()).toEqual(["-1", "-1", "0"]);
+      key("ArrowRight"); // wraps to One
+      expect(document.activeElement).toBe(tabs()[0]);
+      key("ArrowLeft"); // wraps back to Three, skipping nothing
+      expect(document.activeElement).toBe(tabs()[2]);
+      key("Home");
+      expect(document.activeElement).toBe(tabs()[0]);
+      key("End");
+      expect(document.activeElement).toBe(tabs()[2]);
+      done();
+    });
+    expectNoDiagnostics(artifact);
+  });
+
+  it("when no tab matches the active value, the first tab is still a Tab stop", () => {
+    const { tabs, done } = mount({ defaultValue: "missing" });
+    expect(tabs().map((t) => t.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+    done();
+  });
 });

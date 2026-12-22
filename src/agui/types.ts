@@ -28,10 +28,13 @@ export interface AguiNode {
   visible?: Operand;
 }
 
+/** A field or item type: a scalar, or a nested list or object (up to 4 levels), as the compiler checked it. */
+export type AguiShape = "string" | "number" | "boolean" | { type: "array"; items: AguiShape } | { type?: "object"; fields: Record<string, AguiShape> };
+
 export interface AguiArtifact {
   artifact_version: string;
   pins: { registry: Record<string, string> };
-  state: Record<string, { type: "string" | "number" | "boolean" | "array" | "set" | "object"; initial?: unknown; fields?: Record<string, "string" | "number" | "boolean">; items?: "string" | "number" | "boolean" | { fields: Record<string, "string" | "number" | "boolean"> } }>;
+  state: Record<string, { type: "string" | "number" | "boolean" | "array" | "set" | "object"; initial?: unknown; fields?: Record<string, AguiShape>; items?: AguiShape }>;
   nodes: AguiNode[];
   content_hash: string;
 }

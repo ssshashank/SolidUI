@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import type { AguiAction, AguiArtifact, Operand } from "./types";
+import type { AguiAction, AguiArtifact, AguiShape, Operand } from "./types";
 
 type Payload = Record<string, unknown> | undefined;
 
@@ -49,8 +49,18 @@ const toNumber = (v: unknown): number => {
   const n = typeof v === "number" ? v : typeof v === "boolean" ? Number(v) : typeof v === "string" && DECIMAL.test(v.trim()) ? Number(v.trim()) : 0;
   return Number.isFinite(n) ? (n === 0 ? 0 : n) : 0;
 };
-const coerce = (t: Scalar | undefined, v: unknown): unknown =>
-  t === "number" ? toNumber(v) : t === "string" ? (v == null ? "" : String(v)) : t === "boolean" ? Boolean(v) : v;
+/** The empty value of a type: "", 0, false, [] or an object of empty fields. */
+const defaultOf = (t: AguiShape): unknown =>
+  typeof t === "string" ? DEFAULTS[t] : "items" in t ? [] : Object.fromEntries(Object.entries(t.fields).map(([k, f]) => [k, defaultOf(f)]));
+/** Converts to a scalar type, or deeply to a nested list or object (only declared fields; a missing one gets its empty value). */
+const coerce = (t: AguiShape | undefined, v: unknown): unknown => {
+  if (t !== undefined && typeof t !== "string") {
+    if ("items" in t) return Array.isArray(v) ? v.map((x) => coerce(t.items, x)) : [];
+    const o = (v ?? {}) as Record<string, unknown>;
+    return Object.fromEntries(Object.entries(t.fields).map(([k, f]) => [k, k in o ? coerce(f, o[k]) : defaultOf(f)]));
+  }
+  return t === "number" ? toNumber(v) : t === "string" ? (v == null ? "" : String(v)) : t === "boolean" ? Boolean(v) : v;
+};
 const same = (a: unknown, b: unknown) => a === b || (typeof a === "number" && typeof b === "number" && a === b);
 
 /**
@@ -64,7 +74,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
   for (const [name, d] of Object.entries(art.state ?? {})) {
     mirror[name] =
       d.type === "object"
-        ? Object.fromEntries(Object.entries(d.fields ?? {}).map(([f, t]) => [f, (d.initial as Record<string, unknown> | undefined)?.[f] ?? DEFAULTS[t]]))
+        ? Object.fromEntries(Object.entries(d.fields ?? {}).map(([f, t]) => [f, (d.initial as Record<string, unknown> | undefined)?.[f] ?? defaultOf(t)]))
         : d.initial !== undefined ? d.initial : d.type === "array" || d.type === "set" ? [] : DEFAULTS[d.type];
     const [get, set] = createSignal<unknown>(mirror[name]);
     sig[name] = { get, set: (v) => set(() => v) };
@@ -118,12 +128,20 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
         const dot = a.target?.indexOf(".") ?? -1;
         if ((a.action === "state.set" || a.action === "state.update") && dot > 0) {
           // one field of an object state: the other fields stay (same as the Rust runtime)
-          const head = a.target!.slice(0, dot), field = a.target!.slice(dot + 1);
-          const t = art.state?.[head]?.fields?.[field];
+          // owner.name goes down through nested objects; every object on the way is copied, so the other fields stay
+          const head = a.target!.slice(0, dot), path = a.target!.slice(dot + 1).split(".");
+          let t: AguiShape | undefined = art.state?.[head]?.fields?.[path[0]];
+          for (const seg of path.slice(1)) t = t && typeof t === "object" && "fields" in t ? t.fields[seg] : undefined;
           if (!t) continue;
-          const obj = (mirror[head] ?? {}) as Record<string, unknown>, cur = obj[field], by = a.by ?? 1;
-          const next = a.action === "state.set" ? coerce(t, evalv(a.value, payload, false)) : a.op === "inc" ? toNumber(cur) + by : a.op === "dec" ? toNumber(cur) - by : !cur;
-          write(head, { ...obj, [field]: next });
+          const setIn = (o: Record<string, unknown>, i: number): Record<string, unknown> => {
+            if (i === path.length - 1) {
+              const cur = o[path[i]], by = a.by ?? 1;
+              const next = a.action === "state.set" ? coerce(t, evalv(a.value, payload, false)) : a.op === "inc" ? toNumber(cur) + by : a.op === "dec" ? toNumber(cur) - by : !cur;
+              return { ...o, [path[i]]: next };
+            }
+            return { ...o, [path[i]]: setIn((o[path[i]] ?? {}) as Record<string, unknown>, i + 1) };
+          };
+          write(head, setIn((mirror[head] ?? {}) as Record<string, unknown>, 0));
         } else if (a.action === "state.set" && art.state?.[a.target!]?.type === "object") {
           // a whole object from an event: only the declared fields, each converted to its type
           const src = (evalv(a.value, payload, false) ?? {}) as Record<string, unknown>, fields = art.state[a.target!].fields ?? {};
@@ -135,7 +153,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
         } else if (a.action === "list.append") {
           const items = itemsOf(a.target!), v = a.value;
           const item =
-            items && typeof items === "object" && v && typeof v === "object" && !("bind" in v) && !("fn" in v)
+            items && typeof items === "object" && "fields" in items && v && typeof v === "object" && !("bind" in v) && !("fn" in v)
               ? Object.fromEntries(Object.entries(items.fields).map(([k, t]) => [k, coerce(t, evalv((v as Record<string, Operand>)[k], payload, false))]))
               : coerce(typeof items === "string" ? items : undefined, evalv(v, payload, false));
           write(a.target!, [...listOf(a.target!), item]);
@@ -147,7 +165,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
           if (i < 0) continue;
           const v = evalv(a.value, payload, false);
           const next = list.slice();
-          if (items && typeof items === "object") {
+          if (items && typeof items === "object" && "fields" in items) {
             const t = items.fields[a.field ?? ""];
             if (!t) continue;
             next[i] = { ...(list[i] as Record<string, unknown>), [a.field!]: coerce(t, v) };

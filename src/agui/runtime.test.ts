@@ -176,3 +176,26 @@ describe("solid engine: lists and objects from an event payload (same as the Rus
     expect(rt.get("n")).toBe(3);
   });
 });
+
+describe("solid engine: nested state (same as the Rust runtime)", () => {
+  const art4 = {
+    state: {
+      cols: { type: "array", items: { fields: { title: "string", links: { type: "array", items: { fields: { label: "string", href: "string" } } } } }, initial: [] },
+      site: { type: "object", fields: { name: "string", owner: { type: "object", fields: { name: "string", age: "number" } }, tags: { type: "array", items: "string" } }, initial: { name: "Acme" } },
+    },
+  } as const;
+  it("nested fields start empty, are read through dots, and appended rows are converted all the way down", async () => {
+    const rt = createAguiRuntime(art4 as never);
+    expect(rt.get("site")).toEqual({ name: "Acme", owner: { name: "", age: 0 }, tags: [] });
+    expect(rt.value({ bind: "state.site.owner.age" })).toBe(0);
+    rt.run([{ action: "list.append", target: "cols", value: { title: "Docs", links: [{ label: "API", href: "/api", extra: 1 }, { label: 5 }] } } as unknown as AguiAction]);
+    await tick();
+    expect(rt.get("cols")).toEqual([{ title: "Docs", links: [{ label: "API", href: "/api" }, { label: "5", href: "" }] }]);
+  });
+  it("a field inside a nested object is set and updated; the other fields stay", async () => {
+    const rt = createAguiRuntime(art4 as never);
+    rt.run([{ action: "state.set", target: "site.owner.name", value: "Ravi" } as AguiAction, { action: "state.update", target: "site.owner.age", op: "inc", by: 2 } as AguiAction]);
+    await tick();
+    expect(rt.get("site")).toEqual({ name: "Acme", owner: { name: "Ravi", age: 2 }, tags: [] });
+  });
+});

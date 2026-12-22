@@ -231,7 +231,7 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
         showStats={c.p("showStats") !== false}
         emptyMessage={opt(c.p("emptyMessage"))}
         onRowClick={(_row, index) => c.emit("rowClick", { index })}
-        onSelectionChange={(keys) => c.emit("select", { keys: keys.join(",") })}
+        onSelectionChange={(keys) => c.emit("select", { keys: keys.join(","), selected: keys.map(String) })}
       />
     );
   },
@@ -323,7 +323,7 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
       multiple={c.p("multiple") !== false}
       disabled={c.p("disabled") === true}
       files={rows(c.p("files")).map((f) => ({ id: str(f.id), name: str(f.name), badge: opt(f.badge), sizeBytes: num(f.sizeBytes, 0), progress: typeof f.progress === "number" ? f.progress : undefined, uploadedBytes: typeof f.progress === "number" ? Math.round((num(f.sizeBytes, 0) * f.progress) / 100) : undefined, status: f.status === "uploading" || f.status === "error" ? f.status : "done" }))}
-      onFilesAdded={(files) => c.emit("add", { count: files.length, names: files.map((f) => f.name).join(", ") })}
+      onFilesAdded={(files) => c.emit("add", { count: files.length, names: files.map((f) => f.name).join(", "), files: files.map((f) => f.name), first: { name: files[0]?.name ?? "", size: files[0]?.size ?? 0 } })}
       onRemoveFile={(id) => c.emit("remove", { id })}
       onCancelFile={(id) => c.emit("cancel", { id })}
     />

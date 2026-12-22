@@ -149,6 +149,26 @@ describe("components added from the rest of solidUI", () => {
     done();
   });
 
+  it("FileUpload: adding files emits the names as a list, as text and the first file as an object", () => {
+    const { host, emit, done } = mount("FileUpload", { title: "Upload", files: [] });
+    const input = host.querySelector('input[type="file"]') as HTMLInputElement;
+    const files = [new File(["abc"], "cv.pdf"), new File(["x"], "photo.png")];
+    Object.defineProperty(input, "files", { value: files });
+    input.dispatchEvent(new Event("change", { bubbles: true })); flush();
+    expect(emit).toHaveBeenCalledWith("add", { count: 2, names: "cv.pdf, photo.png", files: ["cv.pdf", "photo.png"], first: { name: "cv.pdf", size: 3 } });
+    done();
+  });
+
+  it("VirtualizedTable: choosing rows emits the ids as a list and as text", () => {
+    const { host, emit, done } = mount("VirtualizedTable", { columns: [{ key: "name", label: "Name" }], rows: [{ id: "r1", name: "Asha" }, { id: "r2", name: "Dev" }], selectable: true, height: 200 });
+    const boxes = [...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
+    const row = boxes.find((b) => /asha/i.test(b.getAttribute("aria-label") ?? "")) ?? boxes[boxes.length - 2];
+    row.click(); flush();
+    const call = emit.mock.calls.find((c: unknown[]) => c[0] === "select");
+    expect(call?.[1]).toEqual({ keys: "r1", selected: ["r1"] });
+    done();
+  });
+
   it("DiffViewer: draws the files of the diff text, and nothing for text that is not a diff", () => {
     const d = mount("DiffViewer", { diff: "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-old line\n+new line\n" });
     expect(d.host.textContent).toContain("x.ts");

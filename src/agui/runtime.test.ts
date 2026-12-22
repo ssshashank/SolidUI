@@ -142,3 +142,37 @@ describe("solid engine: object state and set.replace (same as the Rust runtime)"
     expect(rt.get("picked")).toEqual([]);
   });
 });
+
+describe("solid engine: lists and objects from an event payload (same as the Rust runtime)", () => {
+  const art3 = {
+    state: {
+      chosen: { type: "array", items: "string", initial: ["old"] },
+      nums: { type: "array", items: "number", initial: [] },
+      picked: { type: "set", items: "string", initial: [] },
+      f: { type: "object", fields: { name: "string", size: "number" } },
+      label: { type: "string", initial: "" },
+      n: { type: "number", initial: 0 },
+    },
+  } as const;
+  it("list.replace, set.replace from a list, state.set of a whole object, event.<obj>.<field>, length of a list", async () => {
+    const rt = createAguiRuntime(art3 as never);
+    rt.run(
+      [
+        { action: "list.replace", target: "chosen", value: { bind: "event.selected" } },
+        { action: "list.replace", target: "nums", value: { bind: "event.ids" } },
+        { action: "set.replace", target: "picked", value: { bind: "event.selected" } },
+        { action: "state.set", target: "f", value: { bind: "event.file" } },
+        { action: "state.set", target: "label", value: { bind: "event.file.name" } },
+        { action: "state.set", target: "n", value: { fn: "length", args: [{ bind: "event.selected" }] } },
+      ] as AguiAction[],
+      { selected: ["a", "b", "a"], ids: [3, "7", 1], file: { name: "cv.pdf", size: "120", extra: true } },
+    );
+    await tick();
+    expect(rt.get("chosen")).toEqual(["a", "b", "a"]);
+    expect(rt.get("nums")).toEqual([3, 7, 1]);
+    expect(rt.get("picked")).toEqual(["a", "b"]);
+    expect(rt.get("f")).toEqual({ name: "cv.pdf", size: 120 });
+    expect(rt.get("label")).toBe("cv.pdf");
+    expect(rt.get("n")).toBe(3);
+  });
+});

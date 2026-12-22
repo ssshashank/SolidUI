@@ -82,7 +82,12 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
   const evalv = (v: unknown, payload: Payload, reactive: boolean): unknown => {
     if (isBind(v)) {
       const parts = v.bind.split(".");
-      if (parts[0] === "event") return payload?.[parts[1]];
+      if (parts[0] === "event") {
+        // event.file.name: a field of an object the event carries
+        let cur: unknown = payload;
+        for (const k of parts.slice(1)) cur = cur == null ? cur : (cur as Record<string, unknown>)[k];
+        return cur;
+      }
       return readState(v.bind, reactive);
     }
     if (isFn(v)) {
@@ -119,6 +124,10 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
           const obj = (mirror[head] ?? {}) as Record<string, unknown>, cur = obj[field], by = a.by ?? 1;
           const next = a.action === "state.set" ? coerce(t, evalv(a.value, payload, false)) : a.op === "inc" ? toNumber(cur) + by : a.op === "dec" ? toNumber(cur) - by : !cur;
           write(head, { ...obj, [field]: next });
+        } else if (a.action === "state.set" && art.state?.[a.target!]?.type === "object") {
+          // a whole object from an event: only the declared fields, each converted to its type
+          const src = (evalv(a.value, payload, false) ?? {}) as Record<string, unknown>, fields = art.state[a.target!].fields ?? {};
+          write(a.target!, Object.fromEntries(Object.entries(fields).map(([f, t]) => [f, coerce(t, src[f])])));
         } else if (a.action === "state.set") write(a.target!, evalv(a.value, payload, false));
         else if (a.action === "state.update") {
           const cur = mirror[a.target!] as number, by = a.by ?? 1;
@@ -153,12 +162,18 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
         } else if (a.action === "set.replace") {
           // the whole set from one text, split at the separator (a table's `keys`): trimmed, empty parts and non-numbers (for a number set) dropped, each once
           const items = itemsOf(a.target!), t = typeof items === "string" ? items : undefined, next: unknown[] = [];
-          for (const part of String(evalv(a.value, payload, false) ?? "").split(a.separator ?? ",").map((x) => x.trim()).filter(Boolean)) {
+          const given = evalv(a.value, payload, false);
+          // an event's list is taken as it is; text is split at the separator
+          const parts = Array.isArray(given) ? given.map((x) => String(x ?? "")) : String(given ?? "").split(a.separator ?? ",");
+          for (const part of parts.map((x) => x.trim()).filter(Boolean)) {
             if (t === "number" && !DECIMAL.test(part)) continue;
             const v = coerce(t, part);
             if (!next.some((x) => same(x, v))) next.push(v);
           }
           write(a.target!, next);
+        } else if (a.action === "list.replace") {
+          const items = itemsOf(a.target!), given = evalv(a.value, payload, false);
+          if (Array.isArray(given) && typeof items === "string") write(a.target!, given.map((x) => coerce(items, x)));
         } else if (a.action === "list.clear" || a.action === "set.clear") {
           if (listOf(a.target!).length) write(a.target!, []);
         }

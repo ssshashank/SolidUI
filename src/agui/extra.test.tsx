@@ -169,6 +169,18 @@ describe("components added from the rest of solidUI", () => {
     done();
   });
 
+  it("VirtualizedTable: the selected set ticks those rows (a number id matches its text); without it the table keeps its own", () => {
+    const rowsP = [{ id: "r1", name: "Asha" }, { id: 2, name: "Dev" }, { id: "r3", name: "Mia" }];
+    const ticked = (host: HTMLElement) => ([...host.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[]).filter((b) => b.checked).length;
+    const a = mount("VirtualizedTable", { columns: [{ key: "name", label: "Name" }], rows: rowsP, selectable: true, height: 200, selected: ["r1", "2"] });
+    expect(ticked(a.host)).toBe(2);
+    expect(a.host.textContent).toContain("2 selected");
+    a.done();
+    const b = mount("VirtualizedTable", { columns: [{ key: "name", label: "Name" }], rows: rowsP, selectable: true, height: 200 });
+    expect(ticked(b.host)).toBe(0);
+    b.done();
+  });
+
   it("DiffViewer: draws the files of the diff text, and nothing for text that is not a diff", () => {
     const d = mount("DiffViewer", { diff: "--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-old line\n+new line\n" });
     expect(d.host.textContent).toContain("x.ts");

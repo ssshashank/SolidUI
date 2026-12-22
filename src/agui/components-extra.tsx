@@ -217,6 +217,11 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
     />
   ),
   VirtualizedTable: (c) => {
+    // the selected set holds ids as text: give the table each row's own key (a number id stays a number)
+    const keysOf = (all: Record<string, unknown>[], picked: unknown[]) => {
+      const want = new Set(picked.map(String));
+      return all.map((r, i) => (r.id != null ? (r.id as string | number) : i)).filter((k) => want.has(String(k)));
+    };
     const cols = () => rows(c.p("columns"));
     const data = () => rows(c.p("rows"));
     return (
@@ -228,6 +233,7 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
         rowHeight={num(c.p("rowHeight"), 42)}
         searchable={c.p("searchable") === true}
         selectable={c.p("selectable") === true}
+        selectedKeys={Array.isArray(c.p("selected")) ? keysOf(data(), c.p("selected") as unknown[]) : undefined}
         showStats={c.p("showStats") !== false}
         emptyMessage={opt(c.p("emptyMessage"))}
         onRowClick={(_row, index) => c.emit("rowClick", { index })}

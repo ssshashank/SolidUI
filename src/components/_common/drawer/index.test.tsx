@@ -1,3 +1,4 @@
+import { captureArtifact, expectNoDiagnostics } from "@solidjs/diagnostics";
 import { describe, expect, it, vi } from "vitest";
 import { createSignal, flush } from "solid-js";
 import { render } from "@solidjs/web";
@@ -71,5 +72,45 @@ describe("<Drawer />", () => {
       warnSpy.mockRestore();
       errSpy.mockRestore();
     }
+  });
+
+  it("open, close and open again: the panel waits for its exit animation, and no effect relays state (no diagnostics)", async () => {
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const { artifact } = await captureArtifact(async () => {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const dispose = render(
+        () => (
+          <Drawer>
+            <Drawer.Trigger>Open</Drawer.Trigger>
+            <Drawer.Content>
+              <Drawer.Body>Cycle drawer</Drawer.Body>
+            </Drawer.Content>
+          </Drawer>
+        ),
+        host
+      );
+      flush();
+      const trigger = host.querySelector("button")!;
+      const dialog = () => document.body.querySelector('[role="dialog"]');
+      trigger.click();
+      flush();
+      expect(dialog()).toBeTruthy();
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      flush();
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(dialog()).toBeTruthy(); // still there for the exit animation
+      await wait(350);
+      flush();
+      expect(dialog()).toBeNull();
+      expect(document.body.style.overflow).not.toBe("hidden"); // scroll lock released
+      trigger.click();
+      flush();
+      expect(dialog()).toBeTruthy();
+      expect(document.body.style.overflow).toBe("hidden");
+      dispose();
+      host.remove();
+    });
+    expectNoDiagnostics(artifact);
   });
 });

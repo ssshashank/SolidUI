@@ -1,4 +1,4 @@
-import { createSignal, createEffect, createMemo, omit, onSettled, ParentComponent, Show } from "solid-js";
+import { createSignal, createEffect, omit, onSettled, ParentComponent, Show } from "solid-js";
 import { Dynamic, isServer, Portal } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { As, PolymorphicComponent } from "../../../types";
@@ -95,20 +95,17 @@ const PopoverContent = (props: PopoverContentProps) => {
   const rest = omit(props, "children", "style", "ref", "as", "placement");
   const ctx = usePopover();
 
-  const [closing, setClosing] = createSignal(false);
   const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
-  const mounted = createMemo(() => ctx.isOpen() || closing());
+  // Mounted as soon as it opens (derived in the same flush as isOpen), and kept after it closes until the exit
+  // animation is over (the timer below): no effect relays it, so nothing sees a stale value.
+  const [mounted, setMounted] = createSignal<boolean>((prev) => ctx.isOpen() || (prev ?? false));
 
   createEffect(
     () => ctx.isOpen(),
     (open) => {
-      if (open) {
-        setClosing(false);
-        return;
-      }
-      setClosing(true);
+      if (open) return;
       const timer = setTimeout(() => {
-        setClosing(false);
+        setMounted(false);
         setPanelEl(undefined);
         ctx.setContent(undefined);
       }, 140);

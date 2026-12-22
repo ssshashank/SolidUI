@@ -212,7 +212,9 @@ export function DrawerContent(props: DrawerContentProps) {
     "class"
   );
   const ctx = useDrawer();
-  const [mounted, setMounted] = createSignal(false);
+  // Mounted as soon as it opens (derived in the same flush as isOpen, so the effects below never see open and unmounted
+  // together), and kept after it closes until the exit animation is over (the timer below).
+  const [mounted, setMounted] = createSignal<boolean>((prev) => ctx.isOpen() || (prev ?? false));
   const [backdropEl, setBackdropEl] = createSignal<HTMLDivElement | undefined>();
   const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
   let closeBtnRef: HTMLButtonElement | undefined;
@@ -228,7 +230,6 @@ export function DrawerContent(props: DrawerContentProps) {
     (opened) => {
       if (opened) {
         hasMounted = true;
-        setMounted(true);
         return;
       }
       if (!hasMounted) return;

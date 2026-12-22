@@ -53,6 +53,7 @@ describe("<Checkbox />", () => {
 
       const cards = host.querySelectorAll('[role="checkbox"]');
       expect(cards.length).toBe(3);
+      expect([...cards].map((c) => c.getAttribute("aria-checked"))).toEqual(["false", "false", "false"]);
 
       // Multi mode: allows multiple selections
       (cards[0] as HTMLElement).click();
@@ -60,6 +61,7 @@ describe("<Checkbox />", () => {
       (cards[1] as HTMLElement).click();
       flush();
       expect(selected().map((s) => s.key)).toEqual(["read", "write"]);
+      expect([...cards].map((c) => c.getAttribute("aria-checked"))).toEqual(["true", "true", "false"]); // text, not an empty attribute
 
       // Switch to Single mode: only one selection at a time
       (host.querySelector('[data-testid="mode"]') as HTMLButtonElement).click();

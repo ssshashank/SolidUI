@@ -112,7 +112,7 @@ const CheckboxItem = (props: CheckboxItemProps) => {
           props.ref?.(el);
         }}
         role="checkbox"
-        aria-checked={isChecked()}
+        aria-checked={isChecked() ? "true" : "false"}
         tabindex={0}
         onClick={() => ctx.toggleValue(props.item)}
         onKeyDown={onKeyDown}

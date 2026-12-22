@@ -21,9 +21,14 @@ const Tabs: ParentComponent<TabsType> = (props) => {
   const [orientation] = createSignal<"horizontal" | "vertical">(props?.orientation || "horizontal");
   const lockedTabs = () => props?.lockedTabs ?? [];
 
+  // The index comes from the list the setter is given, not from tabs(): in Solid 2.0 a read right after the write still
+  // sees the old list, so every tab registered in one flush would get 0 (and the last one would become active).
   const registerTab = (tab: TabRecord) => {
-    const index = tabs().length;
-    setTabs((prev) => [...prev, { ...tab, index }]);
+    let index = -1;
+    setTabs((prev) => {
+      index = prev.length;
+      return [...prev, { ...tab, index }];
+    });
     if (index === 0 && !props?.defaultValue) {
       setActiveTab(tab.value);
     }
@@ -195,8 +200,8 @@ const TabsTrigger = (props: TabsTriggerProps) => {
       role="tab"
       type="button"
       tabindex={isActive() ? 0 : 0}
-      aria-selected={isActive()}
-      aria-disabled={isLocked()}
+      aria-selected={isActive() ? "true" : "false"}
+      aria-disabled={isLocked() ? "true" : undefined}
       data-state={isActive() ? "active" : "inactive"}
       onClick={() => {
         if (!isLocked()) ctx.setActiveTab(props.value);

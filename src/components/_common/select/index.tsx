@@ -31,8 +31,12 @@ const Select: ParentComponent<SelectType> = (props) => {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const [content, setContent] = createSignal<HTMLElement>();
   const open = () => setOpen(true);
-  const close = () => setOpen(false);
-  const toggle = () => setOpen((p) => !p);
+  // closing forgets the list element here, in the handler, so no effect has to relay it (the next open sets a new one)
+  const close = () => {
+    setOpen(false);
+    setContent(undefined);
+  };
+  const toggle = () => (isOpen() ? close() : open());
 
   const setValue = (item: SelectItemRecord) => {
     setValues([item]);
@@ -49,9 +53,17 @@ const Select: ParentComponent<SelectType> = (props) => {
     props?.onValueChange?.(item);
   };
 
+  // The index comes from the list the setter is given, not from items(): in Solid 2.0 a read right after the write
+  // still sees the old list, so a new item would get -1.
   const registerItem = (item: SelectItemRecord) => {
-    setItems((prev) => (prev.some((i) => i.key === item.key) ? prev : [...prev, item]));
-    return items().findIndex((i) => i.key === item.key);
+    let index = -1;
+    setItems((prev) => {
+      index = prev.findIndex((i) => i.key === item.key);
+      if (index >= 0) return prev;
+      index = prev.length;
+      return [...prev, item];
+    });
+    return index;
   };
 
   // `known`: the options just given. In Solid 2.0 a signal written in this effect still reads the old value until the flush,
@@ -79,19 +91,21 @@ const Select: ParentComponent<SelectType> = (props) => {
     setValues(hit ? [hit] : []);
   };
 
+  // Only a controlled Select (one given `value`) takes its selection from the prop; without `value` the user's choice
+  // stays, also when the options change or the list is opened again.
   createEffect(
     () => [props.options, props.value] as const,
     ([opts, value]) => {
       if (opts?.length) setItems(opts);
-      syncFromValue(value, opts);
+      if (value !== undefined) syncFromValue(value, opts);
     }
   );
 
   createEffect(
-    () => [isOpen(), props.value] as const,
-    ([open, value]) => {
-      if (!open) return;
-      syncFromValue(value);
+    () => [isOpen(), props.value, items()] as const,
+    ([open, value, known]) => {
+      if (!open || value === undefined) return;
+      syncFromValue(value, known);
     }
   );
 
@@ -189,13 +203,6 @@ const SelectContent = (props: SelectContentProps) => {
     ([open, triggerEl, contentEl]) => {
       if (!open || !triggerEl || !contentEl) return;
       return createFloatingPopper(() => triggerEl, () => contentEl, "bottom-start", 8);
-    }
-  );
-
-  createEffect(
-    () => ctx.isOpen(),
-    (open) => {
-      if (!open) ctx.setContent(undefined);
     }
   );
 

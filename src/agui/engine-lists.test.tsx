@@ -5,6 +5,7 @@ import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import lists from "./lists.json";
 import stackEach from "./fixtures/solidui-stack-each.artifact.json";
+import mutDoc from "./fixtures/solidui-mutations.artifact.json";
 import { AguiRenderer } from "./AguiRenderer";
 import { createAguiRuntime, mergeRows } from "./runtime";
 import type { AguiArtifact } from "./types";
@@ -223,5 +224,112 @@ describe("Solid engine: resources", () => {
     await settle(60);
     expect(rt.get("rows")).toEqual([{ id: 1, t: "ONE (edited)" }, { id: 3, t: "three" }, { id: 9, t: "mine" }]);
     expect(mergeRows("id", [{ id: 1, t: "a" }], [], [{ id: 1, t: "b" }])).toEqual([{ id: 1, t: "a" }]); // same key in the answer wins over an add
+  });
+});
+
+describe("Solid engine: mutations", () => {
+  type Call = { url: string; init: RequestInit };
+  /** answers every request with `status` and `body` after `delay` ms; records each call */
+  const server = (status: number, body: string, delay = 5) => {
+    const calls: Call[] = [];
+    const f = ((url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return wait(delay).then(() => new Response(status === 204 ? null : body, { status }));
+    }) as unknown as typeof fetch;
+    return { f, calls };
+  };
+  const art = mutDoc as unknown as AguiArtifact;
+
+  it("Save: POST with the JSON body from state and literals, loading while it runs, the answer into state, then `then` runs", async () => {
+    const { f, calls } = server(200, JSON.stringify({ order: { id: "o-7" } }), 20);
+    const { host, dispose } = mount(art, f);
+    click(button(host, "Save"));
+    await settle(1);
+    expect(text(host)).toContain("SAVING");
+    expect(button(host, "Save").disabled).toBe(true);
+    expect(calls.length).toBe(1);
+    expect(calls[0].url).toBe("https://api.example.com/orders/Asha");
+    expect(calls[0].init.method).toBe("POST");
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ name: "Asha", qty: 3, source: "web" });
+    expect((calls[0].init.headers as Record<string, string>)["content-type"]).toBe("application/json");
+    expect(calls[0].init.credentials).toBe("omit");
+    await settle(40);
+    expect(text(host)).not.toContain("SAVING");
+    expect(text(host)).toContain("SAVED:o-7");
+    expect(text(host)).toContain("ROW:o-7/Asha"); // `then` sees the answer written before it
+    expect(text(host)).not.toContain("ERR:");
+    dispose();
+  });
+
+  it("a double click sends one request; a new one goes once the first has answered", async () => {
+    const { f, calls } = server(200, JSON.stringify({ order: { id: "x" } }), 20);
+    const rt = createAguiRuntime(art, { fetch: f });
+    rt.run([{ action: "mutation.run", mutation: "save" }]);
+    rt.run([{ action: "mutation.run", mutation: "save" }]);
+    await settle(1);
+    expect(calls.length).toBe(1);
+    await settle(40);
+    rt.run([{ action: "mutation.run", mutation: "save" }]);
+    await settle(1);
+    expect(calls.length).toBe(2);
+    rt.dispose();
+  });
+
+  it("a failure shows the server's message (JSON message or error, else the text, else the status) and skips `then`", async () => {
+    for (const [status, body, want] of [
+      [422, JSON.stringify({ message: "Name taken" }), "Name taken"],
+      [400, JSON.stringify({ error: "Bad qty" }), "Bad qty"],
+      [500, "Server on fire", "Server on fire"],
+      [503, "", "HTTP 503"],
+    ] as const) {
+      const rt = createAguiRuntime(art, { fetch: server(status, body).f });
+      rt.run([{ action: "mutation.run", mutation: "save" }]);
+      await settle(30);
+      expect(rt.get("err")).toBe(want);
+      expect(rt.get("saving")).toBe(false);
+      expect(rt.get("done")).toBe(false);
+      expect(rt.get("orders")).toEqual([]);
+      rt.dispose();
+    }
+  });
+
+  it("an answer without the expected field is an error, writes nothing and skips `then`", async () => {
+    const rt = createAguiRuntime(art, { fetch: server(200, JSON.stringify({ ok: true })).f });
+    rt.run([{ action: "mutation.run", mutation: "save" }]);
+    await settle(30);
+    expect(rt.get("err")).toBe("'order.id' not found in response");
+    expect(rt.get("savedId")).toBe("");
+    expect(rt.get("done")).toBe(false);
+  });
+
+  it("DELETE with no body sends no content type; confirm can cancel it; credentials only when asked", async () => {
+    const { f, calls } = server(204, "");
+    const asked: string[] = [];
+    const no = createAguiRuntime(art, { fetch: f, confirm: (m, u) => (asked.push(m + " " + u), false) });
+    no.run([{ action: "mutation.run", mutation: "wipe" }]);
+    await settle(20);
+    expect(asked).toEqual(["DELETE https://api.example.com/orders"]);
+    expect(calls.length).toBe(0);
+    expect(no.get("err")).toBe("cancelled");
+    const yes = createAguiRuntime(art, { fetch: f, confirm: () => Promise.resolve(true), credentials: true });
+    yes.run([{ action: "list.append", target: "orders", value: { id: "1", name: "a" } }, { action: "mutation.run", mutation: "wipe" }]);
+    await settle(30);
+    expect(calls.length).toBe(1);
+    expect(calls[0].init.method).toBe("DELETE");
+    expect(calls[0].init.body).toBeUndefined();
+    expect(calls[0].init.headers).toBeUndefined();
+    expect(calls[0].init.credentials).toBe("include");
+    expect(yes.get("orders")).toEqual([]); // then: list.clear
+    expect(yes.get("err")).toBe("");
+  });
+
+  it("only https urls are sent", async () => {
+    const { f, calls } = server(200, "{}");
+    const plain = { ...art, mutations: { save: { ...art.mutations!.save, url: "http://api.example.com/x" } } };
+    const rt = createAguiRuntime(plain as AguiArtifact, { fetch: f });
+    rt.run([{ action: "mutation.run", mutation: "save" }]);
+    await settle(10);
+    expect(calls.length).toBe(0);
+    expect(rt.get("err")).toBe("only https URLs are fetched");
   });
 });

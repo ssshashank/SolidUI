@@ -11,8 +11,12 @@ export interface AguiRendererProps {
   artifact: AguiArtifact;
   onNavigate?: (to: string) => void;
   onRefetch?: (resource: string) => void;
-  /** Used for the artifact's resources instead of the global fetch (tests, offline demos). */
+  /** Used for the artifact's resources and mutations instead of the global fetch (tests, offline demos). */
   fetch?: typeof fetch;
+  /** Mutations send cookies only when this is true. */
+  credentials?: boolean;
+  /** Asked before every mutation: false cancels it (e.g. confirm a DELETE). */
+  confirm?: (method: string, url: string) => boolean | Promise<boolean>;
 }
 
 /**
@@ -22,7 +26,7 @@ export interface AguiRendererProps {
 // An artifact is immutable: to show a different one, mount a new <AguiRenderer>. So props are read once on purpose.
 export function AguiRenderer(props: AguiRendererProps) {
   const art = props.artifact;
-  const rt = createAguiRuntime(art, { onNavigate: props.onNavigate, onRefetch: props.onRefetch, fetch: props.fetch });
+  const rt = createAguiRuntime(art, { onNavigate: props.onNavigate, onRefetch: props.onRefetch, fetch: props.fetch, credentials: props.credentials, confirm: props.confirm });
   // answers of requests still in flight are dropped once the UI is gone
   onSettled(() => () => rt.dispose());
   const kids = new Map<number | null, number[]>();

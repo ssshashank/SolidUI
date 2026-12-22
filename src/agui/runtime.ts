@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import type { AguiAction, AguiArtifact, AguiResource, AguiShape, Operand } from "./types";
+import type { AguiAction, AguiArtifact, AguiMutation, AguiResource, AguiShape, Operand } from "./types";
 
 type Payload = Record<string, unknown> | undefined;
 /** Inside an `each`: `as` names the item, `of` is the list's binding (state.todos) and `index` the item's position. */
@@ -66,8 +66,12 @@ export interface AguiRuntime {
   /** Called for nav.go, and for resource.refetch of a resource the artifact does not declare. */
   onNavigate?: (to: string) => void;
   onRefetch?: (resource: string) => void;
-  /** Used for resources instead of the global fetch (tests, offline demos). */
+  /** Used for resources and mutations instead of the global fetch (tests, offline demos). */
   fetch?: typeof fetch;
+  /** Mutations send cookies only when this is true (resources never do). */
+  credentials?: boolean;
+  /** Asked before every mutation: false (or a promise of false) cancels it, e.g. to confirm a DELETE. */
+  confirm?: (method: string, url: string) => boolean | Promise<boolean>;
 }
 
 const DEFAULTS = { string: "", number: 0, boolean: false } as const;
@@ -99,7 +103,10 @@ const same = (a: unknown, b: unknown) => a === b || (typeof a === "number" && ty
  * read and write synchronously. Solid 2.0 reads lag writes until the microtask, but AGUI's semantics are that the second
  * action of a handler sees the first action's write, so handlers never read signals.
  */
-export function createAguiRuntime(art: Pick<AguiArtifact, "state" | "resources">, hooks: Pick<AguiRuntime, "onNavigate" | "onRefetch" | "fetch"> = {}): AguiRuntime {
+export function createAguiRuntime(
+  art: Pick<AguiArtifact, "state" | "resources" | "mutations">,
+  hooks: Pick<AguiRuntime, "onNavigate" | "onRefetch" | "fetch" | "credentials" | "confirm"> = {},
+): AguiRuntime {
   const mirror: Record<string, unknown> = {};
   // auto resources start before the first render, so the first frame already shows loading = true (same as the Rust runtime)
   const autoStart = Object.entries(art.resources ?? {}).filter(([, r]) => r.auto !== false);
@@ -241,7 +248,9 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state" | "resources">
           if (listOf(a.target!).length) write(a.target!, []);
         }
         else if (a.action === "nav.go") rt.onNavigate?.(a.to!);
-        else if (a.action === "resource.refetch") {
+        else if (a.action === "mutation.run") {
+          if (art.mutations?.[a.mutation!]) send(a.mutation!);
+        } else if (a.action === "resource.refetch") {
           if (art.resources?.[a.resource!]) start(a.resource!);
           else rt.onRefetch?.(a.resource!);
         }
@@ -258,7 +267,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state" | "resources">
     url.replace(/\{(\w+)\}/g, (_, name: string) =>
       encodeURIComponent(textOf(mirror[name])).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()),
     );
-  const targetsOf = (r: AguiResource): [string, string[]][] =>
+  const targetsOf = (r: AguiResource | AguiMutation): [string, string[]][] =>
     r.fields ? Object.entries(r.fields).map(([st, path]) => [st, splitPath(path)]) : [[r.into!, splitPath(r.path ?? "")]];
   function start(name: string, first = false) {
     const r = art.resources![name];
@@ -271,7 +280,7 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state" | "resources">
     const url = fillUrl(r.url);
     const answer = (ok: boolean, body: string) => {
       if (!alive || req[name] !== id) return; // gone, or a newer request is in flight: this answer is stale
-      const outcome = ok ? extract(r, body) : { error: body };
+      const outcome = ok ? extract(targetsOf(r), body) : { error: body };
       if (r.loading) write(r.loading, false);
       if ("error" in outcome) {
         if (r.error) write(r.error, outcome.error);
@@ -299,14 +308,14 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state" | "resources">
       .finally(() => clearTimeout(timer));
   }
   /** Every target out of the answer, or the first error: nothing is written unless all of them convert. */
-  function extract(r: AguiResource, body: string): { values: [string, unknown][] } | { error: string } {
+  function extract(targets: [string, string[]][], body: string): { values: [string, unknown][] } | { error: string } {
     let whole: unknown;
     try {
       whole = JSON.parse(body);
     } catch {
       return { error: "response is not JSON" };
     }
-    const targets = targetsOf(r), values: [string, unknown][] = [];
+    const values: [string, unknown][] = [];
     for (const [st, path] of targets) {
       try {
         values.push([st, extractOne(st, path, whole)]);
@@ -340,8 +349,67 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state" | "resources">
     if (ty === "boolean" && typeof cur === "boolean") return cur;
     throw new Error(`expected a ${ty} in the response, got ${kindOf(cur)}`);
   }
+  // ---- mutations: same rules as the Rust runtime (start_mutation, mutation_result) and its host (doMutate) ----
+  const inflight: Record<string, number | undefined> = {};
+  const sent: Record<string, number> = {};
+  /** Sends a mutation unless one is already in flight (a double click sends one request). */
+  function send(name: string) {
+    const m = art.mutations![name];
+    if (inflight[name] !== undefined) return;
+    const id = (sent[name] = (sent[name] ?? 0) + 1);
+    inflight[name] = id;
+    if (m.loading) write(m.loading, true);
+    if (m.error) write(m.error, "");
+    const url = fillUrl(m.url), method = m.method ?? "POST";
+    const entries = Object.entries(m.body ?? {}).map(([k, src]) => [k, typeof src === "string" ? mirror[src] : (src?.literal ?? null)]);
+    const body = entries.length ? JSON.stringify(Object.fromEntries(entries)) : "";
+    const answer = (ok: boolean, text: string) => {
+      if (!alive || inflight[name] !== id) return;
+      inflight[name] = undefined;
+      const targets = m.into || m.fields ? targetsOf(m) : [];
+      const outcome = !ok ? { error: serverMessage(text) } : targets.length ? extract(targets, text) : { values: [] as [string, unknown][] };
+      if (m.loading) write(m.loading, false);
+      if ("error" in outcome) {
+        if (m.error) write(m.error, outcome.error);
+        return;
+      }
+      for (const [st, v] of outcome.values) write(st, v);
+      if (m.error) write(m.error, "");
+      rt.run(m.then);
+    };
+    if (!url.startsWith("https://")) return void queueMicrotask(() => answer(false, "only https URLs are fetched"));
+    const go = () => {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+      const init: RequestInit = { method, credentials: hooks.credentials ? "include" : "omit", signal: ctl.signal };
+      if (body) {
+        init.body = body;
+        init.headers = { "content-type": "application/json" };
+      }
+      (hooks.fetch ?? fetch)(url, init)
+        .then((res) => res.text().then((t) => answer(res.ok, res.ok ? t : t || "HTTP " + res.status)))
+        .catch((e: Error) => answer(false, e.name === "AbortError" ? "request timed out" : String(e.message || e)))
+        .finally(() => clearTimeout(timer));
+    };
+    Promise.resolve(hooks.confirm ? hooks.confirm(method, url) : true).then(
+      (yes) => (yes === false ? answer(false, "cancelled") : go()),
+      () => answer(false, "cancelled"),
+    );
+  }
+
   for (const [name] of autoStart) start(name, true);
   return rt;
+}
+
+/** The text to show for a failed request: a JSON `message` or `error` field of the answer, else the text itself (cut to 200 characters). */
+function serverMessage(text: string): string {
+  try {
+    const o = JSON.parse(text);
+    if (o && typeof o === "object" && !Array.isArray(o)) for (const k of ["message", "error"]) if (typeof o[k] === "string") return [...o[k]].slice(0, 200).join("");
+  } catch {
+    /* not JSON: the text itself */
+  }
+  const t = text.trim();
+  return t ? [...t].slice(0, 200).join("") : "request failed";
 }
 
 const splitPath = (p: string) => p.split(".").filter(Boolean);

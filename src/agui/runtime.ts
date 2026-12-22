@@ -25,6 +25,27 @@ const FN: Record<string, (...a: any[]) => unknown> = {
   concat: (...a) => a.map((x) => (x == null ? "" : String(x))).join(""),
   has: (set, x) => Array.isArray(set) && set.some((i) => i === x),
   length: (a) => (a == null ? 0 : Array.isArray(a) ? a.length : String(a).length),
+  // dates as text ("2026-12-22", "2026-12-22T09:30"); an empty or unreadable date makes both false (same as the Rust runtime)
+  before: (a, b) => { const x = dateKey(a), y = dateKey(b); return x !== null && y !== null && x < y; },
+  after: (a, b) => { const x = dateKey(a), y = dateKey(b); return x !== null && y !== null && x > y; },
+  // the whole text against a pattern the compiler checked
+  matches: (text, pattern) => patternOf(String(pattern)).test(text == null ? "" : String(text)),
+};
+
+/** Same rule as agui_types::date_key: a sortable key, or null for text that is not a real date. */
+function dateKey(v: unknown): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?Z?)?$/.exec(String(v ?? "").trim());
+  if (!m) return null;
+  const [y, mo, d, h = "00", mi = "00", se = "00"] = m.slice(1);
+  const days = [31, (+y % 4 === 0 && +y % 100 !== 0) || +y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (+mo < 1 || +mo > 12 || +d < 1 || +d > days[+mo - 1] || +h > 23 || +mi > 59 || +se > 59) return null;
+  return `${y}${mo}${d}${h}${mi}${se}`;
+}
+const PATTERNS = new Map<string, RegExp>();
+const patternOf = (p: string): RegExp => {
+  let re = PATTERNS.get(p);
+  if (!re) PATTERNS.set(p, (re = new RegExp(`^(?:${p})$`, "u")));
+  return re;
 };
 
 export interface AguiRuntime {

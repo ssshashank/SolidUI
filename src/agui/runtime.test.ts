@@ -199,3 +199,19 @@ describe("solid engine: nested state (same as the Rust runtime)", () => {
     expect(rt.get("site")).toEqual({ name: "Acme", owner: { name: "Ravi", age: 2 }, tags: [] });
   });
 });
+
+describe("solid engine: before, after, matches (same as the Rust runtime)", () => {
+  it("dates compare as dates; a bad or empty date is false both ways; matches is the whole text", () => {
+    const rt = createAguiRuntime({ state: {} } as never);
+    const v = (fn: string, a: unknown, b: unknown) => rt.value({ fn, args: [a, b] });
+    expect(v("before", "2026-12-22", "2027-01-01")).toBe(true);
+    expect(v("after", "2026-12-22T10:00", "2026-12-22T09:59")).toBe(true);
+    expect(v("before", "2026-12-22", "2026-12-22")).toBe(false);
+    expect(v("before", "", "2027-01-01")).toBe(false);
+    expect(v("after", "", "2027-01-01")).toBe(false);
+    expect(v("before", "2026-02-30", "2027-01-01")).toBe(false);
+    expect(v("matches", "ABC-1234", "[A-Z]{3}-\\d{4}")).toBe(true);
+    expect(v("matches", "xABC-1234", "[A-Z]{3}-\\d{4}")).toBe(false);
+    expect(v("matches", "", "\\d*")).toBe(true);
+  });
+});

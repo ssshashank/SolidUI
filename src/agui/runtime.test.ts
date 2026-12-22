@@ -110,3 +110,35 @@ describe("solid engine: list actions", () => {
     expect(rt.get("p")).toBe(before);
   });
 });
+
+describe("solid engine: object state and set.replace (same as the Rust runtime)", () => {
+  const art2 = {
+    state: {
+      user: { type: "object", fields: { name: "string", age: "number", admin: "boolean" }, initial: { name: "Asha", age: 30 } },
+      picked: { type: "set", items: "string", initial: ["z"] },
+      ids: { type: "set", items: "number", initial: [] },
+    },
+  } as const;
+  it("fields start from initial or empty, change one at a time", async () => {
+    const rt = createAguiRuntime(art2 as never);
+    expect(rt.get("user")).toEqual({ name: "Asha", age: 30, admin: false });
+    expect(rt.value({ bind: "state.user.name" })).toBe("Asha");
+    rt.run([{ action: "state.set", target: "user.name", value: "Ravi" } as AguiAction, { action: "state.update", target: "user.age", op: "inc", by: 5 } as AguiAction,
+      { action: "state.update", target: "user.admin", op: "toggle" } as AguiAction]);
+    await tick();
+    expect(rt.get("user")).toEqual({ name: "Ravi", age: 35, admin: true });
+    rt.run([{ action: "state.set", target: "user.age", value: "41" } as AguiAction]);
+    await tick();
+    expect(rt.get("user")).toEqual({ name: "Ravi", age: 41, admin: true });
+  });
+  it("set.replace splits text into unique members", async () => {
+    const rt = createAguiRuntime(art2 as never);
+    rt.run([{ action: "set.replace", target: "picked", value: " a, b,,a ,c" } as AguiAction, { action: "set.replace", target: "ids", value: "3|x|1|3", separator: "|" } as AguiAction]);
+    await tick();
+    expect(rt.get("picked")).toEqual(["a", "b", "c"]);
+    expect(rt.get("ids")).toEqual([3, 1]);
+    rt.run([{ action: "set.replace", target: "picked", value: { bind: "event.keys" } } as AguiAction], { keys: "" });
+    await tick();
+    expect(rt.get("picked")).toEqual([]);
+  });
+});

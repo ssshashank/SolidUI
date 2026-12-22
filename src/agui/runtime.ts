@@ -62,7 +62,10 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
   const mirror: Record<string, unknown> = {};
   const sig: Record<string, { get: () => unknown; set: (v: unknown) => void }> = {};
   for (const [name, d] of Object.entries(art.state ?? {})) {
-    mirror[name] = d.initial !== undefined ? d.initial : d.type === "array" || d.type === "set" ? [] : DEFAULTS[d.type];
+    mirror[name] =
+      d.type === "object"
+        ? Object.fromEntries(Object.entries(d.fields ?? {}).map(([f, t]) => [f, (d.initial as Record<string, unknown> | undefined)?.[f] ?? DEFAULTS[t]]))
+        : d.initial !== undefined ? d.initial : d.type === "array" || d.type === "set" ? [] : DEFAULTS[d.type];
     const [get, set] = createSignal<unknown>(mirror[name]);
     sig[name] = { get, set: (v) => set(() => v) };
   }
@@ -107,7 +110,16 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
     get: (name) => sig[name]?.get(),
     run(actions, payload) {
       for (const a of actions ?? []) {
-        if (a.action === "state.set") write(a.target!, evalv(a.value, payload, false));
+        const dot = a.target?.indexOf(".") ?? -1;
+        if ((a.action === "state.set" || a.action === "state.update") && dot > 0) {
+          // one field of an object state: the other fields stay (same as the Rust runtime)
+          const head = a.target!.slice(0, dot), field = a.target!.slice(dot + 1);
+          const t = art.state?.[head]?.fields?.[field];
+          if (!t) continue;
+          const obj = (mirror[head] ?? {}) as Record<string, unknown>, cur = obj[field], by = a.by ?? 1;
+          const next = a.action === "state.set" ? coerce(t, evalv(a.value, payload, false)) : a.op === "inc" ? toNumber(cur) + by : a.op === "dec" ? toNumber(cur) - by : !cur;
+          write(head, { ...obj, [field]: next });
+        } else if (a.action === "state.set") write(a.target!, evalv(a.value, payload, false));
         else if (a.action === "state.update") {
           const cur = mirror[a.target!] as number, by = a.by ?? 1;
           write(a.target!, a.op === "inc" ? cur + by : a.op === "dec" ? cur - by : !mirror[a.target!]);
@@ -138,6 +150,15 @@ export function createAguiRuntime(art: Pick<AguiArtifact, "state">, hooks: Pick<
           const at = list.findIndex((x) => x === v);
           if (a.action !== "set.remove" && at < 0) write(a.target!, [...list, v]);
           else if (a.action !== "set.add" && at >= 0) write(a.target!, list.filter((_, j) => j !== at));
+        } else if (a.action === "set.replace") {
+          // the whole set from one text, split at the separator (a table's `keys`): trimmed, empty parts and non-numbers (for a number set) dropped, each once
+          const items = itemsOf(a.target!), t = typeof items === "string" ? items : undefined, next: unknown[] = [];
+          for (const part of String(evalv(a.value, payload, false) ?? "").split(a.separator ?? ",").map((x) => x.trim()).filter(Boolean)) {
+            if (t === "number" && !DECIMAL.test(part)) continue;
+            const v = coerce(t, part);
+            if (!next.some((x) => same(x, v))) next.push(v);
+          }
+          write(a.target!, next);
         } else if (a.action === "list.clear" || a.action === "set.clear") {
           if (listOf(a.target!).length) write(a.target!, []);
         }

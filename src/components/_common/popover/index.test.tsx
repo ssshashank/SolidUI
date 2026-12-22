@@ -23,8 +23,10 @@ describe("<Popover />", () => {
 
       const trigger = host.querySelector("button");
       expect(trigger).not.toBeNull();
+      expect(trigger!.getAttribute("aria-expanded")).toBe("false");
       trigger!.click();
       flush();
+      expect(trigger!.getAttribute("aria-expanded")).toBe("true"); // text, not an empty attribute
 
       const portalContent = Array.from(document.body.children).find((el) =>
         el.textContent?.includes("Floating Popover Content")

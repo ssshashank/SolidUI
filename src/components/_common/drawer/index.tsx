@@ -165,7 +165,7 @@ export function DrawerTrigger(props: DrawerTriggerProps) {
       component={props.as || "button"}
       type="button"
       aria-haspopup="dialog"
-      aria-expanded={ctx.isOpen()}
+      aria-expanded={ctx.isOpen() ? "true" : "false"}
       ref={(el: HTMLElement) => {
         elRef = el;
         props.ref?.(el);

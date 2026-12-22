@@ -39,8 +39,10 @@ describe("<Drawer />", () => {
       expect(trigger).toBeTruthy();
 
       // Open right drawer
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
       trigger.click();
       flush();
+      expect(trigger.getAttribute("aria-expanded")).toBe("true"); // text, not an empty attribute
 
       const rightDialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
       expect(rightDialog).toBeTruthy();

@@ -1,4 +1,4 @@
-import { createEffect, createSignal, omit, onSettled, ParentComponent, Show } from "solid-js";
+import { createEffect, createSignal, omit, onSettled, ParentComponent, Show, useContext } from "solid-js";
 import { Dynamic, isServer, Portal } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { PolymorphicComponent } from "../../../types";
@@ -114,16 +114,15 @@ const DropdownContent = (props: DropdownContentProps) => {
   const rest = omit(props, "children", "style", "class", "ref", "as", "alignEnd", "placement");
   const ctx = useDropdown();
 
-  const [mounted, setMounted] = createSignal(false);
+  // Mounted as soon as it opens (derived in the same flush, so the effects below see open and mounted together), and
+  // kept after it closes until the exit animation is over (the timer below).
+  const [mounted, setMounted] = createSignal<boolean>((prev) => ctx.isOpen() || (prev ?? false));
   const [panelEl, setPanelEl] = createSignal<HTMLElement | undefined>();
 
   createEffect(
     () => ctx.isOpen(),
     (open) => {
-      if (open) {
-        setMounted(true);
-        return;
-      }
+      if (open) return;
       const timer = setTimeout(() => {
         setMounted(false);
         setPanelEl(undefined);
@@ -197,7 +196,9 @@ interface DropdownItemBaseProps extends PrimitiveDivProps {
 type DropdownItemProps = PolymorphicComponent<DropdownItemBaseProps, "div">;
 
 const DropdownItem = (props: DropdownItemProps) => {
-  const rest = omit(props, "children", "ref", "style", "class", "as");
+  const rest = omit(props, "children", "ref", "style", "class", "as", "onClick");
+  // optional: an item outside a Dropdown still renders and runs its onClick
+  const ctx = useContext(DropdownContext);
   let elRef: HTMLElement | undefined;
 
   onSettled(() => {
@@ -211,7 +212,6 @@ const DropdownItem = (props: DropdownItemProps) => {
       data-variant="default"
       data-orientation="vertical"
       tabindex={0}
-      aria-haspopup="menu"
       component={props?.as || "div"}
       ref={(el: HTMLElement) => {
         elRef = el;
@@ -222,7 +222,21 @@ const DropdownItem = (props: DropdownItemProps) => {
         props?.style,
         props?.class
       )}
-      {...rest}>
+      onClick={(event: MouseEvent) => {
+        if (typeof props.onClick === "function") (props.onClick as (e: MouseEvent) => void)(event);
+        // choosing an item closes the menu and gives focus back to the trigger (WAI-ARIA menu button); preventDefault keeps it open
+        if (event.defaultPrevented || !ctx) return;
+        ctx.close();
+        ctx.trigger()?.focus();
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        if (typeof props.onKeyDown === "function") (props.onKeyDown as (e: KeyboardEvent) => void)(event);
+        // Enter and Space choose the focused item, like a click
+        if (event.defaultPrevented || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).click();
+      }}
+      {...omit(rest, "onKeyDown")}>
       {props?.children}
     </Dynamic>
   );

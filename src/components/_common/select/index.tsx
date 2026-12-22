@@ -162,7 +162,7 @@ const SelectTrigger = (props: SelectTriggerProps) => {
       }}
       type="button"
       role="combobox"
-      aria-expanded={isOpen() ? true : false}
+      aria-expanded={isOpen() ? "true" : "false"}
       aria-autocomplete="none"
       data-state={isOpen() ? "open" : "closed"}
       onClick={toggle}
@@ -204,7 +204,7 @@ const SelectContent = (props: SelectContentProps) => {
       <Portal mount={document.body}>
         <Dynamic
           role="listbox"
-          aria-multiselectable={ctx.isMulti()}
+          aria-multiselectable={ctx.isMulti() ? "true" : undefined}
           aria-labelledby="listbox-label"
           tabindex="0"
           component={props?.as || "div"}
@@ -272,13 +272,11 @@ const SelectItem = (props: SelectItemProps) => {
         if (!ctx.isMulti()) ctx.close();
       }}
       onMouseEnter={() => ctx.setHighlighted(index())}
-      aria-selected={isSelected()}
-      aria-expanded={ctx.isOpen()}
+      aria-selected={isSelected() ? "true" : "false"}
       role="option"
       data-variant="default"
       data-orientation="vertical"
       tabindex={0}
-      aria-haspopup="menu"
       component={props?.as || "option"}
       ref={(el: HTMLElement) => {
         elRef = el;

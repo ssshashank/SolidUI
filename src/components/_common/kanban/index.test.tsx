@@ -14,7 +14,7 @@ const card = (id: string, columnId: string, stream: string): KanbanCard => ({
 });
 
 describe("<Kanban />", () => {
-  it("its dropdown triggers are one button each (no button inside a button), and they still open their menus", async () => {
+  it("its dropdown triggers are one button each (no button inside a button); a menu opens, and choosing closes it", async () => {
     const { artifact } = await captureArtifact(() => {
       const host = document.createElement("div");
       document.body.appendChild(host);
@@ -34,12 +34,12 @@ describe("<Kanban />", () => {
       byStream.click();
       flush();
       expect(group.textContent?.trim()).toBe("Group: Stream");
+      expect(group.getAttribute("aria-expanded")).toBe("false"); // choosing closes the menu
       const streams = [...host.querySelectorAll("button")].find((b) => b.textContent?.trim() === "All streams") as HTMLButtonElement;
       expect(streams.getAttribute("aria-haspopup")).toBe("menu");
       dispose();
       host.remove();
     });
-    // opening a menu: DropdownContent's own effects relay `mounted` (a known perf warning of the dropdown, not of the Kanban)
-    expectNoDiagnostics(artifact, { allow: ["EFFECT_RELAY_TEAR"] });
+    expectNoDiagnostics(artifact);
   });
 });

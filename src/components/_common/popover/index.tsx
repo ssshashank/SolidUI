@@ -70,7 +70,7 @@ const PopoverTrigger = (props: PopoverTriggerProps) => {
         props?.ref?.(el);
       }}
       aria-haspopup="dialog"
-      aria-expanded={ctx.isOpen()}
+      aria-expanded={ctx.isOpen() ? "true" : "false"}
       data-state={ctx.isOpen() ? "open" : "closed"}
       class={_CN(
         "flex min-w-0 cursor-pointer items-center justify-center rounded px-1 text-sm w-full outline-none focus:outline-gray-400",

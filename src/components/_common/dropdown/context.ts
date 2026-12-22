@@ -11,7 +11,8 @@ type DropdownContextType = {
   setContent: (el: HTMLElement | undefined) => void;
 };
 
-const DropdownContext = createContext<DropdownContextType>();
+// null when there is no Dropdown above: useDropdown throws, a DropdownItem on its own still works
+const DropdownContext = createContext<DropdownContextType | null>(null);
 
 const useDropdown = () => {
   const ctx = useContext(DropdownContext);

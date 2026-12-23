@@ -1,4 +1,4 @@
-// Entry for the standalone Solid kit bundle used by the AGUI documentation site (agui/site): the real solidUI components,
-// plus the theme tokens and Tailwind classes they need, as one JS module and one CSS file. Built by vite.agui-kit.config.ts.
+// Entry for the standalone Solid kit bundle used by AGUI (agui dev, agui build, the docs site): the real solidUI components, plus the theme
+// tokens and Tailwind classes they need. Each component's code is a chunk of its own, loaded when a page uses it (kit-lazy.ts).
 import "../App.css";
-export { solidKit } from "./solidHost";
+export { solidKit } from "./kit-lazy";

@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js";
+import { For, Show, createSignal, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import type { Ctx } from "./components";
 import { ICONS } from "./components-extra";
@@ -20,6 +20,37 @@ const BTN_PRIMARY = `${BTN} bg-primary-600 text-white border border-primary-700/
 const BTN_SECONDARY = `${BTN} bg-bg-surface-2 text-text-primary border border-border hover:bg-bg-surface-3 hover:border-border-strong`;
 const BTN_ON_BRAND = `${BTN} bg-white text-primary-700 hover:bg-white/90`;
 const BTN_ON_BRAND_2 = `${BTN} border border-white/60 text-white hover:bg-white/10`;
+
+/** The page's theme as <html> has it (data-theme, set by the theme.toggle action), followed as it changes. Dark unless "light". */
+function pageTheme() {
+  const read = () => (typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  const [theme, setTheme] = createSignal(read());
+  if (typeof MutationObserver !== "undefined") {
+    const o = new MutationObserver(() => setTheme(read()));
+    o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+    onCleanup(() => o.disconnect());
+  }
+  return theme;
+}
+
+/** An icon button for dark and light: a sun while dark (press for light), a moon while light. It reports `theme`. */
+function ThemeButton(props: { c: Ctx }) {
+  const theme = pageTheme();
+  const svg = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" } as const;
+  return (
+    <button
+      type="button"
+      class="inline-flex size-9 items-center justify-center rounded-md border border-border-subtle text-text-secondary transition-colors hover:bg-bg-surface-2 hover:text-text-primary cursor-pointer"
+      aria-label={theme() === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      title={theme() === "dark" ? "Light theme" : "Dark theme"}
+      onClick={() => props.c.emit("theme")}
+    >
+      <Show when={theme() === "dark"} fallback={<svg {...svg}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>}>
+        <svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+      </Show>
+    </button>
+  );
+}
 
 /** A link when the document gave an href, otherwise a button that reports the event. Both report the event. */
 function Action(props: { label: unknown; href: unknown; cls: string; c: Ctx; event: string }) {
@@ -55,7 +86,10 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
       <nav class="hidden items-center gap-6 text-sm text-text-secondary md:flex">
         <For each={rows(c.p("links"))}>{(l) => <a class="no-underline hover:text-text-primary" href={safeHref(l.href) ?? "#"}>{str(l.label)}</a>}</For>
       </nav>
-      <Action label={c.p("actionLabel")} href={c.p("actionHref")} cls={BTN_PRIMARY} c={c} event="action" />
+      <div class="flex items-center gap-2">
+        <Show when={c.p("themeToggle") === true}><ThemeButton c={c} /></Show>
+        <Action label={c.p("actionLabel")} href={c.p("actionHref")} cls={BTN_PRIMARY} c={c} event="action" />
+      </div>
     </header>
   ),
 

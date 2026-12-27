@@ -12,31 +12,36 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const CLIENT_DIR = path.join(ROOT, "dist", "client");
 const SERVER_ENTRY = path.join(ROOT, "dist", "server", "server.js");
+const ROUTES_DIR = path.join(ROOT, "src", "routes");
 const CATALOG_PATH = path.join(ROOT, "src", "inspector", "catalog.ts");
 const REALTIME_CATALOG_PATH = path.join(ROOT, "src", "inspector", "realtimeCatalog.ts");
 const SKILLS_DIR = path.join(ROOT, "skills");
 const GUIDES_DIR = path.join(ROOT, "content", "guides");
 
-function collectRoutes() {
-  const routes = ["/", "/overview", "/motion", "/performance", "/mcp", "/skills", "/guides", "/graphs", "/realtime"];
+function collectStaticRoutes(dir, base = "") {
+  const routes = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.includes("[")) continue;
+    if (entry.isDirectory()) {
+      routes.push(...collectStaticRoutes(path.join(dir, entry.name), `${base}/${entry.name}`));
+    } else if (entry.name.endsWith(".tsx")) {
+      const name = entry.name.replace(/\.tsx$/, "");
+      routes.push(name === "index" ? base || "/" : `${base}/${name}`);
+    }
+  }
+  return routes;
+}
 
-  // AGUI documentation: one page per Markdown file, one per component, and the playground
+function collectRoutes() {
+  // Every page without a [param] in its path, straight from src/routes, so a new page is never missed
+  const routes = collectStaticRoutes(ROUTES_DIR);
+
+  // AGUI documentation: one page per Markdown file and one per component
   const aguiDocs = path.join(ROOT, "content", "agui-docs");
   if (fs.existsSync(aguiDocs)) {
-    routes.push("/agui-docs", "/agui-docs/playground", "/agui-docs/components");
     for (const f of fs.readdirSync(aguiDocs)) if (f.endsWith(".md")) routes.push(`/agui-docs/${f.replace(/\.md$/i, "")}`);
     const gallery = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "agui", "gallery.json"), "utf8"));
     for (const item of gallery.items) routes.push(`/agui-docs/components/${item.name}`);
-  }
-
-  // AGUI: the pages under src/routes/agui (each is a file route; the wasm runtime and compiler load in the browser)
-  const aguiDir = path.join(ROOT, "src", "routes", "agui");
-  if (fs.existsSync(aguiDir)) {
-    for (const file of fs.readdirSync(aguiDir, { withFileTypes: true })) {
-      if (!file.isFile() || !file.name.endsWith(".tsx")) continue;
-      const name = file.name.replace(/\.tsx$/, "");
-      routes.push(name === "index" ? "/agui" : `/agui/${name}`);
-    }
   }
 
   const catalogRaw = fs.readFileSync(CATALOG_PATH, "utf8");

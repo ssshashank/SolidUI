@@ -297,7 +297,7 @@ describe("landing page blocks", () => {
     expect(a.emit).toHaveBeenCalledWith("secondary");
     a.done();
   });
-  it("Hero shows only an https image and no buttons when none are given", () => {
+  it("Hero does not show an http image, and no buttons when none are given", () => {
     const ok = mount("Hero", { title: "T", image: "https://example.com/p.png", imageAlt: "shot" });
     expect(ok.host.querySelector("img")?.getAttribute("alt")).toBe("shot");
     expect(ok.host.querySelectorAll("a, button").length).toBe(0);
@@ -306,6 +306,27 @@ describe("landing page blocks", () => {
     expect(bad.host.querySelector("img")).toBeNull();
     bad.done();
   });
+  it("a picture of the site itself is shown, another host written as //host is not", () => {
+    const pic = (src: string) => { const m = mount("Hero", { title: "T", image: src, imageAlt: "shot" }); const got = m.host.querySelector("img")?.getAttribute("src") ?? null; m.done(); return got; };
+    expect(pic("/photo.jpg")).toBe("/photo.jpg");
+    for (const bad of ["//evil.com/p.png", "/\\evil.com/p.png", "/\t/evil.com/p.png", "/\n/evil.com/p.png", "javascript:alert(1)", "data:image/svg+xml,x"]) expect(pic(bad)).toBe(null);
+    const t = mount("Testimonial", { quote: "Great", name: "Priya Shah", avatar: "/priya.jpg" });
+    expect(t.host.querySelector("img")!.getAttribute("src")).toBe("/priya.jpg");
+    t.done();
+  });
+
+  it("a phone number can be a link", () => {
+    const a = mount("Hero", { title: "T", primaryLabel: "Call us", primaryHref: "tel:+441130000000" });
+    expect(a.host.querySelector("a")!.getAttribute("href")).toBe("tel:+441130000000");
+    a.done();
+    const bad = mount("Hero", { title: "T", primaryLabel: "Go", primaryHref: "/\t/evil.com" });
+    expect(bad.host.querySelector("a")).toBe(null);
+    bad.done();
+    const b = mount("Navbar", { brand: "Acme", links: [{ label: "Call", href: "tel:+441130000000" }] });
+    expect(b.host.querySelector('a[href="tel:+441130000000"]')).not.toBe(null);
+    b.done();
+  });
+
   it("Hero text is text, not HTML", () => {
     const { host, done } = mount("Hero", { title: "<img src=x onerror=alert(1)>" });
     expect(host.querySelector("h1 img")).toBeNull();
@@ -330,7 +351,7 @@ describe("landing page blocks", () => {
     expect(plain.host.textContent).not.toContain("Most popular");
     plain.done();
   });
-  it("Testimonial shows initials without an avatar, and only an https avatar", () => {
+  it("Testimonial shows initials without an avatar, and not for an http avatar", () => {
     const a = mount("Testimonial", { quote: "Great", name: "Priya Shah" });
     expect(a.host.textContent).toContain("PS");
     a.done();

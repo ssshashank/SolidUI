@@ -1,3 +1,4 @@
+import { safeHref } from "../../../agui/addresses";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { copyToClipboard } from "../../../utils/clipboard";
@@ -62,7 +63,7 @@ export function AISources(props: AISourcesProps) {
           <For each={props.sources}>
             {(src) => (
               <a
-                href={src.url}
+                href={safeHref(src.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="flex flex-col gap-1 rounded-md border border-border-subtle bg-bg-surface-2/60 p-2.5 no-underline transition-colors hover:border-border-strong hover:bg-bg-surface-2 hover:no-underline"

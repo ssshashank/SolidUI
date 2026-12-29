@@ -35,6 +35,7 @@ import { createSooner, type SoonerPosition } from "../components/_common/sooner"
 import { HorizontalSlider } from "../components/_common/horizontalSlider";
 import { FileUpload } from "../components/_common/uploadMedia";
 import { VirtualizedTable } from "../components/_common/virtualizedTable";
+import { safePicture } from "./addresses";
 import type { Ctx } from "./components";
 import { parseUnifiedDiff } from "./diff";
 
@@ -182,8 +183,8 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
     <Carousel
       slides={rows(c.p("slides")).map((sl) => (
         <div class="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center">
-          <Show when={https(sl.image)}>
-            <img src={https(sl.image)} alt={str(sl.alt)} class="max-h-48 rounded-lg object-cover" />
+          <Show when={safePicture(sl.image)}>
+            <img src={safePicture(sl.image)} alt={str(sl.alt)} class="max-h-48 rounded-lg object-cover" />
           </Show>
           <Show when={sl.title}>
             <h3 class="text-sm font-semibold text-text-primary">{str(sl.title)}</h3>

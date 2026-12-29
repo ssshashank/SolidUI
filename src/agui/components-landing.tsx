@@ -1,5 +1,6 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
+import { safeHref, safePicture } from "./addresses";
 import type { Ctx } from "./components";
 import { ICONS } from "./components-extra";
 
@@ -11,8 +12,6 @@ import { ICONS } from "./components-extra";
 const str = (v: unknown) => (v == null ? "" : String(v));
 const rows = (v: unknown): Record<string, any>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
-const safeHref = (h: unknown) => (typeof h === "string" && /^(https:|mailto:|\/(?!\/)|#)/.test(h) ? h : undefined);
-const https = (h: unknown) => (typeof h === "string" && /^https:\/\//.test(h) ? h : undefined);
 const has = (v: unknown) => v != null && v !== "";
 
 const BTN = "inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors cursor-pointer no-underline";
@@ -108,8 +107,8 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
           <Action label={c.p("primaryLabel")} href={c.p("primaryHref")} cls={BTN_PRIMARY} c={c} event="primary" />
           <Action label={c.p("secondaryLabel")} href={c.p("secondaryHref")} cls={BTN_SECONDARY} c={c} event="secondary" />
         </div>
-        <Show when={https(c.p("image"))}>
-          <img class="mt-4 w-full max-w-4xl rounded-xl border border-border-subtle object-cover shadow-lg" src={https(c.p("image"))} alt={str(c.p("imageAlt"))} loading="lazy" referrerpolicy="no-referrer" />
+        <Show when={safePicture(c.p("image"))}>
+          <img class="mt-4 w-full max-w-4xl rounded-xl border border-border-subtle object-cover shadow-lg" src={safePicture(c.p("image"))} alt={str(c.p("imageAlt"))} loading="lazy" referrerpolicy="no-referrer" />
         </Show>
       </section>
     );
@@ -183,8 +182,8 @@ export const LANDING: Record<string, (c: Ctx) => JSX.Element> = {
     <figure data-agui-tone="theme" class="flex flex-col gap-4 rounded-xl border border-border-subtle bg-bg-surface p-6">
       <blockquote class="text-base text-text-primary">“{str(c.p("quote"))}”</blockquote>
       <figcaption class="flex items-center gap-3">
-        <Show when={https(c.p("avatar"))} fallback={<span class="grid size-9 place-items-center rounded-full bg-primary-subtle-bg text-xs font-semibold">{str(c.p("name")).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"}</span>}>
-          <img class="size-9 rounded-full object-cover" src={https(c.p("avatar"))} alt="" referrerpolicy="no-referrer" />
+        <Show when={safePicture(c.p("avatar"))} fallback={<span class="grid size-9 place-items-center rounded-full bg-primary-subtle-bg text-xs font-semibold">{str(c.p("name")).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"}</span>}>
+          <img class="size-9 rounded-full object-cover" src={safePicture(c.p("avatar"))} alt="" referrerpolicy="no-referrer" />
         </Show>
         <span class="flex flex-col text-sm">
           <span class="font-medium text-text-primary">{str(c.p("name"))}</span>

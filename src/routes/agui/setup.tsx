@@ -17,7 +17,7 @@ interface Step {
 
 const MANIFEST = "https://solid-ui-eta.vercel.app/agui/manifest.json";
 /** sha256 of public/agui/manifest.json; `shasum -a 256 public/agui/manifest.json` prints it. Update it when the manifest changes. */
-const MANIFEST_SHA = "f140430cd85e3ee61d56a36a33fece8a2e0a4e434d6ad2308bfd8cfe8bb0c7a7";
+const MANIFEST_SHA = "58051df245552483af58931c0a9f2d76051813c1cea2d23d60c893bb34c39cd8";
 
 /** A function, so the JSX is built while rendering (Solid cannot build it at import time). */
 const makeSteps = (): Step[] => [

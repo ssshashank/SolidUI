@@ -32,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectPlaceholder, SelectTrigger } f
 import { Skeleton } from "../components/_common/skeleton";
 import SwitchControl from "../components/_common/switch";
 import Tooltip from "../components/_common/tooltip";
+import { safeHref } from "./addresses";
 import type { AguiAction } from "./types";
 
 /** What every AGUI component implementation receives: reactive prop readers, event runners, rendered children. */
@@ -63,7 +64,6 @@ export const formatDate = (d: Date | null) => (d ? `${d.getFullYear()}-${pad(d.g
 /** A list prop as plain objects; anything else is an empty list. */
 const rows = (v: unknown): Record<string, any>[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 /** Only links that cannot run script or leave for an odd scheme become real links. */
-const safeHref = (h: unknown) => (typeof h === "string" && /^(https:|mailto:|\/(?!\/)|#)/.test(h) ? h : undefined);
 
 /** One menu row of a Dropdown: choosing it reports the id and closes the menu (it needs the Dropdown's own context). */
 function DropdownRow(props: { item: Record<string, any>; c: Ctx }) {
@@ -456,7 +456,6 @@ export const CORE: Record<string, (c: Ctx) => JSX.Element> = {
   // solidUI's Breadcrumb reads the router; a document gives a plain list, so the kit draws it. Only safe links are made links.
   Breadcrumb: (c) => {
     const items = () => (Array.isArray(c.p("items")) ? (c.p("items") as { label?: unknown; href?: unknown }[]) : []);
-    const safe = (h: unknown) => (typeof h === "string" && /^(https:|mailto:|\/(?!\/)|#)/.test(h) ? h : undefined);
     return (
       <nav aria-label="Breadcrumb">
         <ol class="flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
@@ -466,8 +465,8 @@ export const CORE: Record<string, (c: Ctx) => JSX.Element> = {
                 <Show when={i() > 0}>
                   <span aria-hidden="true">/</span>
                 </Show>
-                <Show when={safe(it.href) && i() < items().length - 1} fallback={<span aria-current={i() === items().length - 1 ? "page" : undefined} class={i() === items().length - 1 ? "text-text-primary" : ""}>{str(it.label)}</span>}>
-                  <a href={safe(it.href)} class="hover:text-text-primary hover:underline">{str(it.label)}</a>
+                <Show when={safeHref(it.href) && i() < items().length - 1} fallback={<span aria-current={i() === items().length - 1 ? "page" : undefined} class={i() === items().length - 1 ? "text-text-primary" : ""}>{str(it.label)}</span>}>
+                  <a href={safeHref(it.href)} class="hover:text-text-primary hover:underline">{str(it.label)}</a>
                 </Show>
               </li>
             )}

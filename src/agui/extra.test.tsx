@@ -101,6 +101,16 @@ describe("components added from the rest of solidUI", () => {
     done();
   });
 
+  it("AISources: a source whose address is a script is shown, but it is no link", () => {
+    const { host, done } = mount("AISources", { sources: [{ title: "Docs", url: "https://docs.solidjs.com/" }, { title: "Evil", url: "javascript:alert(1)" }] });
+    host.querySelector("button")!.click(); flush();
+    const [ok, evil] = [...host.querySelectorAll("a")];
+    expect(ok.getAttribute("href")).toBe("https://docs.solidjs.com/");
+    expect(evil.textContent).toContain("Evil");
+    expect(evil.hasAttribute("href")).toBe(false);
+    done();
+  });
+
   it("Carousel: next emits slideChange with the number, and a slide with an http image shows no picture", () => {
     const { host, emit, done } = mount("Carousel", { slides: [{ title: "A" }, { title: "B", image: "http://x.test/a.png", alt: "no" }], loop: true });
     byLabel(host, /next slide/i).click(); flush();

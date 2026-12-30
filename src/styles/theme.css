@@ -259,17 +259,17 @@
   --color-code-text: #2c241e;
 
   /* Syntax highlighting (Light — Warm Paper / Sepia Ink) */
-  --syntax-comment: #8a7e72;
+  --syntax-comment: #776c62;
   --syntax-punctuation: #6e6053;
   --syntax-tag: #b5452e;
-  --syntax-number: #c2591b;
+  --syntax-number: #b45319;
   --syntax-string: #6c7022;
   --syntax-attr-name: #9c5b1a;
   --syntax-attr-value: #6c7022;
   --syntax-operator: #8f5322;
-  --syntax-function: #b06218;
+  --syntax-function: #a55c17;
   --syntax-keyword: #9e3b33;
-  --syntax-regex: #9a6b16;
+  --syntax-regex: #926615;
 }
 
 /* The dark island: the default dark theme's tokens for the parts that change between light and dark (a preset has its own, see themes/). */

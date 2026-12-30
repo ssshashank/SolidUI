@@ -1,7 +1,7 @@
 import { createMemo, For, Show } from "solid-js";
+import { HighlightedTokens } from "../components/_common/codeBlock";
 import { CopyIcon } from "../components/_icons/copy";
 import { createClipboard } from "../reactive/createClipboard";
-import { tokenizeCode } from "../utils/highlight";
 import { motionPop, motionPress } from "../utils/motion";
 
 export interface CodeBlockProps {
@@ -13,21 +13,7 @@ export interface CodeBlockProps {
   maxHeight?: string;
 }
 
-export function HighlightedTokens(props: { code: string; language?: string }) {
-  const segments = createMemo(() =>
-    tokenizeCode(props.code, props.language ?? "tsx")
-  );
-
-  return (
-    <For each={segments()}>
-      {(seg) => (
-        <Show when={seg.className} fallback={seg.text}>
-          <span class={seg.className}>{seg.text}</span>
-        </Show>
-      )}
-    </For>
-  );
-}
+export { HighlightedTokens };
 
 function CheckIcon() {
   return (

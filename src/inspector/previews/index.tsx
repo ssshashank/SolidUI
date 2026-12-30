@@ -53,6 +53,7 @@ import {
 import {
   ActivityPreview,
   AvatarPreview,
+  CodeBlockPreview,
   CopyablePreview,
   EmptyStatePreview,
   ErrorBoundaryPreview,
@@ -143,6 +144,7 @@ export const PREVIEW_REGISTRY: Record<string, Component> = {
   table: TablePreview,
   "virtualized-table": VirtualizedTablePreview,
   pills: PillsPreview,
+  "code-block": CodeBlockPreview,
   copyable: CopyablePreview,
   "status-dot": StatusDotPreview,
   spinner: SpinnerPreview,

@@ -43,7 +43,7 @@
   --color-code-bg: #111613;
   --color-code-text: #dfeae2;
 
-  --syntax-comment: #6e7f73;
+  --syntax-comment: #748479;
   --syntax-punctuation: #9cb0a2;
   --syntax-tag: #e38678;
   --syntax-number: #e0aa67;
@@ -96,15 +96,15 @@
   --color-code-bg: #f6f9f6;
   --color-code-text: #1c2620;
 
-  --syntax-comment: #728277;
+  --syntax-comment: #65746a;
   --syntax-punctuation: #55665a;
   --syntax-tag: #b5453b;
-  --syntax-number: #ad611c;
+  --syntax-number: #a85e1b;
   --syntax-string: #257a56;
   --syntax-attr-name: #246e75;
   --syntax-attr-value: #257a56;
   --syntax-operator: #4f6657;
   --syntax-function: #1e6647;
   --syntax-keyword: #8c5422;
-  --syntax-regex: #8c7018;
+  --syntax-regex: #886d17;
 }

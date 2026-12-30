@@ -2093,6 +2093,29 @@ export function CopyableExample() {
 }`,
   },
   {
+    slug: "code-block",
+    name: "CodeBlock",
+    category: "Data & Feedback",
+    summary: "Code in the theme's colours, with the file's name, the language and a Copy button.",
+    sourcePath: "src/components/_common/codeBlock/index.tsx",
+    importStatement: 'import { CodeBlock } from "../components/_common/codeBlock";',
+    exports: ["CodeBlock", "CodeBlockProps", "HighlightedTokens", "default (CodeBlock)"],
+    details: [
+      "Colours come from the `--syntax-*` tokens, so they follow the theme, light and dark.",
+      "A long line scrolls inside the box; the box can be reached with the keyboard.",
+    ],
+    props: [
+      { name: "code", type: "string", description: "The code, as one string." },
+      { name: "language", type: '"text" | "json" | "sh" | "js" | "ts" | "tsx" | "html" | "css"', defaultVal: '"text"', description: "What the code is written in; text has no colours." },
+      { name: "title", type: "string", description: "The file's name, or another short title." },
+    ],
+    usageCode: `import { CodeBlock } from "../components/_common/codeBlock";
+
+export function CodeBlockExample() {
+  return <CodeBlock title="agui.json" language="json" code={'{ "name": "my-app" }'} />;
+}`,
+  },
+  {
     slug: "status-dot",
     name: "StatusDot",
     category: "Data & Feedback",

@@ -4,6 +4,7 @@ import { _CN } from "../../utils/cn";
 import { Activity, type ActivityItem } from "../../components/_common/activity";
 import { Avatar } from "../../components/_common/avatar";
 import { Button } from "../../components/_common/button";
+import { CodeBlock } from "../../components/_common/codeBlock";
 import { Copyable } from "../../components/_common/copyable";
 import { DetailEmptyState, EmptyState, NotFoundState } from "../../components/_common/emptyState";
 import { AppErrorBoundary } from "../../components/_common/errorBoundary";
@@ -118,6 +119,15 @@ export function PillsPreview() {
       <p class="text-xs text-text-tertiary">
         Colors are deterministically hashed from each label string.
       </p>
+    </div>
+  );
+}
+
+export function CodeBlockPreview() {
+  return (
+    <div class="flex w-full flex-col gap-3">
+      <CodeBlock title="agui.json" language="json" code={'{\n  "name": "my-app",\n  "pages": 3,\n  "live": true\n}'} />
+      <CodeBlock language="sh" code={"agui init my-app\ncd my-app && agui dev"} />
     </div>
   );
 }

@@ -21,6 +21,9 @@ type Factory = ReturnType<typeof adapt>;
 const libs = import.meta.glob(["../components/_common/*/index.tsx", "../components/_common/*/index.ts"]) as Record<string, () => Promise<Record<string, unknown>>>;
 // the hand-written components, one chunk per file (each file imports the library pieces it draws with)
 const handFiles: Record<string, () => Promise<Record<string, Impl>>> = {
+  basic: () => import("./components-basic").then((m) => m.BASIC),
+  forms: () => import("./components-forms").then((m) => m.FORMS),
+  overlays: () => import("./components-overlays").then((m) => m.OVERLAYS),
   core: () => import("./components-core").then((m) => m.CORE),
   extra: () => import("./components-extra").then((m) => m.EXTRA),
   landing: () => import("./components-landing").then((m) => m.LANDING),

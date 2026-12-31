@@ -1,15 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { BASIC } from "./components-basic";
 import { CORE } from "./components-core";
 import { EXTRA } from "./components-extra";
+import { FORMS } from "./components-forms";
 import { LANDING } from "./components-landing";
+import { OVERLAYS } from "./components-overlays";
 import { HAND_FILES, handDeps, lazyImport } from "./kit-build";
 
 // The AGUI kit bundle finds the hand-written components and the library modules each one draws with by reading the files as text
 // (kit-build.ts). These tests hold that reading to the real tables, so a component the reading misses fails here, not in a browser.
 const here = path.dirname(new URL(import.meta.url).pathname);
-const tables: Record<string, Record<string, unknown>> = { core: CORE, extra: EXTRA, landing: LANDING };
+const tables: Record<string, Record<string, unknown>> = { basic: BASIC, forms: FORMS, overlays: OVERLAYS, core: CORE, extra: EXTRA, landing: LANDING };
 const read = (file: string) => fs.readFileSync(path.join(here, file), "utf8");
 
 describe("the AGUI kit's index of hand-written components", () => {
@@ -24,9 +27,8 @@ describe("the AGUI kit's index of hand-written components", () => {
   }
 
   it("lists the modules a component draws with, also through a helper function", () => {
-    const core = handDeps(read("components-core.tsx"));
-    expect(core.DatePicker).toContain("datePicker");
-    expect(core.Footer).toContain("footer");
+    expect(handDeps(read("components-forms.tsx")).DatePicker).toContain("datePicker");
+    expect(handDeps(read("components-basic.tsx")).Footer).toContain("footer");
     const extra = handDeps(read("components-extra.tsx"));
     expect(extra.Kanban).toEqual(["kanban"]);
   });

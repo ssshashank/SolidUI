@@ -1,7 +1,7 @@
 // Build-time helpers of the AGUI kit bundle (vite.agui-kit.config.ts), here so kit-build.test.ts can check them against the real files.
 // Plain TypeScript, no browser and no Vite: they read the hand-written component files as text.
 
-export const HAND_FILES = [["components-core.tsx", "core"], ["components-extra.tsx", "extra"], ["components-landing.tsx", "landing"]] as const;
+export const HAND_FILES = [["components-basic.tsx", "basic"], ["components-forms.tsx", "forms"], ["components-overlays.tsx", "overlays"], ["components-core.tsx", "core"], ["components-extra.tsx", "extra"], ["components-landing.tsx", "landing"]] as const;
 export const LIB_IMPORT = /^import (?:([A-Za-z_$][\w$]*)\s*,?\s*)?(?:\{([^}]*)\})? from "\.\.\/components\/_common\/([\w-]+)";$/gm;
 const isComponent = (n: string) => /^[A-Z]/.test(n);
 

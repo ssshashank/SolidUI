@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import solid from "@solidjs/vite-plugin";
+import { minify } from "rolldown/utils";
 import { defineConfig, type Plugin } from "vite";
 import { plansFor } from "./src/agui/web/src/mapping.js";
 import { HAND_FILES, LIB_IMPORT, handDeps, lazyImport } from "./src/agui/kit-build";
@@ -57,9 +58,36 @@ function lazyParts(): Plugin {
   };
 }
 
+/** The animation package loads on the person's first move, not with the page: the kit's code gets src/agui/motion-late.ts for it. */
+function lateMotion(): Plugin {
+  return {
+    name: "agui-kit-late-motion",
+    enforce: "pre",
+    resolveId: (s, from) => (s === "motion" && !from?.endsWith("/motion-real.ts") ? path.join(here, "src/agui/motion-late.ts") : undefined),
+  };
+}
+
+/** Vite leaves the spaces in a library build. The chunks go out small; agui-kit.js stays readable, because agui reads its tables (preload.rs). */
+function smallChunks(): Plugin {
+  return {
+    name: "agui-kit-small-chunks",
+    generateBundle: {
+      order: "post",
+      async handler(_o, bundle) {
+        for (const f of Object.values(bundle)) {
+          if (f.type !== "chunk" || f.isEntry) continue;
+          const r = await minify(f.fileName, f.code, { module: true, mangle: true, compress: { target: "esnext" }, codegen: { removeWhitespace: true } });
+          if (r.errors.length) throw new Error(`${f.fileName}: ${r.errors[0].message}`);
+          f.code = r.code;
+        }
+      },
+    },
+  };
+}
+
 // bun run build:agui-kit  ->  dist-agui-kit/agui-kit.js + agui-kit.css + chunks/ (the real solidUI components for AGUI, each loaded when a page uses it)
 export default defineConfig({
-  plugins: [kitIndex(), lazyParts(), solid({ extensions: [".jsx", ".tsx"] }), tailwindcss()],
+  plugins: [kitIndex(), lateMotion(), lazyParts(), smallChunks(), solid({ extensions: [".jsx", ".tsx"] }), tailwindcss()],
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
   resolve: {
     // the kit's LucideIcon loads lucide's table of icons when an icon is first drawn, not with the page

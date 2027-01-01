@@ -58,7 +58,7 @@ export const CORE: Record<string, (c: Ctx) => JSX.Element> = {
   Stepper: (c) => {
     const names = () => (Array.isArray(c.p("steps")) ? (c.p("steps") as unknown[]).map(str) : []);
     return (
-      <Stepper defaultValue={str(c.p("value")) || names()[0] || ""} onSave={() => c.emit("save")}>
+      <Stepper defaultValue={str(c.p("value")) || names()[0] || ""} steps={names()} onSave={() => c.emit("save")}>
         <StepperSync c={c} />
         <StepperList>
           <For each={names()}>{(name) => <StepperItem value={name} label={name} />}</For>

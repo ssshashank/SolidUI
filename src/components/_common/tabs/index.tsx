@@ -2,6 +2,7 @@ import { As, PolymorphicComponent } from "../../../types";
 import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
 import { attachMotionPress } from "../../../utils/motion";
+import { firstHtml } from "../../../utils/firstHtml";
 import { ParentComponent, omit, createSignal, createEffect, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
@@ -225,7 +226,8 @@ const TabsTrigger = (props: TabsTriggerProps) => {
       onKeyDown={onKeyDown}
       class={_CN(
         "relative z-10 px-3 py-1 rounded text-sm transition-colors duration-[180ms] ease-[var(--ease-out)] focus:outline-none",
-        isActive() ? "text-white" : "text-text-secondary hover:text-text-primary",
+        // in the first HTML the sliding mark has no place yet (it is measured), so the active tab carries its colour
+        isActive() ? (firstHtml() ? "text-white bg-primary-600" : "text-white") : "text-text-secondary hover:text-text-primary",
         isLocked() ? "opacity-40 cursor-not-allowed" : "cursor-pointer",
         props?.style
       )}

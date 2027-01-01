@@ -2,6 +2,7 @@ import { onSettled, ParentComponent, useContext } from "solid-js";
 import { _CN } from "../../../utils/cn";
 import { attachMotionAccordion } from "../../../utils/motion";
 import { JSX } from "@solidjs/web/jsx-runtime";
+import { firstHtml } from "../../../utils/firstHtml";
 import { ChevronDownIcon } from "../../_icons/chevronDown";
 import { AccordionContext } from "./context";
 
@@ -54,6 +55,7 @@ export function AccordionItem(props: AccordionItemType) {
         <ChevronDownIcon
           ref={(el) => (chevronEl = el)}
           size={14}
+          style={firstHtml() && props.open ? { transform: "rotate(180deg)" } : undefined}
           class="shrink-0 text-text-tertiary transition-colors group-open:text-text-primary"
         />
       </summary>

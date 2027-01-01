@@ -1,4 +1,4 @@
-import { omit, ParentComponent, createSignal, onSettled, Show } from "solid-js";
+import { omit, ParentComponent, createSignal, onSettled, Show, untrack } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { As, PolymorphicComponent } from "../../../types";
@@ -12,11 +12,13 @@ type StepperType = {
   defaultValue?: string;
   orientation?: "horizontal" | "vertical";
   onSave?: () => void;
+  /** The steps in their order, when they are known: the list is then complete from the first drawing, before the items register themselves. */
+  steps?: string[];
 };
 
 const Stepper: ParentComponent<StepperType> = (props) => {
   const [activeStep, setActiveStep] = createSignal<string>(props?.defaultValue || "");
-  const [steps, setSteps] = createSignal<StepRecord[]>([]);
+  const [steps, setSteps] = createSignal<StepRecord[]>(untrack(() => props.steps ?? []).map((value, index) => ({ value, index })));
   const orientation = () => props?.orientation || "horizontal";
 
   const registerStep = (step: StepRecord) => {
@@ -106,7 +108,7 @@ const StepperItem = (props: StepperItemProps) => {
   const rest = omit(props, "children", "style", "ref", "as", "value", "label");
   const ctx = useStepper();
 
-  const [index, setIndex] = createSignal(-1);
+  const [index, setIndex] = createSignal(untrack(() => ctx.steps().findIndex((s) => s.value === props.value)));
   let elRef: HTMLElement | undefined;
 
   onSettled(() => {

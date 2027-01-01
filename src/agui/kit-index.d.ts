@@ -8,3 +8,8 @@ declare module "virtual:agui-kit-index" {
   };
   export default index;
 }
+// built by the agui-kit-mapped plugin of vite.agui-ssr.config.ts (the kit that writes HTML text)
+declare module "virtual:agui-mapped" {
+  const mapped: Record<string, { module: Record<string, unknown>; plan: unknown; children: boolean }>;
+  export default mapped;
+}

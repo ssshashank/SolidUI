@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, Show, type ComponentProps } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show, type ComponentProps } from "solid-js";
 import { _CN } from "../../../utils/cn";
 import { motionEnter } from "../../../utils/motion";
 import { Avatar } from "../avatar";
@@ -108,6 +108,22 @@ export function Kanban(props: KanbanProps) {
   const [draftDate, setDraftDate] = createSignal("5 Dec");
   const [draftOnPath, setDraftOnPath] = createSignal(true);
   const [draftBlocked, setDraftBlocked] = createSignal(false);
+
+  // The card is marked as dragged one frame after the drag starts, so that the browser's drag picture is the plain card. A drop can
+  // come before that frame, and a card that moved column gets no dragend: ending the drag must take the waiting mark away too.
+  let dragFrame = 0;
+  const startDrag = (id: string) => {
+    cancelAnimationFrame(dragFrame);
+    dragFrame = requestAnimationFrame(() => setDraggingCardId(id));
+  };
+  const endDrag = () => {
+    cancelAnimationFrame(dragFrame);
+    setDraggingCardId(null);
+    setDragOverColId(null);
+  };
+  onCleanup(() => {
+    if (dragFrame) cancelAnimationFrame(dragFrame);
+  });
 
   // Card Detail Modal state
   const [editingCard, setEditingCard] = createSignal<KanbanCard | null>(null);
@@ -342,6 +358,8 @@ export function Kanban(props: KanbanProps) {
 
             return (
               <div
+                // a card let go in the moment it arrives is taken too: some browsers ask only once before the drop
+                onDragEnter={(e) => e.preventDefault()}
                 onDragOver={(e) => {
                   e.preventDefault();
                   if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
@@ -356,8 +374,7 @@ export function Kanban(props: KanbanProps) {
                   e.preventDefault();
                   const cardId = draggingCardId() ?? e.dataTransfer?.getData("text/plain");
                   if (cardId) moveCard(cardId, col.id);
-                  setDraggingCardId(null);
-                  setDragOverColId(null);
+                  endDrag();
                 }}
                 class={_CN(
                   "flex min-h-[340px] w-[244px] shrink-0 flex-col rounded-xl border p-2.5 transition-[background-color,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
@@ -431,14 +448,9 @@ export function Kanban(props: KanbanProps) {
                           onDragStart={(e) => {
                             e.dataTransfer?.setData("text/plain", card.id);
                             if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
-                            requestAnimationFrame(() => {
-                              setDraggingCardId(card.id);
-                            });
+                            startDrag(card.id);
                           }}
-                          onDragEnd={() => {
-                            setDraggingCardId(null);
-                            setDragOverColId(null);
-                          }}
+                          onDragEnd={endDrag}
                           onClick={() => setEditingCard(card)}
                           class={_CN(
                             "group cursor-grab rounded-xl border bg-bg-surface p-3 shadow-2xs will-change-transform transition-[transform,box-shadow,border-color,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-border-strong hover:shadow-sm active:cursor-grabbing",

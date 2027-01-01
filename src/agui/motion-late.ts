@@ -1,4 +1,5 @@
 import type { animate as Animate, hover as Hover, press as Press } from "motion";
+import { still } from "./first-drawing";
 
 /**
  * Stands in for the "motion" package in the AGUI kit bundle (vite.agui-kit.config.ts). The real package is a third of what a small page
@@ -94,14 +95,15 @@ function put(el: unknown, frames: Record<string, unknown>, end: "first" | "last"
 
 export const animate = ((...args: never[]) => {
   const start = (m: Motion) => (m.animate as unknown as (...a: never[]) => Controls)(...args);
-  if (motion) return start(motion);
+  if (motion && !still()) return start(motion);
   const [el, frames, options] = args as unknown as [unknown, unknown, { duration?: number; onUpdate?: (v: unknown) => void } | undefined];
   const place = (end: "first" | "last") => {
     if (frames && typeof frames === "object") put(el, frames as Record<string, unknown>, end);
     else if (end === "last") options?.onUpdate?.(frames); // a number going from `el` to `frames`
   };
-  if (options?.duration === 0) {
-    // no movement to show (an open Accordion's arrow when the page opens): no reason to fetch the package now
+  if (options?.duration === 0 || still()) {
+    // no movement to show (an open Accordion's arrow when the page opens, a page that is on the screen already): no reason to fetch
+    // the package now
     place("last");
     plan();
     return { stop() {}, finished: Promise.resolve() };

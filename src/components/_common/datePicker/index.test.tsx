@@ -101,4 +101,72 @@ describe("<DatePicker /> and <TimePicker />", () => {
 
     expectNoDiagnostics(artifact);
   });
+
+  it("works with the keyboard alone, also over a month's end, and stays inside min and max", async () => {
+    const { artifact } = await captureArtifact(() => {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const [day, setDay] = createSignal<Date | null>(new Date(2027, 0, 30));
+      const dispose = render(() => <DatePicker label="Day" value={day()} onChange={setDay} minDate={new Date(2027, 0, 5)} maxDate={new Date(2027, 2, 20)} />, host);
+      flush();
+      const field = host.querySelector("button")!;
+      const key = (k: string, more: KeyboardEventInit = {}) => {
+        document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more }));
+        flush();
+      };
+      const at = () => (document.activeElement as HTMLElement).dataset.at;
+      expect(field.getAttribute("aria-label")).toContain("Day: ");
+      field.focus();
+      key("ArrowDown");
+      expect(at()).toBe("2027-1-30"); // the chosen day has the focus
+      expect(document.querySelectorAll("[role=gridcell][tabindex='0']").length).toBe(1);
+      key("ArrowRight");
+      key("ArrowRight");
+      expect(at()).toBe("2027-2-1"); // over the end of the month
+      key("ArrowUp");
+      expect(at()).toBe("2027-1-25");
+      key("PageDown", { shiftKey: true });
+      expect(at()).toBe("2027-3-20"); // a year on is after max
+      key("PageUp");
+      key("PageUp");
+      key("PageUp");
+      expect(at()).toBe("2027-1-5"); // min
+      key("End");
+      expect(at()).toBe("2027-1-9");
+      (document.activeElement as HTMLElement).click(); // Enter on a button
+      flush();
+      expect(day()?.getDate()).toBe(9);
+      expect(document.querySelector("[role=dialog]")).toBeNull();
+      expect(document.activeElement).toBe(field);
+      field.click();
+      flush();
+      key("Escape");
+      expect(document.querySelector("[role=dialog]")).toBeNull();
+      expect(document.activeElement).toBe(field);
+      key("Delete");
+      expect(day()).toBeNull();
+      dispose();
+      host.remove();
+    });
+    expectNoDiagnostics(artifact);
+  });
+
+  it("months: the arrow keys go over the end of the year", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const [day, setDay] = createSignal<Date | null>(new Date(2026, 11, 1));
+    const dispose = render(() => <DatePicker mode="month" value={day()} onChange={setDay} />, host);
+    flush();
+    host.querySelector("button")!.click();
+    flush();
+    expect((document.activeElement as HTMLElement).dataset.at).toBe("m11");
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    flush();
+    expect((document.activeElement as HTMLElement).dataset.at).toBe("m0");
+    (document.activeElement as HTMLElement).click();
+    flush();
+    expect([day()?.getFullYear(), day()?.getMonth()]).toEqual([2027, 0]);
+    dispose();
+    host.remove();
+  });
 });

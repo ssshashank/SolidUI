@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web/jsx-runtime";
 import { safeHref, safePicture } from "./addresses";
 import type { Ctx } from "./components";
 import { ICONS } from "./components-extra";
+import { firstHtml } from "../utils/firstHtml";
 
 /**
  * Landing page blocks: a top bar, a hero, a section, a feature, a pricing plan, a testimonial and a call to action band.
@@ -36,6 +37,8 @@ function pageTheme() {
 function ThemeButton(props: { c: Ctx }) {
   const theme = pageTheme();
   const svg = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" } as const;
+  const moon = (cls: string) => <svg {...svg} class={cls || undefined}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>;
+  const sun = (cls: string) => <svg {...svg} class={cls || undefined}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>;
   return (
     <button
       type="button"
@@ -44,8 +47,10 @@ function ThemeButton(props: { c: Ctx }) {
       title={theme() === "dark" ? "Light theme" : "Dark theme"}
       onClick={() => props.c.emit("theme")}
     >
-      <Show when={theme() === "dark"} fallback={<svg {...svg}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>}>
-        <svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+      {/* the first HTML is written before anybody knows the visitor's theme: it has both, and the CSS shows one */}
+      <Show when={firstHtml()} fallback={theme() === "dark" ? sun("") : moon("")}>
+        {sun("hidden dark:block")}
+        {moon("dark:hidden")}
       </Show>
     </button>
   );

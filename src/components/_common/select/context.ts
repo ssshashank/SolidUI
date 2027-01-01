@@ -10,12 +10,16 @@ type SelectContextType = {
   highlighted: Accessor<number>;
   items: Accessor<SelectItemRecord[]>;
   selectedColor: Accessor<string>;
-  open: () => void;
+  open: () => number;
   close: () => void;
   toggle: () => void;
   setValue: (value: SelectItemRecord) => void;
   toggleValue: (value: SelectItemRecord) => void;
   setHighlighted: Setter<number>;
+  /** the item's element id, for aria-activedescendant */
+  itemId: (index: number) => string;
+  listId: string;
+  onKeyDown: (e: KeyboardEvent) => void;
   registerItem: (item: SelectItemRecord) => number;
   trigger: Accessor<HTMLElement | undefined>;
   content: Accessor<HTMLElement | undefined>;

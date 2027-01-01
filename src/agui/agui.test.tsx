@@ -81,9 +81,16 @@ describe("<AguiRenderer /> with solidUI components", () => {
     const { host, dispose } = mount(demo);
     expect(host.textContent).not.toContain("Alerts are on.");
     const sw = [...host.querySelectorAll("input[type=checkbox]")].find((i) => i.closest("label")?.className.includes("cursor-pointer")) as HTMLInputElement;
+    // one stop for Tab: the input, not the label around it
+    expect(sw.closest("label")!.tabIndex).toBe(-1);
     sw.click();
     flush();
     expect(host.textContent).toContain("Alerts are on.");
+    // the text beside the switch is its label
+    const label = [...host.querySelectorAll("label")].find((l) => l.htmlFor === sw.id && l.textContent)!;
+    label.click();
+    flush();
+    expect(host.textContent).not.toContain("Alerts are on.");
     dispose();
   });
 
@@ -146,6 +153,36 @@ describe("<AguiRenderer /> with solidUI components", () => {
     expect(option).toBeTruthy();
     click(option);
     expect(host.textContent).toContain("Plan: Pro");
+    dispose();
+  });
+
+  it("a field that is joined to no state shows what was chosen: DatePicker, TimePicker, Select, MultiSelect", () => {
+    const one = (name: string, props = {}) => mount({ artifactVersion: "1", state: {}, nodes: [{ key: "@/root", kind: "component", name, parent: null, props, source: "/root" }] });
+    const pick = (text: string, also = "") => click([...document.querySelectorAll(`button${also},[role=option]${also}`)].filter((b) => b.textContent?.trim() === text).at(-1)!);
+    let { host, dispose } = one("DatePicker");
+    click(host.querySelector("button")!);
+    const before = host.textContent;
+    pick("15");
+    expect(host.textContent).toContain("15");
+    expect(host.textContent).not.toBe(before);
+    dispose();
+    ({ host, dispose } = one("TimePicker"));
+    click(host.querySelector("button")!);
+    pick("07");
+    pick("35");
+    expect(host.textContent).toContain("07:35");
+    dispose();
+    ({ host, dispose } = one("Select", { options: ["Red", "Blue"] }));
+    for (let i = 0; i < 2; i++) {
+      click(host.querySelector("button")!);
+      if (!i) pick("Blue");
+      expect(host.querySelector("button")!.textContent).toContain("Blue");
+    }
+    dispose();
+    ({ host, dispose } = one("MultiSelect", { options: ["Red", "Blue"] }));
+    click(host.querySelector("[role=combobox]")!);
+    pick("Blue");
+    expect(host.querySelector("[role=combobox]")!.textContent).toContain("Blue");
     dispose();
   });
 

@@ -42,4 +42,30 @@ describe("<Kanban />", () => {
     });
     expectNoDiagnostics(artifact);
   });
+
+  it("a card dropped before the next frame does not leave the board stuck in dragging", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const moves: string[] = [];
+    const dispose = render(() => <Kanban columns={columns} cards={[card("a", "todo", "Web"), card("b", "doing", "API")]} onCardMove={(id, to) => moves.push(id + ":" + to)} />, host);
+    flush();
+    const el = (id: string) => [...host.querySelectorAll<HTMLElement>("[draggable=true]")].find((c) => c.textContent!.includes("Card " + id))!;
+    const fire = (on: Element, type: string) => {
+      const e = new Event(type, { bubbles: true, cancelable: true }) as DragEvent;
+      Object.defineProperty(e, "dataTransfer", { value: { setData() {}, getData: () => "a" } });
+      on.dispatchEvent(e);
+      flush();
+    };
+    for (const to of ["b", null]) {
+      const target = to ? el(to) : [...host.querySelectorAll("div")].find((d) => d.className.includes("min-h-[340px]"))!;
+      fire(el("a"), "dragstart");
+      fire(target, "drop"); // no dragend: the card's element is gone
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+      flush();
+      expect(host.querySelectorAll("[draggable=true].pointer-events-none").length).toBe(0);
+    }
+    expect(moves).toEqual(["a:doing", "a:todo"]); // and back into the empty column
+    dispose();
+    host.remove();
+  });
 });

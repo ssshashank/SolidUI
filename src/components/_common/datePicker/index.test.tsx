@@ -151,6 +151,54 @@ describe("<DatePicker /> and <TimePicker />", () => {
     expectNoDiagnostics(artifact);
   });
 
+  it("TimePicker works with the keyboard alone", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const dispose = render(() => <TimePicker label="Meeting" format="12h" defaultValue={{ hours: 9, minutes: 33 }} />, host);
+    flush();
+    const field = host.querySelector("button")!;
+    const at = () => document.activeElement as HTMLElement;
+    const key = (k: string, shiftKey = false) => {
+      at().dispatchEvent(new KeyboardEvent("keydown", { key: k, shiftKey, bubbles: true, cancelable: true }));
+      flush();
+    };
+    const enter = () => {
+      at().click();
+      flush();
+    };
+    field.focus();
+    key("ArrowDown");
+    await new Promise((r) => setTimeout(r, 0));
+    flush();
+    expect(at().textContent).toBe("09");
+    key("ArrowDown");
+    enter();
+    expect(at().textContent).toBe("10");
+    expect(field.textContent).toContain("10:33 AM");
+    key("ArrowRight");
+    expect(at().textContent).toBe("00"); // 33 is not in the list: its first one
+    key("End");
+    enter();
+    key("ArrowRight");
+    key("ArrowDown");
+    enter();
+    expect(field.textContent).toContain("10:55 PM");
+    expect(field.getAttribute("aria-label")).toBe("Meeting: 10:55 PM");
+    const done = [...document.querySelectorAll("button")].find((b) => b.textContent === "Done")!;
+    done.focus();
+    key("Tab");
+    expect(at().textContent).toBe("10");
+    key("Tab", true);
+    expect(at()).toBe(done);
+    key("Escape");
+    expect(at()).toBe(field);
+    expect(document.querySelector("[role=dialog]")).toBeNull();
+    key("Delete");
+    expect(field.textContent).toContain("Select time");
+    dispose();
+    host.remove();
+  });
+
   it("months: the arrow keys go over the end of the year", () => {
     const host = document.createElement("div");
     document.body.appendChild(host);

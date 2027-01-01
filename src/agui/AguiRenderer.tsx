@@ -72,7 +72,10 @@ export function AguiRenderer(props: AguiRendererProps) {
       }
       return impl({
         p: (name) => rt.value((n.props as Record<string, unknown> | undefined)?.[name], undefined, scope),
-        emit: (event, payload) => rt.run(n.on?.[event], payload, scope),
+        emit: (event, payload) => {
+          rt.run(n.on?.[event], payload, scope);
+          return !!n.on?.[event];
+        },
         children,
         // each child as its own view, for a component that has to wrap or separate them (ResizableSplit)
         get parts() {

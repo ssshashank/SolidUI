@@ -1,3 +1,4 @@
+import { own } from "./components-shared";
 import { For, Show, createEffect, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { InlineCitation, InlineCitationCard, InlineCitationCardBody, InlineCitationCardTrigger, InlineCitationSource, InlineCitationText } from "../components/_common/inlineCitation";
@@ -67,6 +68,7 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
   // The solidUI Sidebar's look (icon rail, then a panel) without its router: the rail items come from a list, the panel is the children.
   Sidebar: (c) => {
     const items = () => rows(c.p("items"));
+    const { value: active, send } = own(c, "active");
     const h = () => Math.min(Math.max(num(c.p("height"), 360), 160), 1200);
     return (
       <aside class="agui-wide flex w-full flex-row overflow-hidden rounded-lg border border-border bg-bg-surface" style={{ height: `${h()}px` }}>
@@ -80,13 +82,13 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
             <For each={items()}>
               {(item) => (
                 <Tooltip
-                  onClick={() => c.emit("select", { id: str(item.id) })}
+                  onClick={() => send("select", { id: str(item.id) }, str(item.id))}
                   title={str(item.label)}
                   placement="right"
                   as="li"
                   class={[
                     "flex h-11 w-11 cursor-pointer items-center justify-center rounded transition-all",
-                    str(item.id) === str(c.p("active"))
+                    str(item.id) === str(active())
                       ? "bg-primary-subtle-bg text-primary-600 opacity-100 dark:text-primary-300"
                       : "text-text-secondary opacity-65 hover:bg-bg-surface-2 hover:opacity-100",
                   ]}>
@@ -203,7 +205,9 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
       onSlideChange={(index) => c.emit("slideChange", { index })}
     />
   ),
-  BottomNavbar: (c) => (
+  BottomNavbar: (c) => {
+    const { value, send } = own(c, "value");
+    return (
     <BottomNavbar
       items={rows(c.p("items")).map((it) => ({
         id: str(it.id),
@@ -211,12 +215,13 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
         badge: it.badge == null ? undefined : (it.badge as string | number),
         icon: <span class="flex h-5 w-5 items-center justify-center rounded-full bg-bg-surface-3 text-[10px] font-semibold">{str(it.label).charAt(0).toUpperCase()}</span>,
       }))}
-      value={opt(c.p("value"))}
+      value={opt(value())}
       floating={c.p("floating") === true}
       showLabels={c.p("showLabels") !== false}
-      onChange={(id) => c.emit("change", { value: id })}
+      onChange={(id) => send("change", { value: id }, id)}
     />
-  ),
+    );
+  },
   VirtualizedTable: (c) => {
     // the selected set holds ids as text: give the table each row's own key (a number id stays a number)
     const keysOf = (all: Record<string, unknown>[], picked: unknown[]) => {
@@ -321,7 +326,10 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
       </HorizontalSlider.Root>
     );
   },
-  FileUpload: (c) => (
+  FileUpload: (c) => {
+    const { value: files, send } = own(c, "files");
+    const without = (id: string) => rows(files()).filter((f) => str(f.id) !== id);
+    return (
     <FileUpload
       title={opt(c.p("title"))}
       subtitle={opt(c.p("subtitle"))}
@@ -329,10 +337,11 @@ export const EXTRA: Record<string, (c: Ctx) => JSX.Element> = {
       accept={opt(c.p("accept"))}
       multiple={c.p("multiple") !== false}
       disabled={c.p("disabled") === true}
-      files={rows(c.p("files")).map((f) => ({ id: str(f.id), name: str(f.name), badge: opt(f.badge), sizeBytes: num(f.sizeBytes, 0), progress: typeof f.progress === "number" ? f.progress : undefined, uploadedBytes: typeof f.progress === "number" ? Math.round((num(f.sizeBytes, 0) * f.progress) / 100) : undefined, status: f.status === "uploading" || f.status === "error" ? f.status : "done" }))}
-      onFilesAdded={(files) => c.emit("add", { count: files.length, names: files.map((f) => f.name).join(", "), files: files.map((f) => f.name), first: { name: files[0]?.name ?? "", size: files[0]?.size ?? 0 } })}
-      onRemoveFile={(id) => c.emit("remove", { id })}
-      onCancelFile={(id) => c.emit("cancel", { id })}
+      files={rows(files()).map((f) => ({ id: str(f.id), name: str(f.name), badge: opt(f.badge), sizeBytes: num(f.sizeBytes, 0), progress: typeof f.progress === "number" ? f.progress : undefined, uploadedBytes: typeof f.progress === "number" ? Math.round((num(f.sizeBytes, 0) * f.progress) / 100) : undefined, status: f.status === "uploading" || f.status === "error" ? f.status : "done" }))}
+      onFilesAdded={(added) => send("add", { count: added.length, names: added.map((f) => f.name).join(", "), files: added.map((f) => f.name), first: { name: added[0]?.name ?? "", size: added[0]?.size ?? 0 } }, [...rows(files()), ...added.map((f, n) => ({ id: `own-${rows(files()).length + n}-${f.name}`, name: f.name, sizeBytes: f.size, status: "done" }))], true)}
+      onRemoveFile={(id) => send("remove", { id }, without(id), true)}
+      onCancelFile={(id) => send("cancel", { id }, without(id), true)}
     />
-  ),
+    );
+  },
 };

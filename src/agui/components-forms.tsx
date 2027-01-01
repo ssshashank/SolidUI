@@ -7,7 +7,7 @@ import { Input } from "../components/_common/inputField";
 import { dateError, fieldError, type Check } from "./validate";
 import { Select, SelectContent, SelectItem, SelectPlaceholder, SelectTrigger } from "../components/_common/select";
 import SwitchControl from "../components/_common/switch";
-import { str, pad, parseDate, formatDate, type Ctx } from "./components-shared";
+import { own, str, pad, parseDate, formatDate, type Ctx } from "./components-shared";
 
 const splitList = (v: unknown) => str(v).split(",").map((s) => s.trim()).filter(Boolean);
 const toTime = (v: unknown) => {
@@ -15,12 +15,6 @@ const toTime = (v: unknown) => {
   return m ? { hours: Number(m[1]), minutes: Number(m[2]) } : null;
 };
 const fromTime = (t: { hours: number; minutes: number } | null) => (t ? `${pad(t.hours)}:${pad(t.minutes)}` : "");
-
-/** A field with no `value` in the document (just put on a page, not joined to a state) keeps what was chosen itself; one with a value shows that. */
-const held = (c: Ctx) => {
-  const [own, setOwn] = createSignal("");
-  return { value: () => (c.p("value") === undefined ? own() : c.p("value")), keep: (v: string) => void setOwn(v) };
-};
 
 /** The form fields. */
 export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
@@ -75,40 +69,45 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
     );
   },
   // Solid's own Checkbox is a card-style selection group, not a single tick box, so this uses a native input.
-  Checkbox: (c) => (
+  Checkbox: (c) => {
+    const { value, send } = own(c, "checked");
+    return (
     <label class="flex items-center gap-2 text-xs text-text-primary">
       <input
         type="checkbox"
         class="size-4 accent-primary-600"
-        checked={c.p("checked") === true}
+        checked={value() === true}
         disabled={c.p("disabled") === true}
-        onChange={(e) => c.emit("change", { checked: e.currentTarget.checked })}
+        onChange={(e) => send("change", { checked: e.currentTarget.checked }, e.currentTarget.checked)}
       />
       {str(c.p("label"))}
     </label>
-  ),
+    );
+  },
   Switch: (c) => {
     const id = createUniqueId();
+    const { value, send } = own(c, "checked");
     return (
     <div class="flex items-center justify-between gap-3">
       <label for={id} class={`text-xs font-medium text-text-primary ${c.p("disabled") === true ? "" : "cursor-pointer"}`}>{str(c.p("label"))}</label>
       <SwitchControl
         id={id}
-        checked={c.p("checked") === true}
+        checked={value() === true}
         isDisabled={c.p("disabled") === true}
-        onCheckedChange={(next) => c.emit("change", { checked: next })}
+        onCheckedChange={(next) => send("change", { checked: next }, next)}
       />
     </div>
     );
   },
   Select: (c) => {
+    const { value, send } = own(c, "value");
     const items = () => (Array.isArray(c.p("options")) ? (c.p("options") as unknown[]).map((o) => ({ key: str(o), value: str(o) })) : []);
     return (
       <div class="flex flex-col gap-1">
         <Show when={c.p("label")}>
           <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
         </Show>
-        <Select options={items()} value={c.p("value") === undefined ? undefined : str(c.p("value"))} onValueChange={(item) => c.emit("change", { value: item.value })}>
+        <Select options={items()} value={value() === undefined ? undefined : str(value())} onValueChange={(item) => send("change", { value: item.value }, item.value)}>
           <SelectTrigger aria-label={str(c.p("label")) || undefined} style="border border-border bg-bg-surface-2 text-text-primary px-3 py-2">
             <SelectPlaceholder>{str(c.p("placeholder"))}</SelectPlaceholder>
           </SelectTrigger>
@@ -120,7 +119,7 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
     );
   },
   DatePicker: (c) => {
-    const { value: now, keep } = held(c);
+    const { value: now, send } = own(c, "value");
     const [picked, setPicked] = createSignal(false);
     const rules = () => ({ required: c.p("required") === true, min: c.p("min") == null ? undefined : str(c.p("min")), max: c.p("max") == null ? undefined : str(c.p("max")), message: c.p("message") ? str(c.p("message")) : undefined });
     const shown = () => (c.p("error") ? str(c.p("error")) : picked() || now() ? dateError(now(), rules()) : "");
@@ -143,8 +142,7 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
           onChange={(d) => {
             setPicked(true);
             const value = formatDate(d);
-            keep(value);
-            c.emit("change", { value, valid: dateError(value, rules()) === "" });
+            send("change", { value, valid: dateError(value, rules()) === "" }, value);
           }}
         />
         <Show when={shown()}>
@@ -154,7 +152,7 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
     );
   },
   MultiSelect: (c) => {
-    const { value, keep } = held(c);
+    const { value, send } = own(c, "value");
     return (
     <MultiSelect
       options={(Array.isArray(c.p("options")) ? (c.p("options") as unknown[]) : []).map((o) => ({ value: str(o), label: str(o) }))}
@@ -163,24 +161,18 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
       placeholder={str(c.p("placeholder")) || "Select..."}
       searchable={c.p("searchable") !== false}
       disabled={c.p("disabled") === true}
-      onChange={(values) => {
-        keep(values.join(","));
-        c.emit("change", { value: values.join(",") });
-      }}
+      onChange={(values) => send("change", { value: values.join(",") }, values.join(","))}
     />
     );
   },
   TimePicker: (c) => {
-    const { value, keep } = held(c);
+    const { value, send } = own(c, "value");
     return (
     <div class="flex flex-col gap-1">
       <Show when={c.p("label")}>
         <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
       </Show>
-      <TimePicker format={c.p("format") === "12h" ? "12h" : "24h"} value={toTime(value())} onChange={(v) => {
-        keep(fromTime(v));
-        c.emit("change", { value: fromTime(v) });
-      }} />
+      <TimePicker label={str(c.p("label")) || undefined} format={c.p("format") === "12h" ? "12h" : "24h"} value={toTime(value())} onChange={(v) => send("change", { value: fromTime(v) }, fromTime(v))} />
     </div>
     );
   },

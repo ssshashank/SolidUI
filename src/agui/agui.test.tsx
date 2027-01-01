@@ -156,7 +156,7 @@ describe("<AguiRenderer /> with solidUI components", () => {
     dispose();
   });
 
-  it("a field that is joined to no state shows what was chosen: DatePicker, TimePicker, Select, MultiSelect", () => {
+  it("a field that is joined to no state shows what was chosen: DatePicker, TimePicker, Select, MultiSelect", async () => {
     const one = (name: string, props = {}) => mount({ artifactVersion: "1", state: {}, nodes: [{ key: "@/root", kind: "component", name, parent: null, props, source: "/root" }] });
     const pick = (text: string, also = "") => click([...document.querySelectorAll(`button${also},[role=option]${also}`)].filter((b) => b.textContent?.trim() === text).at(-1)!);
     let { host, dispose } = one("DatePicker");
@@ -183,6 +183,26 @@ describe("<AguiRenderer /> with solidUI components", () => {
     click(host.querySelector("[role=combobox]")!);
     pick("Blue");
     expect(host.querySelector("[role=combobox]")!.textContent).toContain("Blue");
+    dispose();
+    // a value written in the document, and nobody who hears the change
+    ({ host, dispose } = one("TimePicker", { value: "09:30" }));
+    click(host.querySelector("button")!);
+    pick("07");
+    expect(host.textContent).toContain("07:30");
+    dispose();
+    ({ host, dispose } = one("BottomNavbar", { items: [{ id: "a", label: "Home" }, { id: "b", label: "Inbox" }], value: "a" }));
+    const marked = () => [...host.querySelectorAll("button")].map((b) => b.className);
+    const was = marked();
+    click(host.querySelectorAll("button")[1]);
+    expect(marked()).not.toEqual(was);
+    dispose();
+    ({ host, dispose } = one("Modal", { open: true, title: "Hello there" }));
+    expect(document.body.textContent).toContain("Hello there");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    flush();
+    await wait(600);
+    flush();
+    expect(document.querySelector("[role=dialog]")?.textContent ?? "").not.toContain("Hello there");
     dispose();
   });
 

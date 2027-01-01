@@ -95,7 +95,7 @@ describe("<Select />", () => {
     flush();
     (host.querySelector("[role=combobox]") as HTMLElement).click();
     flush();
-    const hi = () => options().map((o) => (o.className.split(/\s+/).includes("bg-bg-surface-2") ? "1" : "0"));
+    const hi = () => options().map((o) => (o.className.split(/\s+/).includes("bg-bg-surface-3") ? "1" : "0"));
     options()[0].dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
     flush();
     expect(hi()).toEqual(["1", "0"]);
@@ -107,5 +107,73 @@ describe("<Select />", () => {
     expect((host.querySelector("[role=combobox]") as HTMLElement).textContent).toContain("Vite 8");
     dispose();
     host.remove();
+  });
+
+  it("works with the keyboard alone: arrows, Home, End, letters, Enter, Space, Escape, Tab; the focus stays on the trigger", async () => {
+    const { artifact } = await captureArtifact(() => {
+      const host = document.createElement("div");
+      document.body.appendChild(host);
+      const cities = ["Pune", "Delhi", "Patna", "Goa"].map((c) => ({ key: c, value: c }));
+      const picked: string[] = [];
+      const dispose = render(
+        () => (
+          <Select options={cities} onValueChange={(i) => picked.push(i.value)}>
+            <SelectTrigger aria-label="City"><SelectPlaceholder>Pick</SelectPlaceholder></SelectTrigger>
+            <SelectContent>
+              <For each={cities}>{(item) => <SelectItem item={item}>{item.value}</SelectItem>}</For>
+            </SelectContent>
+          </Select>
+        ),
+        host
+      );
+      flush();
+      const trigger = host.querySelector("[role=combobox]") as HTMLElement;
+      trigger.focus();
+      const key = (k: string, on: HTMLElement = trigger) => {
+        const e = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true });
+        on.dispatchEvent(e);
+        flush();
+        return e;
+      };
+      const marked = () => {
+        const id = trigger.getAttribute("aria-activedescendant");
+        return id ? document.getElementById(id)?.textContent : null;
+      };
+      expect(key("Tab").defaultPrevented).toBe(false); // a closed list leaves Tab alone
+      expect(key("ArrowDown").defaultPrevented).toBe(true);
+      expect(trigger.getAttribute("aria-expanded")).toBe("true");
+      expect(document.getElementById(trigger.getAttribute("aria-controls")!)?.getAttribute("role")).toBe("listbox");
+      expect(marked()).toBe("Pune");
+      key("ArrowUp"); // stays on the first
+      expect(marked()).toBe("Pune");
+      key("ArrowDown");
+      expect(marked()).toBe("Delhi");
+      key("End");
+      expect(marked()).toBe("Goa");
+      key("Home");
+      key("p"); // the next option with p
+      expect(marked()).toBe("Patna");
+      expect(key("Enter").defaultPrevented).toBe(true); // or the button's own click would open the list again
+      expect(picked).toEqual(["Patna"]);
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(trigger.textContent).toBe("Patna");
+      expect(document.activeElement).toBe(trigger);
+      key("Enter"); // opens at the chosen option
+      expect(marked()).toBe("Patna");
+      key("Escape");
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      key(" ");
+      key("ArrowDown");
+      expect(key("Tab").defaultPrevented).toBe(false); // Tab closes and goes on
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(picked).toEqual(["Patna"]);
+      key("g"); // a letter opens the list there
+      expect(marked()).toBe("Goa");
+      key(" ");
+      expect(picked).toEqual(["Patna", "Goa"]);
+      dispose();
+      host.remove();
+    });
+    expectNoDiagnostics(artifact);
   });
 });

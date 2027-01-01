@@ -1,4 +1,4 @@
-import { For, Show, createSignal } from "solid-js";
+import { For, Show, createSignal, createUniqueId } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { MultiSelect } from "../components/_common/multiSelect";
 import { TimePicker } from "../components/_common/timePicker";
@@ -7,7 +7,7 @@ import { Input } from "../components/_common/inputField";
 import { dateError, fieldError, type Check } from "./validate";
 import { Select, SelectContent, SelectItem, SelectPlaceholder, SelectTrigger } from "../components/_common/select";
 import SwitchControl from "../components/_common/switch";
-import { str, pad, parseDate, formatDate, type Ctx } from "./components-shared";
+import { own, str, pad, parseDate, formatDate, type Ctx } from "./components-shared";
 
 const splitList = (v: unknown) => str(v).split(",").map((s) => s.trim()).filter(Boolean);
 const toTime = (v: unknown) => {
@@ -69,37 +69,46 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
     );
   },
   // Solid's own Checkbox is a card-style selection group, not a single tick box, so this uses a native input.
-  Checkbox: (c) => (
+  Checkbox: (c) => {
+    const { value, send } = own(c, "checked");
+    return (
     <label class="flex items-center gap-2 text-xs text-text-primary">
       <input
         type="checkbox"
         class="size-4 accent-primary-600"
-        checked={c.p("checked") === true}
+        checked={value() === true}
         disabled={c.p("disabled") === true}
-        onChange={(e) => c.emit("change", { checked: e.currentTarget.checked })}
+        onChange={(e) => send("change", { checked: e.currentTarget.checked }, e.currentTarget.checked)}
       />
       {str(c.p("label"))}
     </label>
-  ),
-  Switch: (c) => (
+    );
+  },
+  Switch: (c) => {
+    const id = createUniqueId();
+    const { value, send } = own(c, "checked");
+    return (
     <div class="flex items-center justify-between gap-3">
-      <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
+      <label for={id} class={`text-xs font-medium text-text-primary ${c.p("disabled") === true ? "" : "cursor-pointer"}`}>{str(c.p("label"))}</label>
       <SwitchControl
-        checked={c.p("checked") === true}
+        id={id}
+        checked={value() === true}
         isDisabled={c.p("disabled") === true}
-        onCheckedChange={(next) => c.emit("change", { checked: next })}
+        onCheckedChange={(next) => send("change", { checked: next }, next)}
       />
     </div>
-  ),
+    );
+  },
   Select: (c) => {
+    const { value, send } = own(c, "value");
     const items = () => (Array.isArray(c.p("options")) ? (c.p("options") as unknown[]).map((o) => ({ key: str(o), value: str(o) })) : []);
     return (
       <div class="flex flex-col gap-1">
         <Show when={c.p("label")}>
           <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
         </Show>
-        <Select options={items()} value={str(c.p("value"))} onValueChange={(item) => c.emit("change", { value: item.value })}>
-          <SelectTrigger style="border border-border bg-bg-surface-2 text-text-primary px-3 py-2">
+        <Select options={items()} value={value() === undefined ? undefined : str(value())} onValueChange={(item) => send("change", { value: item.value }, item.value)}>
+          <SelectTrigger aria-label={str(c.p("label")) || undefined} style="border border-border bg-bg-surface-2 text-text-primary px-3 py-2">
             <SelectPlaceholder>{str(c.p("placeholder"))}</SelectPlaceholder>
           </SelectTrigger>
           <SelectContent style="p-2 min-w-[200px]">
@@ -110,9 +119,10 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
     );
   },
   DatePicker: (c) => {
+    const { value: now, send } = own(c, "value");
     const [picked, setPicked] = createSignal(false);
     const rules = () => ({ required: c.p("required") === true, min: c.p("min") == null ? undefined : str(c.p("min")), max: c.p("max") == null ? undefined : str(c.p("max")), message: c.p("message") ? str(c.p("message")) : undefined });
-    const shown = () => (c.p("error") ? str(c.p("error")) : picked() || c.p("value") ? dateError(c.p("value"), rules()) : "");
+    const shown = () => (c.p("error") ? str(c.p("error")) : picked() || now() ? dateError(now(), rules()) : "");
     return (
       <div class="flex flex-col gap-1">
         <Show when={c.p("label")}>
@@ -125,13 +135,14 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
         </Show>
         <DatePicker
           mode={c.p("mode") === "month" ? "month" : "single"}
-          value={parseDate(c.p("value"))}
+          label={str(c.p("label")) || undefined}
+          value={parseDate(now())}
           minDate={parseDate(c.p("min")) ?? undefined}
           maxDate={parseDate(c.p("max")) ?? undefined}
           onChange={(d) => {
             setPicked(true);
             const value = formatDate(d);
-            c.emit("change", { value, valid: dateError(value, rules()) === "" });
+            send("change", { value, valid: dateError(value, rules()) === "" }, value);
           }}
         />
         <Show when={shown()}>
@@ -140,23 +151,29 @@ export const FORMS: Record<string, (c: Ctx) => JSX.Element> = {
       </div>
     );
   },
-  MultiSelect: (c) => (
+  MultiSelect: (c) => {
+    const { value, send } = own(c, "value");
+    return (
     <MultiSelect
       options={(Array.isArray(c.p("options")) ? (c.p("options") as unknown[]) : []).map((o) => ({ value: str(o), label: str(o) }))}
-      value={splitList(c.p("value"))}
+      value={splitList(value())}
       mode={c.p("mode") === "single" ? "single" : "multiple"}
       placeholder={str(c.p("placeholder")) || "Select..."}
       searchable={c.p("searchable") !== false}
       disabled={c.p("disabled") === true}
-      onChange={(values) => c.emit("change", { value: values.join(",") })}
+      onChange={(values) => send("change", { value: values.join(",") }, values.join(","))}
     />
-  ),
-  TimePicker: (c) => (
+    );
+  },
+  TimePicker: (c) => {
+    const { value, send } = own(c, "value");
+    return (
     <div class="flex flex-col gap-1">
       <Show when={c.p("label")}>
         <span class="text-xs font-medium text-text-primary">{str(c.p("label"))}</span>
       </Show>
-      <TimePicker format={c.p("format") === "12h" ? "12h" : "24h"} value={toTime(c.p("value"))} onChange={(v) => c.emit("change", { value: fromTime(v) })} />
+      <TimePicker label={str(c.p("label")) || undefined} format={c.p("format") === "12h" ? "12h" : "24h"} value={toTime(value())} onChange={(v) => send("change", { value: fromTime(v) }, fromTime(v))} />
     </div>
-  ),
+    );
+  },
 };

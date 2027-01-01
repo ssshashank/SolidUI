@@ -2,6 +2,7 @@ import { createMemo, createSignal, For, omit, Show } from "solid-js";
 import { Dynamic } from "@solidjs/web";
 import type { IconProps } from "../types";
 import { _CN } from "../utils/cn";
+import { waitFor } from "./first-drawing";
 
 /**
  * The AGUI kit bundle's LucideIcon (vite.agui-kit.config.ts puts it in place of components/_icons/lucide.tsx). Lucide's table of
@@ -9,11 +10,10 @@ import { _CN } from "../utils/cn";
  */
 type IconNode = [string, Record<string, string>][];
 const [table, setTable] = createSignal<Record<string, IconNode> | undefined>(undefined);
-let asked = false;
+let asked: Promise<unknown> | undefined;
 const load = () => {
-  if (asked) return;
-  asked = true;
-  void import("lucide").then((m) => setTable(() => m.icons as unknown as Record<string, IconNode>));
+  asked ??= import("lucide").then((m) => setTable(() => m.icons as unknown as Record<string, IconNode>));
+  if (!table()) waitFor(asked);
 };
 
 export type LucideIconName = string;

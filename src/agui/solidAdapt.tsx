@@ -6,7 +6,7 @@ import type { Ctx } from "./components";
 /** What @agui/web's host gives a component implementation (see agui/packages/web/src/host.js). */
 interface HostCtx {
   props: Record<string, unknown>;
-  emit: (event: string, payload?: Record<string, unknown>) => void;
+  emit: (event: string, payload?: Record<string, unknown>) => boolean | void;
 }
 interface HostComponent {
   el: Node;

@@ -8,6 +8,7 @@ import type { Ctx } from "./components";
 import { componentFrom, type Ok } from "./mapped-core";
 import { adapt } from "./solidAdapt";
 import { preload } from "./lazy-part";
+import { firstDrawing } from "./first-drawing";
 
 /**
  * The AGUI kit bundle: the same components as solidHost.tsx, but each one's code is loaded only when a page uses it. `solidKit` has a key
@@ -84,3 +85,5 @@ export const solidKit: Record<string, Factory> = Object.fromEntries(
 );
 // not a component: kept out of Object.keys(solidKit), so the keys stay the component names
 Object.defineProperty(solidKit, "load", { value: load, enumerable: false });
+// the host calls it when it draws a page that is on the screen already (first-drawing.ts)
+Object.defineProperty(solidKit, "first", { value: firstDrawing, enumerable: false });

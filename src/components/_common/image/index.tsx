@@ -3,6 +3,7 @@ import { isServer, Portal, type JSX } from "@solidjs/web";
 import type { PrimitiveImageProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
 import { attachMotionPress } from "../../../utils/motion";
+import { firstHtml } from "../../../utils/firstHtml";
 
 export type ImageAspectRatio = "auto" | "1/1" | "4/3" | "16/9" | "21/9" | "3/4";
 export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";
@@ -102,7 +103,7 @@ export function Image(props: ImageProps) {
     "onError"
   );
 
-  const [status, setStatus] = createSignal<"loading" | "loaded" | "error">("loading");
+  const [status, setStatus] = createSignal<"loading" | "loaded" | "error">(firstHtml() ? "loaded" : "loading");
   const [activeSrc, setActiveSrc] = createSignal(props.src);
   const [zoomed, setZoomed] = createSignal(false);
 

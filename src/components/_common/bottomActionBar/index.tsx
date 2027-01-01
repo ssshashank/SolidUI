@@ -5,6 +5,7 @@ import { As, PolymorphicComponent } from "../../../types";
 import { PrimitiveButtonProps, PrimitiveDivProps } from "../../../types/primitive";
 import { _CN } from "../../../utils/cn";
 import { animateMotionSheet, motionPress } from "../../../utils/motion";
+import { firstHtml } from "../../../utils/firstHtml";
 
 export type BottomActionBarProps = {
   /** Controls visibility of the action bar (animates in/out cleanly). Defaults to true. */
@@ -24,7 +25,7 @@ export const BottomActionBar: ParentComponent<BottomActionBarProps> = (props) =>
   const isOpen = () => props.open ?? true;
   const isFloating = () => props.floating ?? true;
 
-  const [mounted, setMounted] = createSignal(false);
+  const [mounted, setMounted] = createSignal(firstHtml() && isOpen());
   const [barEl, setBarEl] = createSignal<HTMLElement | undefined>();
 
   createEffect(
@@ -79,7 +80,7 @@ export const BottomActionBar: ParentComponent<BottomActionBarProps> = (props) =>
           : "w-full justify-between",
         props.class
       )}
-      style={{ opacity: 0 }}
+      style={{ opacity: firstHtml() ? undefined : 0 }}
     >
       {props.children}
     </div>

@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web/jsx-runtime";
 import { _CN } from "../../../utils/cn";
+import { firstHtml } from "../../../utils/firstHtml";
 import { createOutsideClick } from "../../../reactive/createOutsideClick";
 import { LucideIcon } from "../../_icons/lucide";
 
@@ -418,6 +419,7 @@ export function Highlighter(props: HighlighterProps): JSX.Element {
         aria-multiline="true"
         aria-label="Highlightable text content"
         contentEditable
+        {...((firstHtml() ? { innerHTML: props.initialHtml } : {}) as object)}
         onMouseUp={syncSelection}
         onKeyUp={syncSelection}
         onInput={() => surfaceRef && props.onChange?.(surfaceRef.innerHTML)}

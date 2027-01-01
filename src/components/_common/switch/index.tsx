@@ -5,6 +5,8 @@ import { attachMotionPress } from "../../../utils/motion";
 import { SwitchContext } from "./context";
 
 type SwitchProps = {
+  /** id of the input, for a <label for> beside the switch */
+  id?: string;
   isDisabled?: boolean;
   defaultChecked?: boolean;
   children?: JSX.Element;
@@ -33,8 +35,10 @@ const Switch: ParentComponent<SwitchProps> = (props) => {
 
   return (
     <SwitchContext value={{ checked, toggle }}>
-      <label ref={(el) => (labelEl = el)} class="relative inline-block w-10 h-6 cursor-pointer rounded">
+      {/* not a stop for Tab itself: the press animation would make the label one, next to the input in it */}
+      <label ref={(el) => (labelEl = el)} tabindex="-1" class="relative inline-block w-10 h-6 cursor-pointer rounded">
         <input
+          id={props.id}
           type={InputType.CHECKBOX}
           class="sr-only peer"
           checked={checked()}

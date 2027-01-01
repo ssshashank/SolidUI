@@ -24,6 +24,8 @@ export interface DatePickerProps {
   minDate?: Date;
   maxDate?: Date;
   placeholder?: string;
+  /** what the field is called, for screen readers */
+  label?: string;
   value?: Date | null;
   defaultValue?: Date | null;
   onChange?: (date: Date | null) => void;
@@ -47,6 +49,14 @@ function addDays(base: Date, days: number): Date {
   const next = new Date(base);
   next.setDate(next.getDate() + days);
   return next;
+}
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+/** the same day in another month, or that month's last day when it is shorter */
+function addMonths(base: Date, months: number): Date {
+  const last = new Date(base.getFullYear(), base.getMonth() + months + 1, 0);
+  return new Date(last.getFullYear(), last.getMonth(), Math.min(base.getDate(), last.getDate()));
 }
 
 /**
@@ -77,6 +87,82 @@ export function DatePicker(props: DatePickerProps) {
     return new Date(seed.getFullYear(), seed.getMonth(), 1);
   });
 
+  const cells = createMemo(() => buildMonthCells(viewMonth()));
+
+  const isDisabledDay = (d: Date) => {
+    if (props.minDate && isBeforeDay(d, props.minDate)) return true;
+    if (props.maxDate && isAfterDay(d, props.maxDate)) return true;
+    return false;
+  };
+
+  // ---- keyboard: the arrow keys move over the days, one day at a time is in the tab order ----
+  const [cursor, setCursor] = createSignal<Date | null>(null);
+  /** what to focus when the days are drawn: the day or month `cursor` is on */
+  let focusAt: string | undefined;
+  let panelEl: HTMLElement | undefined;
+
+  const inView = (d: Date) => d.getFullYear() === viewMonth().getFullYear() && d.getMonth() === viewMonth().getMonth();
+  const clampDay = (d: Date) => {
+    if (props.minDate && isBeforeDay(d, props.minDate)) return startOfDay(props.minDate);
+    if (props.maxDate && isAfterDay(d, props.maxDate)) return startOfDay(props.maxDate);
+    return d;
+  };
+  /** the one day of the shown month that Tab reaches */
+  const tabDay = createMemo<Date | null>(() => {
+    const chosen = singleVal() ?? rangeVal().start ?? multiVal()[0] ?? null;
+    for (const d of [cursor(), chosen, new Date()]) if (d && inView(d) && !isDisabledDay(d)) return d;
+    return cells().find((d) => d && !isDisabledDay(d)) ?? null;
+  });
+  const moveTo = (d: Date) => {
+    const day = clampDay(d);
+    setCursor(day);
+    setViewMonth(new Date(day.getFullYear(), day.getMonth(), 1));
+    focusAt = dayKey(day);
+  };
+  const onDayKey = (e: KeyboardEvent, day: Date) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const to: Record<string, () => Date> = {
+      ArrowLeft: () => addDays(day, -1),
+      ArrowRight: () => addDays(day, 1),
+      ArrowUp: () => addDays(day, -7),
+      ArrowDown: () => addDays(day, 7),
+      Home: () => addDays(day, -day.getDay()),
+      End: () => addDays(day, 6 - day.getDay()),
+      PageUp: () => addMonths(day, e.shiftKey ? -12 : -1),
+      PageDown: () => addMonths(day, e.shiftKey ? 12 : 1),
+    };
+    if (!to[e.key]) return;
+    e.preventDefault();
+    moveTo(to[e.key]());
+  };
+  const onMonthKey = (e: KeyboardEvent, month: number) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3, PageUp: -12, PageDown: 12 }[e.key];
+    if (!step || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    const next = new Date(viewMonth().getFullYear(), month + step, 1);
+    setCursor(next);
+    setViewMonth(next);
+    focusAt = `m${next.getMonth()}`;
+  };
+  const hidePanel = () => {
+    setIsOpen(false);
+    setContentEl(undefined); // here and not in an effect, so nothing sees a closed calendar with its old element
+  };
+  /** closes the calendar and gives the focus back to the field, so the keyboard goes on from there */
+  const closePanel = () => {
+    hidePanel();
+    triggerEl()?.focus();
+  };
+  /** Tab stays inside the open calendar */
+  const onPanelKey = (e: KeyboardEvent) => {
+    if (e.key !== "Tab" || !contentEl()) return;
+    const stops = [...contentEl()!.querySelectorAll<HTMLElement>("button, input, select, [tabindex]")].filter((el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled);
+    const edge = e.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement !== edge) return;
+    e.preventDefault();
+    (e.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+  };
+
   const commitSingle = (next: Date | null) => {
     if (props.value === undefined) setInternalSingle(next);
     props.onChange?.(next);
@@ -92,19 +178,13 @@ export function DatePicker(props: DatePickerProps) {
     props.onMultipleChange?.(next);
   };
 
-  const isDisabledDay = (d: Date) => {
-    if (props.minDate && isBeforeDay(d, props.minDate)) return true;
-    if (props.maxDate && isAfterDay(d, props.maxDate)) return true;
-    return false;
-  };
-
   const handleDayClick = (d: Date) => {
     if (isDisabledDay(d)) return;
     const currentMode = mode();
 
     if (currentMode === "single") {
       commitSingle(d);
-      if (!props.inline) setIsOpen(false);
+      if (!props.inline) closePanel();
       return;
     }
 
@@ -141,7 +221,7 @@ export function DatePicker(props: DatePickerProps) {
       } else {
         commitRange({ start: curr.start, end: d });
       }
-      if (!props.inline) setIsOpen(false);
+      if (!props.inline) closePanel();
     }
   };
 
@@ -166,7 +246,7 @@ export function DatePicker(props: DatePickerProps) {
     return { hours: v.getHours(), minutes: v.getMinutes(), seconds: v.getSeconds() };
   });
 
-  const handleClear = (e: MouseEvent) => {
+  const handleClear = (e: Event) => {
     e.stopPropagation();
     if (props.disabled) return;
     if (mode() === "range") commitRange({ start: null, end: null });
@@ -232,36 +312,44 @@ export function DatePicker(props: DatePickerProps) {
     return isAfterDay(d, min) && isBeforeDay(d, max);
   };
 
-  const cells = createMemo(() => buildMonthCells(viewMonth()));
   const today = () => startOfDay(new Date());
 
   createEffect(
     () => [isOpen(), triggerEl(), contentEl()] as const,
     ([open, t, c]) => {
       if (!open || !t || !c) return;
-      return createFloatingPopper(() => t, () => c, "bottom-start", 6);
+      const stop = createFloatingPopper(() => t, () => c, "bottom-start", 6);
+      c.querySelector<HTMLElement>("[data-at][tabindex='0']")?.focus({ preventScroll: true });
+      return stop;
+    }
+  );
+
+  // after the days are drawn: the day may be in a month that was not shown before
+  createEffect(
+    () => [cursor(), cells()] as const,
+    () => {
+      if (!focusAt) return;
+      panelEl?.querySelector<HTMLElement>(`[data-at="${focusAt}"]`)?.focus();
+      focusAt = undefined;
     }
   );
 
   createEffect(
     () => isOpen(),
     (open) => {
-      if (!open) {
-        setContentEl(undefined);
-        return;
-      }
+      if (!open) return;
       const onEscape = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setIsOpen(false);
+        if (e.key === "Escape") closePanel();
       };
       document.addEventListener("keydown", onEscape);
       return () => document.removeEventListener("keydown", onEscape);
     }
   );
 
-  createOutsideClick(isOpen, triggerEl, contentEl, () => setIsOpen(false));
+  createOutsideClick(isOpen, triggerEl, contentEl, hidePanel);
 
   const pickerPanel = () => (
-    <div class="flex flex-col gap-3 text-xs text-text-primary sm:flex-row sm:items-stretch">
+    <div ref={(el) => (panelEl = el)} class="flex flex-col gap-3 text-xs text-text-primary sm:flex-row sm:items-stretch">
       <Show when={props.presets && (mode() === "single" || mode() === "range" || mode() === "datetime")}>
         <div class="flex flex-row flex-wrap gap-1 border-b border-border-subtle pb-2 sm:w-32 sm:shrink-0 sm:flex-col sm:border-b-0 sm:border-r sm:pb-0 sm:pr-3">
           <span class="hidden px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-text-tertiary sm:block">
@@ -390,7 +478,14 @@ export function DatePicker(props: DatePickerProps) {
                             disabled={disabled()}
                             onMouseEnter={() => mode() === "range" && setHoverDay(day())}
                             onMouseLeave={() => mode() === "range" && setHoverDay(null)}
-                            onClick={() => handleDayClick(day())}
+                            onClick={() => {
+                              setCursor(day());
+                              handleDayClick(day());
+                            }}
+                            onKeyDown={(e) => onDayKey(e, day())}
+                            tabindex={tabDay() && isSameDay(day(), tabDay()!) ? 0 : -1}
+                            data-at={dayKey(day())}
+                            aria-label={day().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
                             aria-selected={selected() ? "true" : "false"}
                             class={_CN(
                               "flex w-full aspect-square items-center justify-center rounded-md text-xs tabular-nums transition-colors duration-[110ms]",
@@ -455,9 +550,12 @@ export function DatePicker(props: DatePickerProps) {
                 return (
                   <button
                     type="button"
+                    data-at={`m${idx()}`}
+                    tabindex={viewMonth().getMonth() === idx() ? 0 : -1}
+                    onKeyDown={(e) => onMonthKey(e, idx())}
                     onClick={() => {
                       commitSingle(new Date(viewMonth().getFullYear(), idx(), 1));
-                      if (!props.inline) setIsOpen(false);
+                      if (!props.inline) closePanel();
                     }}
                     class={_CN(
                       "rounded-md border px-2 py-2 text-xs font-medium transition-colors cursor-pointer",
@@ -505,7 +603,17 @@ export function DatePicker(props: DatePickerProps) {
           disabled={props.disabled}
           aria-expanded={isOpen() ? "true" : "false"}
           aria-haspopup="dialog"
-          onClick={() => setIsOpen((v) => !v)}
+          aria-label={props.label ? `${props.label}: ${triggerDisplay() || (props.placeholder ?? "Select date...")}` : undefined}
+          onClick={() => (isOpen() ? hidePanel() : setIsOpen(true))}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown" && !isOpen()) {
+              e.preventDefault();
+              setIsOpen(true);
+            } else if ((e.key === "Delete" || e.key === "Backspace") && clearable() && triggerDisplay()) {
+              e.preventDefault();
+              handleClear(e);
+            }
+          }}
           class={_CN(
             "flex min-h-[38px] w-full items-center justify-between gap-2 rounded-md border bg-bg-surface px-3 py-1.5 text-xs transition-colors",
             props.disabled
@@ -538,7 +646,9 @@ export function DatePicker(props: DatePickerProps) {
             <div
               ref={(node) => setContentEl(node)}
               role="dialog"
-              aria-label="Date picker"
+              aria-modal="true"
+              aria-label={props.label ?? "Date picker"}
+              onKeyDown={onPanelKey}
               class="rounded-lg border border-border-strong bg-bg-surface p-3"
             >
               {pickerPanel()}
